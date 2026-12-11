@@ -1,0 +1,108 @@
+{
+  "chromePid": 19256,
+  "shots": [
+    "p0-portrait-start.png",
+    "l0-landscape-start.png",
+    "l1-landscape-two-hands.png",
+    "l2-landscape-pinch-fist.png",
+    "p1-portrait-two-hands.png"
+  ],
+  "layout": {
+    "portraitStart": {
+      "w": 390,
+      "h": 844,
+      "landscapeButton": "shown",
+      "out": [],
+      "overlap": [],
+      "autoLabel": null
+    },
+    "landscapeStart": {
+      "w": 844,
+      "h": 390,
+      "landscapeButton": "shown",
+      "out": [],
+      "overlap": [],
+      "autoLabel": "กล้อง: อัตโนมัติ (กล้องหลัง เลนส์ไวด์ก่อน)"
+    },
+    "landscapeHands": {
+      "w": 844,
+      "h": 390,
+      "landscapeButton": "shown",
+      "out": [],
+      "overlap": [],
+      "autoLabel": "กล้อง: อัตโนมัติ (กล้องหลัง เลนส์ไวด์ก่อน)"
+    },
+    "portraitHands": {
+      "w": 390,
+      "h": 844,
+      "landscapeButton": "shown",
+      "out": [],
+      "overlap": [],
+      "autoLabel": "กล้อง: อัตโนมัติ (กล้องหลัง เลนส์ไวด์ก่อน)"
+    }
+  },
+  "cursorsLandscape": {
+    "Left": {
+      "visible": true,
+      "observed": true,
+      "opacity": 1,
+      "screen": [
+        242.76512830302258,
+        242.07369718776079
+      ],
+      "hover": null,
+      "color": 3462041,
+      "glow": 0,
+      "tint": {
+        "amount": 0.41939933184355427,
+        "color": 3462041
+      },
+      "distM": 0.475,
+      "ray": {
+        "origin": [
+          -0.25196505213339376,
+          1.483838029975023,
+          -0.4651053929990576
+        ],
+        "direction": [
+          -0.4007068246809356,
+          -0.0037202139890908105,
+          -0.9161987779199432
+        ]
+      },
+      "hitPoint": null
+    },
+    "Right": {
+      "visible": true,
+      "observed": true,
+      "opacity": 1,
+      "screen": [
+        584.3548716969774,
+        242.07369718776079
+      ],
+      "hover": null,
+      "color": 3462041,
+      "glow": 0,
+      "tint": {
+        "amount": 0.41939933184355427,
+        "color": 3462041
+      },
+      "distM": 0.475,
+      "ray": {
+        "origin": [
+          0.2282354617933941,
+          1.483838029975023,
+          -0.46510539299905773
+        ],
+        "direction": [
+          0.36831513645785147,
+          -0.0037750085010375203,
+          -0.9296933416814662
+        ]
+      },
+      "hitPoint": null
+    }
+  },
+  "lens": null,
+  "pageErrors": []
+}

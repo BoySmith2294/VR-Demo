@@ -85,6 +85,7 @@ function el(tag, props = {}, kids = []) {
  *   onDevFront: (on: boolean) => void,
  *   onResolution: (w: number, h: number) => void,
  *   onCameraSelect: (deviceId: string | null) => void,
+ *   autoCameraLabel?: string,
  * }} opts
  */
 export function createDashboard(root, opts) {
@@ -173,7 +174,7 @@ export function createDashboard(root, opts) {
     setCameras(cameras, selected) {
       const opt = (value, text) => el('option', { value, text });
       camSelect.replaceChildren(
-        opt('', 'กล้อง: อัตโนมัติ (กล้องหลัง)'),
+        opt('', opts.autoCameraLabel ?? 'กล้อง: อัตโนมัติ (กล้องหลัง)'),
         ...cameras.map((c) => opt(c.deviceId, `กล้อง: ${c.label}`)),
       );
       camSelect.value = selected && cameras.some((c) => c.deviceId === selected) ? selected : '';

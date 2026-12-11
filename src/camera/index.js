@@ -4,6 +4,10 @@
 // choice is opened with an exact deviceId and is not required to be a rear camera.
 // Dev-only escape hatch: `allowNonRear` lets any camera through in auto mode; main.js passes it
 // only when import.meta.env.DEV is true, so a production build can never take this path.
+// `preferWide` (phones, auto mode only): after the rear camera is verified, switch to a rear camera
+// whose label says ultra-wide (iOS "Back Ultra Wide Camera"; browsers report no field of view), one
+// camera open at a time, and fall back to the main lens if it is not a verified rear camera or fails.
+// No such label (most Android): zoom the rear camera out to its minimum when it allows below 1x.
 
 import { CAMERA_ERROR_CODES } from '../core/contract/index.js';
 
@@ -73,6 +77,15 @@ export function isMobileDevice(nav) {
 }
 
 /**
+ * Ultra-wide rear lens, known by its label only (no browser reports the field of view). iOS Safari names
+ * it "Back Ultra Wide Camera" (localized); Android Chrome labels ("camera2 2, facing back") say nothing,
+ * so there only the zoom-out fallback below can widen the view.
+ */
+const ULTRA_WIDE_LABEL = /ultra[\s-]*wide|อัลตร้าไวด์|อัลตราไวด์|超广角|超廣角|超広角|초광각|ultra[\s-]*grand[\s-]*angle|ultra[\s-]*gran[\s-]*angular|ultraweitwinkel|ultra[\s-]*grandangolo/i;
+/** @param {string} label */
+export const isUltraWideLabel = (label) => ULTRA_WIDE_LABEL.test(label ?? '');
+
+/**
  * Video inputs the page may open. Before camera permission browsers hide ids and labels
  * (one entry with deviceId ''); those cannot be opened by id, so they are left out.
  * @param {{navigator: Navigator}} [env]
@@ -94,8 +107,9 @@ export async function listCameras(env = { navigator: globalThis.navigator }) {
 /**
  * @param {HTMLVideoElement} video
  * @param {AppConfig['camera']} cfg
- * @param {{allowNonRear?: boolean, deviceId?: string | null, env?: {navigator: Navigator, isSecureContext: boolean}}} [options]
- * @returns {CameraEngine & {getStream(): MediaStream | null}}
+ * @param {{allowNonRear?: boolean, deviceId?: string | null, preferWide?: boolean, env?: {navigator: Navigator, isSecureContext: boolean}}} [options]
+ *   preferWide: auto mode on a phone takes the ultra-wide rear lens when there is one (see widen)
+ * @returns {CameraEngine & {getStream(): MediaStream | null, getLens(): 'main' | 'ultrawide' | 'zoom-out' | null}}
  */
 export function createCameraEngine(video, cfg, options = {}) {
   const env = options.env ?? { navigator: globalThis.navigator, isSecureContext: globalThis.isSecureContext };
@@ -110,6 +124,13 @@ export function createCameraEngine(video, cfg, options = {}) {
   let lastW = 0;
   let lastH = 0;
   let generation = 0;
+  /** Lens in use: 'main', 'ultrawide' (own camera), 'zoom-out' (same camera below 1x), null = off. */
+  /** @type {'main' | 'ultrawide' | 'zoom-out' | null} */
+  let lens = null;
+  /** @param {MediaStream} st */
+  const stopAll = (st) => {
+    for (const t of st.getTracks()) t.stop();
+  };
 
   const emit = (reason) => {
     for (const cb of listeners) cb(info, reason);
@@ -143,10 +164,62 @@ export function createCameraEngine(video, cfg, options = {}) {
     }
     stream = null;
     info = null;
+    lens = null;
     lastW = 0;
     lastH = 0;
     if (video.srcObject) video.srcObject = null;
     video.removeEventListener('resize', onResize);
+  }
+
+  /**
+   * Auto mode on a phone (user: "use the wide lens first"): a wider view keeps the hands in the frame.
+   * 1. a rear camera labelled ultra-wide (iOS) -> open it instead; it must report facingMode 'environment'
+   *    too, else the main lens comes back;
+   * 2. no such camera: zoom the opened lens out below 1x when the track allows it (multi-lens phones that
+   *    expose one logical camera);
+   * 3. neither: keep the main lens.
+   * @param {MediaStream} s @param {CameraInfo} got @param {MediaDevices} md
+   * @param {(which: MediaTrackConstraints) => Promise<MediaStream>} open
+   * @returns {Promise<{s: MediaStream, got: CameraInfo}>}
+   */
+  async function widen(s, got, md, open) {
+    /** @type {MediaDeviceInfo[]} */ let devices = [];
+    try {
+      devices = await md.enumerateDevices();
+    } catch {
+      /* no list: try the zoom below */
+    }
+    const wide = devices.find((d) => d.kind === 'videoinput' && d.deviceId && d.deviceId !== got.deviceId && isUltraWideLabel(d.label));
+    if (wide) {
+      stopAll(s); // many phones open one camera at a time
+      try {
+        const w = await open({ deviceId: { exact: wide.deviceId } });
+        const wi = readCameraInfo(w.getVideoTracks()[0]);
+        if (wi.verifiedRear) {
+          lens = 'ultrawide';
+          return { s: w, got: wi };
+        }
+        stopAll(w);
+      } catch (e) {
+        if (/** @type {any} */ (e)?.message === 'ยกเลิกการเปิดกล้อง') throw e;
+        console.warn('[camera] ultra-wide lens did not open, back to the main lens', e);
+      }
+      // main lens again (the one auto mode verified a moment ago)
+      s = await open(got.deviceId ? { deviceId: { exact: got.deviceId } } : { facingMode: { ideal: cfg.facingMode } });
+      got = readCameraInfo(s.getVideoTracks()[0]);
+      return { s, got };
+    }
+    const track = s.getVideoTracks()[0];
+    const zoom = /** @type {any} */ (track.getCapabilities?.() ?? {}).zoom;
+    if (zoom && typeof zoom.min === 'number' && zoom.min < 1) {
+      try {
+        await track.applyConstraints(/** @type {any} */ ({ advanced: [{ zoom: zoom.min }] }));
+        lens = 'zoom-out';
+      } catch {
+        /* keep 1x */
+      }
+    }
+    return { s, got };
   }
 
   async function doStart() {
@@ -158,42 +231,45 @@ export function createCameraEngine(video, cfg, options = {}) {
     if (!md || typeof md.getUserMedia !== 'function') {
       throw cameraError(CAMERA_ERROR_CODES.NOT_SUPPORTED, 'เบราว์เซอร์นี้ไม่รองรับกล้อง (getUserMedia)');
     }
-    /** @type {MediaStream} */
-    let s;
-    try {
-      s = await md.getUserMedia({
-        audio: false,
-        video: {
-          ...(options.deviceId
-            ? { deviceId: { exact: options.deviceId } } // the camera the user picked, nothing else
-            : // ideal (not exact): exact fails outright on some phones; we verify the result below instead.
-              { facingMode: { ideal: cfg.facingMode } }),
-          width: { ideal: cfg.width },
-          height: { ideal: cfg.height },
-          frameRate: { ideal: cfg.frameRate },
-        },
-      });
-    } catch (e) {
-      throw cameraError(mapGetUserMediaError(e), `เปิดกล้องไม่ได้: ${/** @type {any} */ (e)?.name ?? e}`, e);
-    }
-    if (gen !== generation) {
-      // stop() was called while the permission prompt / device open was pending.
-      for (const t of s.getTracks()) t.stop();
-      throw cameraError(CAMERA_ERROR_CODES.UNKNOWN, 'ยกเลิกการเปิดกล้อง');
-    }
-    const track = s.getVideoTracks()[0];
-    if (!track) {
-      for (const t of s.getTracks()) t.stop();
-      throw cameraError(CAMERA_ERROR_CODES.NOT_FOUND, 'ไม่มี video track');
-    }
-    const got = readCameraInfo(track);
+    /** @param {MediaTrackConstraints} which */
+    const open = async (which) => {
+      /** @type {MediaStream} */
+      let st;
+      try {
+        st = await md.getUserMedia({
+          audio: false,
+          video: { ...which, width: { ideal: cfg.width }, height: { ideal: cfg.height }, frameRate: { ideal: cfg.frameRate } },
+        });
+      } catch (e) {
+        throw cameraError(mapGetUserMediaError(e), `เปิดกล้องไม่ได้: ${/** @type {any} */ (e)?.name ?? e}`, e);
+      }
+      if (gen !== generation) {
+        // stop() was called while the permission prompt / device open was pending.
+        stopAll(st);
+        throw cameraError(CAMERA_ERROR_CODES.UNKNOWN, 'ยกเลิกการเปิดกล้อง');
+      }
+      if (!st.getVideoTracks()[0]) {
+        stopAll(st);
+        throw cameraError(CAMERA_ERROR_CODES.NOT_FOUND, 'ไม่มี video track');
+      }
+      return st;
+    };
+    let s = await open(
+      options.deviceId
+        ? { deviceId: { exact: options.deviceId } } // the camera the user picked, nothing else
+        : // ideal (not exact): exact fails outright on some phones; we verify the result below instead.
+          { facingMode: { ideal: cfg.facingMode } },
+    );
+    let got = readCameraInfo(s.getVideoTracks()[0]);
     if (cfg.requireVerifiedRear && !got.verifiedRear && !options.allowNonRear && !options.deviceId) {
-      for (const t of s.getTracks()) t.stop();
+      stopAll(s);
       const err = cameraError(CAMERA_ERROR_CODES.NOT_REAR, `ไม่ใช่กล้องหลัง (facingMode = ${got.facingMode})`);
       /** @type {any} */ (err).deviceId = got.deviceId; // lets the UI preselect this camera for an explicit retry
       /** @type {any} */ (err).facingMode = got.facingMode; // CONTRACT §7 v1.4: main may auto-open only on 'unknown'
       throw err;
     }
+    lens = 'main';
+    if (options.preferWide && !options.deviceId && got.verifiedRear) ({ s, got } = await widen(s, got, md, open));
     stream = s;
     info = got;
     for (const t of s.getTracks()) t.addEventListener('ended', onTrackEnded);
@@ -231,6 +307,7 @@ export function createCameraEngine(video, cfg, options = {}) {
       if (had) emit('stopped');
     },
     getInfo: () => info,
+    getLens: () => (stream ? lens : null),
     getStream: () => stream,
     onChange(cb) {
       listeners.add(cb);

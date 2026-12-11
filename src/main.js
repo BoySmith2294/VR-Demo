@@ -13,6 +13,7 @@ import { createHandTracker } from './core/tracking/index.js';
 import { createMetricsCollector } from './core/metrics/index.js';
 import { createFrameScheduler } from './core/scheduler/index.js';
 import { createCameraEngine, isMobileDevice, listCameras } from './camera/index.js';
+import { createLandscapeToggle } from './ui/landscape.js';
 import { createInferenceEngine } from './mediapipe/index.js';
 import { createOutputApi } from './core/output/index.js';
 import { createStage } from './adapters/stage.js';
@@ -76,8 +77,9 @@ let allowNonRear = false;
 const CAMERA_KEY = 'ht.cameraId';
 /** @type {string | null} */
 let selectedCameraId = readSavedCamera();
+const IS_PHONE = isMobileDevice(navigator);
 // PC in auto mode got a camera that is not a verified rear camera: use it at once, one retry per press.
-const AUTO_USE_PC_CAMERA = !isMobileDevice(navigator);
+const AUTO_USE_PC_CAMERA = !IS_PHONE;
 let autoRetried = false;
 // VR world (ขั้น 9): lives across stage rebuilds; each new stage draws it.
 const vrScene = createVrScene({ requestRender: () => stage?.requestRender() });
@@ -99,6 +101,10 @@ for (const [id, fn] of /** @type {const} */ ([
   ['look-right', () => look.turn(-SNAP_TURN)],
   ['look-center', () => look.recenter()],
 ])) document.getElementById(id)?.addEventListener('click', fn);
+const landscape = createLandscapeToggle({
+  button: /** @type {HTMLButtonElement} */ (document.getElementById('landscape')),
+  isPhone: IS_PHONE,
+});
 
 /** A stage owns a WebGL context; a lost one cannot be revived on the same canvas. */
 function mountStage(canvas) {
@@ -195,6 +201,7 @@ const ui = createDashboard(/** @type {HTMLElement} */ (document.getElementById('
   debug: DEBUG,
   dev: DEV,
   config: cfg,
+  ...(IS_PHONE ? { autoCameraLabel: 'กล้อง: อัตโนมัติ (กล้องหลัง เลนส์ไวด์ก่อน)' } : {}),
   onStart() {
     sound.unlock(); // the click is the user gesture the autoplay policy needs
     void look.enableSensor(); // iOS asks for motion permission inside this same click
@@ -454,6 +461,7 @@ const session = createCameraSession({
     (lastCamera = createCameraEngine(video, cfg.camera, {
       allowNonRear: DEV && allowNonRear,
       deviceId: selectedCameraId,
+      preferWide: IS_PHONE, // phone, auto mode: the ultra-wide rear lens first (keeps the hands in view)
     })),
   scheduler,
   isHidden: () => document.hidden,
@@ -467,7 +475,9 @@ const session = createCameraSession({
   },
   onStarted(info) {
     emptyEl.hidden = true;
-    ui.setCameraInfo(info, info.verifiedRear || selectedCameraId ? '' : ' · DEV');
+    const lens = lastCamera?.getLens();
+    const lensText = lens === 'ultrawide' ? ' · เลนส์ไวด์' : lens === 'zoom-out' ? ' · ซูมออกสุด' : '';
+    ui.setCameraInfo(info, (info.verifiedRear || selectedCameraId ? '' : ' · DEV') + lensText);
     void refreshCameras();
     ui.setStatus(`กำลังติดตาม (${inference.delegate})`, 'ok');
     ui.setRunning(true, true);
@@ -606,6 +616,8 @@ if (DEV) {
   const devPublish = output.publish;
   /** @type {any} */ (window).__ht = {
     getStream: () => lastCamera?.getStream() ?? /** @type {any} */ (video.srcObject),
+    getLens: () => lastCamera?.getLens() ?? null,
+    landscape,
     getLatest: () => output.getLatest(),
     getRenderMetrics: () => stage.getRenderMetrics(),
     getConfig: () => cfg,
