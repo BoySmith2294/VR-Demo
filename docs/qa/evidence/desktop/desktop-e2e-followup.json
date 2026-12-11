@@ -1,0 +1,479 @@
+{
+  "stop.dev.staleCards": "8/8",
+  "stop.dev.trials": [
+    {
+      "status": "พร้อม",
+      "cardLeft": "ติดตามอยู่ #1",
+      "cardRight": "ติดตามอยู่ #2",
+      "pipelineState": [
+        "LOST",
+        "LOST"
+      ],
+      "tracks": [
+        "ended"
+      ],
+      "srcObject": null
+    },
+    {
+      "status": "พร้อม",
+      "cardLeft": "ติดตามอยู่ #4",
+      "cardRight": "ติดตามอยู่ #3",
+      "pipelineState": [
+        "LOST",
+        "LOST"
+      ],
+      "tracks": [
+        "ended",
+        "ended"
+      ],
+      "srcObject": null
+    },
+    {
+      "status": "พร้อม",
+      "cardLeft": "ติดตามอยู่ #6",
+      "cardRight": "ติดตามอยู่ #5",
+      "pipelineState": [
+        "LOST",
+        "LOST"
+      ],
+      "tracks": [
+        "ended",
+        "ended",
+        "ended"
+      ],
+      "srcObject": null
+    },
+    {
+      "status": "พร้อม",
+      "cardLeft": "ติดตามอยู่ #8",
+      "cardRight": "ติดตามอยู่ #7",
+      "pipelineState": [
+        "LOST",
+        "LOST"
+      ],
+      "tracks": [
+        "ended",
+        "ended",
+        "ended",
+        "ended"
+      ],
+      "srcObject": null
+    },
+    {
+      "status": "พร้อม",
+      "cardLeft": "ติดตามอยู่ #10",
+      "cardRight": "ติดตามอยู่ #9",
+      "pipelineState": [
+        "LOST",
+        "LOST"
+      ],
+      "tracks": [
+        "ended",
+        "ended",
+        "ended",
+        "ended",
+        "ended"
+      ],
+      "srcObject": null
+    },
+    {
+      "status": "พร้อม",
+      "cardLeft": "ติดตามอยู่ #12",
+      "cardRight": "ติดตามอยู่ #11",
+      "pipelineState": [
+        "LOST",
+        "LOST"
+      ],
+      "tracks": [
+        "ended",
+        "ended",
+        "ended",
+        "ended",
+        "ended",
+        "ended"
+      ],
+      "srcObject": null
+    },
+    {
+      "status": "พร้อม",
+      "cardLeft": "ติดตามอยู่ #14",
+      "cardRight": "ติดตามอยู่ #13",
+      "pipelineState": [
+        "LOST",
+        "LOST"
+      ],
+      "tracks": [
+        "ended",
+        "ended",
+        "ended",
+        "ended",
+        "ended",
+        "ended",
+        "ended"
+      ],
+      "srcObject": null
+    },
+    {
+      "status": "พร้อม",
+      "cardLeft": "ติดตามอยู่ #16",
+      "cardRight": "ติดตามอยู่ #15",
+      "pipelineState": [
+        "LOST",
+        "LOST"
+      ],
+      "tracks": [
+        "ended",
+        "ended",
+        "ended",
+        "ended",
+        "ended",
+        "ended",
+        "ended",
+        "ended"
+      ],
+      "srcObject": null
+    }
+  ],
+  "stop.prod.staleCards": "7/8",
+  "stop.prod.trials": [
+    {
+      "status": "พร้อม",
+      "cardLeft": "ไม่พบ #1",
+      "cardRight": "ไม่พบ #2",
+      "pipelineState": "n/a",
+      "tracks": [
+        "ended"
+      ],
+      "srcObject": null
+    },
+    {
+      "status": "พร้อม",
+      "cardLeft": "ติดตามอยู่ #4",
+      "cardRight": "ติดตามอยู่ #3",
+      "pipelineState": "n/a",
+      "tracks": [
+        "ended",
+        "ended"
+      ],
+      "srcObject": null
+    },
+    {
+      "status": "พร้อม",
+      "cardLeft": "ติดตามอยู่ #6",
+      "cardRight": "ติดตามอยู่ #5",
+      "pipelineState": "n/a",
+      "tracks": [
+        "ended",
+        "ended",
+        "ended"
+      ],
+      "srcObject": null
+    },
+    {
+      "status": "พร้อม",
+      "cardLeft": "ติดตามอยู่ #8",
+      "cardRight": "ติดตามอยู่ #7",
+      "pipelineState": "n/a",
+      "tracks": [
+        "ended",
+        "ended",
+        "ended",
+        "ended"
+      ],
+      "srcObject": null
+    },
+    {
+      "status": "พร้อม",
+      "cardLeft": "ติดตามอยู่ #10",
+      "cardRight": "ติดตามอยู่ #9",
+      "pipelineState": "n/a",
+      "tracks": [
+        "ended",
+        "ended",
+        "ended",
+        "ended",
+        "ended"
+      ],
+      "srcObject": null
+    },
+    {
+      "status": "พร้อม",
+      "cardLeft": "ติดตามอยู่ #12",
+      "cardRight": "ติดตามอยู่ #11",
+      "pipelineState": "n/a",
+      "tracks": [
+        "ended",
+        "ended",
+        "ended",
+        "ended",
+        "ended",
+        "ended"
+      ],
+      "srcObject": null
+    },
+    {
+      "status": "พร้อม",
+      "cardLeft": "ติดตามอยู่ #14",
+      "cardRight": "ติดตามอยู่ #13",
+      "pipelineState": "n/a",
+      "tracks": [
+        "ended",
+        "ended",
+        "ended",
+        "ended",
+        "ended",
+        "ended",
+        "ended"
+      ],
+      "srcObject": null
+    },
+    {
+      "status": "พร้อม",
+      "cardLeft": "ติดตามอยู่ #16",
+      "cardRight": "ติดตามอยู่ #15",
+      "pipelineState": "n/a",
+      "tracks": [
+        "ended",
+        "ended",
+        "ended",
+        "ended",
+        "ended",
+        "ended",
+        "ended",
+        "ended"
+      ],
+      "srcObject": null
+    }
+  ],
+  "cross#1": {
+    "start": {
+      "L": [
+        "TRACKED",
+        1,
+        1,
+        0.79
+      ],
+      "R": [
+        "TRACKED",
+        2,
+        1,
+        0.2
+      ]
+    },
+    "end": {
+      "L": [
+        "TRACKED",
+        1,
+        1,
+        0.23
+      ],
+      "R": [
+        "TRACKED",
+        2,
+        1,
+        0.76
+      ]
+    },
+    "L": [
+      "13:TRACKED/1/1"
+    ],
+    "R": [
+      "13:TRACKED/2/1"
+    ]
+  },
+  "cross#2": {
+    "start": {
+      "L": [
+        "TRACKED",
+        3,
+        1,
+        0.79
+      ],
+      "R": [
+        "TRACKED",
+        4,
+        1,
+        0.2
+      ]
+    },
+    "end": {
+      "L": [
+        "TRACKED",
+        3,
+        1,
+        0.23
+      ],
+      "R": [
+        "TRACKED",
+        4,
+        1,
+        0.76
+      ]
+    },
+    "L": [
+      "6:TRACKED/3/1"
+    ],
+    "R": [
+      "6:TRACKED/4/1"
+    ]
+  },
+  "cross#3": {
+    "start": {
+      "L": [
+        "TRACKED",
+        5,
+        1,
+        0.79
+      ],
+      "R": [
+        "TRACKED",
+        6,
+        1,
+        0.2
+      ]
+    },
+    "end": {
+      "L": [
+        "TRACKED",
+        5,
+        1,
+        0.23
+      ],
+      "R": [
+        "TRACKED",
+        6,
+        1,
+        0.76
+      ]
+    },
+    "L": [
+      "13:TRACKED/5/1"
+    ],
+    "R": [
+      "13:TRACKED/6/1"
+    ]
+  },
+  "crossOverlap#1": {
+    "start": {
+      "L": [
+        "TRACKED",
+        7,
+        1,
+        0.79
+      ],
+      "R": [
+        "TRACKED",
+        8,
+        1,
+        0.2
+      ]
+    },
+    "end": {
+      "L": [
+        "TRACKED",
+        7,
+        1,
+        0.23
+      ],
+      "R": [
+        "TRACKED",
+        9,
+        1,
+        0.76
+      ]
+    },
+    "L": [
+      "15:TRACKED/7/1",
+      "1287:LOW_CONFIDENCE/7/1",
+      "1409:TRACKED/7/1"
+    ],
+    "R": [
+      "15:TRACKED/8/1",
+      "1243:TEMPORARILY_LOST/8/0",
+      "1549:LOST/8/0",
+      "1568:TRACKED/9/1"
+    ]
+  },
+  "crossOverlap#2": {
+    "start": {
+      "L": [
+        "TRACKED",
+        11,
+        1,
+        0.79
+      ],
+      "R": [
+        "TRACKED",
+        10,
+        1,
+        0.2
+      ]
+    },
+    "end": {
+      "L": [
+        "TRACKED",
+        11,
+        1,
+        0.23
+      ],
+      "R": [
+        "TRACKED",
+        12,
+        1,
+        0.76
+      ]
+    },
+    "L": [
+      "13:TRACKED/11/1",
+      "1308:LOW_CONFIDENCE/11/1",
+      "1510:TRACKED/11/1"
+    ],
+    "R": [
+      "13:TRACKED/10/1",
+      "1245:TEMPORARILY_LOST/10/0",
+      "1510:LOST/10/0",
+      "1573:TRACKED/12/1"
+    ]
+  },
+  "crossOverlap#3": {
+    "start": {
+      "L": [
+        "TRACKED",
+        14,
+        1,
+        0.79
+      ],
+      "R": [
+        "TRACKED",
+        13,
+        1,
+        0.2
+      ]
+    },
+    "end": {
+      "L": [
+        "TRACKED",
+        14,
+        1,
+        0.23
+      ],
+      "R": [
+        "TRACKED",
+        15,
+        1,
+        0.76
+      ]
+    },
+    "L": [
+      "6:TRACKED/14/1",
+      "1246:LOW_CONFIDENCE/14/1",
+      "1317:TRACKED/14/1"
+    ],
+    "R": [
+      "6:TRACKED/13/1",
+      "1246:TEMPORARILY_LOST/13/0",
+      "1528:LOST/13/0",
+      "1591:TRACKED/15/1"
+    ]
+  }
+}

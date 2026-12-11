@@ -1,0 +1,2391 @@
+{
+  "browser": "Chrome/159.0.8154.58",
+  "A.ready": true,
+  "A.permissionDenied": {
+    "status": "พร้อม",
+    "error": "ไม่ได้รับสิทธิ์ใช้กล้อง: เปิดสิทธิ์กล้องให้เว็บนี้ในการตั้งค่าของเบราว์เซอร์ (แตะไอคอนข้างช่องที่อยู่เว็บ → กล้อง → อนุญาต) แล้วกด \"เริ่มกล้อง\" อีกครั้ง",
+    "tracks": [],
+    "srcObject": null
+  },
+  "A.nonRearInProdBuild": {
+    "status": "พร้อม",
+    "error": "แอปนี้ใช้กล้องหลังเท่านั้น และเบราว์เซอร์ไม่ยืนยันว่ากล้องที่ได้เป็นกล้องหลัง",
+    "tracks": [
+      "ended"
+    ],
+    "srcObject": null,
+    "devToggle": false,
+    "htHandle": "undefined"
+  },
+  "B.tracked": true,
+  "B.dashboardAfter75s": {
+    "status": "กำลังติดตาม (GPU)",
+    "error": null,
+    "left": [
+      "ติดตามอยู่",
+      "#1",
+      "0.93",
+      "0 ms",
+      "ใช่"
+    ],
+    "right": [
+      "ติดตามอยู่",
+      "#2",
+      "0.98",
+      "0 ms",
+      "ใช่"
+    ],
+    "metrics": {
+      "Render FPS": "30.2",
+      "Inference FPS": "30.4",
+      "Inference ms (p50 / p95)": "9.4 / 10.4",
+      "Frame age ms": "9 (presentation)",
+      "เจอมือ (% ของเฟรม)": "100%",
+      "Jitter px (ดิบ → กรอง)": "0.29 → 0.03",
+      "Filter offset px": "0.10",
+      "ID switch proxy (relabel / restart)": "0 / 0",
+      "ข้ามเฟรม (busy / idle)": "0 / 0",
+      "Reject / ts fix / error": "0 / 0 / 0",
+      "Delegate": "GPU · warm-up 283→5 ms",
+      "กล้อง": "1280×720 · environment ✓"
+    }
+  },
+  "B.publishedFrameFrozen": {
+    "frame": true,
+    "metrics": true,
+    "landmarks": true
+  },
+  "B.afterStop": {
+    "ok": false,
+    "left": [
+      "ไม่พบ",
+      "#1",
+      "—",
+      "13 ms",
+      "—"
+    ],
+    "right": [
+      "ไม่พบ",
+      "#2",
+      "—",
+      "13 ms",
+      "—"
+    ],
+    "status": "พร้อม",
+    "tracks": [
+      "ended"
+    ],
+    "srcObject": null
+  },
+  "B.cspViolations": [
+    "connect-src https://odml.pa.googleapis.com/v1/log",
+    "connect-src https://odml.pa.googleapis.com/v1/log"
+  ],
+  "B.externalRequests": [],
+  "B1.prod": {
+    "rounds": 16,
+    "trackedBeforeStop": 16,
+    "cleanAfterStop": 0,
+    "bad": [
+      {
+        "n": 1,
+        "tracked": true,
+        "before": [
+          "ติดตามอยู่",
+          "ติดตามอยู่"
+        ],
+        "ok": false,
+        "left": [
+          "ไม่พบ",
+          "#1",
+          "—",
+          "29 ms",
+          "—"
+        ],
+        "right": [
+          "ไม่พบ",
+          "#2",
+          "—",
+          "29 ms",
+          "—"
+        ],
+        "status": "พร้อม",
+        "tracks": [
+          "ended"
+        ],
+        "srcObject": null
+      },
+      {
+        "n": 2,
+        "tracked": true,
+        "before": [
+          "ติดตามอยู่",
+          "ติดตามอยู่"
+        ],
+        "ok": false,
+        "left": [
+          "ไม่พบ",
+          "#4",
+          "—",
+          "30 ms",
+          "—"
+        ],
+        "right": [
+          "ไม่พบ",
+          "#3",
+          "—",
+          "30 ms",
+          "—"
+        ],
+        "status": "พร้อม",
+        "tracks": [
+          "ended"
+        ],
+        "srcObject": null
+      },
+      {
+        "n": 3,
+        "tracked": true,
+        "before": [
+          "ติดตามอยู่",
+          "ติดตามอยู่"
+        ],
+        "ok": false,
+        "left": [
+          "ไม่พบ",
+          "#6",
+          "—",
+          "13 ms",
+          "—"
+        ],
+        "right": [
+          "ไม่พบ",
+          "#5",
+          "—",
+          "13 ms",
+          "—"
+        ],
+        "status": "พร้อม",
+        "tracks": [
+          "ended"
+        ],
+        "srcObject": null
+      },
+      {
+        "n": 4,
+        "tracked": true,
+        "before": [
+          "ติดตามอยู่",
+          "ติดตามอยู่"
+        ],
+        "ok": false,
+        "left": [
+          "ไม่พบ",
+          "#8",
+          "—",
+          "14 ms",
+          "—"
+        ],
+        "right": [
+          "ไม่พบ",
+          "#7",
+          "—",
+          "14 ms",
+          "—"
+        ],
+        "status": "พร้อม",
+        "tracks": [
+          "ended"
+        ],
+        "srcObject": null
+      },
+      {
+        "n": 5,
+        "tracked": true,
+        "before": [
+          "ติดตามอยู่",
+          "ติดตามอยู่"
+        ],
+        "ok": false,
+        "left": [
+          "ไม่พบ",
+          "#10",
+          "—",
+          "14 ms",
+          "—"
+        ],
+        "right": [
+          "ไม่พบ",
+          "#9",
+          "—",
+          "14 ms",
+          "—"
+        ],
+        "status": "พร้อม",
+        "tracks": [
+          "ended"
+        ],
+        "srcObject": null
+      },
+      {
+        "n": 6,
+        "tracked": true,
+        "before": [
+          "ติดตามอยู่",
+          "ติดตามอยู่"
+        ],
+        "ok": false,
+        "left": [
+          "ไม่พบ",
+          "#12",
+          "—",
+          "14 ms",
+          "—"
+        ],
+        "right": [
+          "ไม่พบ",
+          "#11",
+          "—",
+          "14 ms",
+          "—"
+        ],
+        "status": "พร้อม",
+        "tracks": [
+          "ended"
+        ],
+        "srcObject": null
+      },
+      {
+        "n": 7,
+        "tracked": true,
+        "before": [
+          "ติดตามอยู่",
+          "ติดตามอยู่"
+        ],
+        "ok": false,
+        "left": [
+          "ไม่พบ",
+          "#14",
+          "—",
+          "14 ms",
+          "—"
+        ],
+        "right": [
+          "ไม่พบ",
+          "#13",
+          "—",
+          "14 ms",
+          "—"
+        ],
+        "status": "พร้อม",
+        "tracks": [
+          "ended"
+        ],
+        "srcObject": null
+      },
+      {
+        "n": 8,
+        "tracked": true,
+        "before": [
+          "ติดตามอยู่",
+          "ติดตามอยู่"
+        ],
+        "ok": false,
+        "left": [
+          "ไม่พบ",
+          "#16",
+          "—",
+          "13 ms",
+          "—"
+        ],
+        "right": [
+          "ไม่พบ",
+          "#15",
+          "—",
+          "13 ms",
+          "—"
+        ],
+        "status": "พร้อม",
+        "tracks": [
+          "ended"
+        ],
+        "srcObject": null
+      },
+      {
+        "n": 9,
+        "tracked": true,
+        "before": [
+          "ติดตามอยู่",
+          "ติดตามอยู่"
+        ],
+        "ok": false,
+        "left": [
+          "ไม่พบ",
+          "#18",
+          "—",
+          "14 ms",
+          "—"
+        ],
+        "right": [
+          "ไม่พบ",
+          "#17",
+          "—",
+          "14 ms",
+          "—"
+        ],
+        "status": "พร้อม",
+        "tracks": [
+          "ended"
+        ],
+        "srcObject": null
+      },
+      {
+        "n": 10,
+        "tracked": true,
+        "before": [
+          "ติดตามอยู่",
+          "ติดตามอยู่"
+        ],
+        "ok": false,
+        "left": [
+          "ไม่พบ",
+          "#20",
+          "—",
+          "29 ms",
+          "—"
+        ],
+        "right": [
+          "ไม่พบ",
+          "#19",
+          "—",
+          "29 ms",
+          "—"
+        ],
+        "status": "พร้อม",
+        "tracks": [
+          "ended"
+        ],
+        "srcObject": null
+      },
+      {
+        "n": 11,
+        "tracked": true,
+        "before": [
+          "ติดตามอยู่",
+          "ติดตามอยู่"
+        ],
+        "ok": false,
+        "left": [
+          "ไม่พบ",
+          "#22",
+          "—",
+          "36 ms",
+          "—"
+        ],
+        "right": [
+          "ไม่พบ",
+          "#21",
+          "—",
+          "36 ms",
+          "—"
+        ],
+        "status": "พร้อม",
+        "tracks": [
+          "ended"
+        ],
+        "srcObject": null
+      },
+      {
+        "n": 12,
+        "tracked": true,
+        "before": [
+          "ติดตามอยู่",
+          "ติดตามอยู่"
+        ],
+        "ok": false,
+        "left": [
+          "ไม่พบ",
+          "#24",
+          "—",
+          "15 ms",
+          "—"
+        ],
+        "right": [
+          "ไม่พบ",
+          "#23",
+          "—",
+          "15 ms",
+          "—"
+        ],
+        "status": "พร้อม",
+        "tracks": [
+          "ended"
+        ],
+        "srcObject": null
+      },
+      {
+        "n": 13,
+        "tracked": true,
+        "before": [
+          "ติดตามอยู่",
+          "ติดตามอยู่"
+        ],
+        "ok": false,
+        "left": [
+          "ไม่พบ",
+          "#26",
+          "—",
+          "45 ms",
+          "—"
+        ],
+        "right": [
+          "ไม่พบ",
+          "#25",
+          "—",
+          "45 ms",
+          "—"
+        ],
+        "status": "พร้อม",
+        "tracks": [
+          "ended"
+        ],
+        "srcObject": null
+      },
+      {
+        "n": 14,
+        "tracked": true,
+        "before": [
+          "ติดตามอยู่",
+          "ติดตามอยู่"
+        ],
+        "ok": false,
+        "left": [
+          "ไม่พบ",
+          "#28",
+          "—",
+          "31 ms",
+          "—"
+        ],
+        "right": [
+          "ไม่พบ",
+          "#27",
+          "—",
+          "31 ms",
+          "—"
+        ],
+        "status": "พร้อม",
+        "tracks": [
+          "ended"
+        ],
+        "srcObject": null
+      },
+      {
+        "n": 15,
+        "tracked": true,
+        "before": [
+          "ติดตามอยู่",
+          "ติดตามอยู่"
+        ],
+        "ok": false,
+        "left": [
+          "ไม่พบ",
+          "#30",
+          "—",
+          "28 ms",
+          "—"
+        ],
+        "right": [
+          "ไม่พบ",
+          "#29",
+          "—",
+          "28 ms",
+          "—"
+        ],
+        "status": "พร้อม",
+        "tracks": [
+          "ended"
+        ],
+        "srcObject": null
+      },
+      {
+        "n": 16,
+        "tracked": true,
+        "before": [
+          "ติดตามอยู่",
+          "ติดตามอยู่"
+        ],
+        "ok": false,
+        "left": [
+          "ไม่พบ",
+          "#32",
+          "—",
+          "30 ms",
+          "—"
+        ],
+        "right": [
+          "ไม่พบ",
+          "#31",
+          "—",
+          "30 ms",
+          "—"
+        ],
+        "status": "พร้อม",
+        "tracks": [
+          "ended"
+        ],
+        "srcObject": null
+      }
+    ]
+  },
+  "B1.prod.trials": [
+    {
+      "n": 1,
+      "tracked": true,
+      "before": [
+        "ติดตามอยู่",
+        "ติดตามอยู่"
+      ],
+      "ok": false,
+      "left": [
+        "ไม่พบ",
+        "#1",
+        "—",
+        "29 ms",
+        "—"
+      ],
+      "right": [
+        "ไม่พบ",
+        "#2",
+        "—",
+        "29 ms",
+        "—"
+      ],
+      "status": "พร้อม",
+      "tracks": [
+        "ended"
+      ],
+      "srcObject": null
+    },
+    {
+      "n": 2,
+      "tracked": true,
+      "before": [
+        "ติดตามอยู่",
+        "ติดตามอยู่"
+      ],
+      "ok": false,
+      "left": [
+        "ไม่พบ",
+        "#4",
+        "—",
+        "30 ms",
+        "—"
+      ],
+      "right": [
+        "ไม่พบ",
+        "#3",
+        "—",
+        "30 ms",
+        "—"
+      ],
+      "status": "พร้อม",
+      "tracks": [
+        "ended"
+      ],
+      "srcObject": null
+    },
+    {
+      "n": 3,
+      "tracked": true,
+      "before": [
+        "ติดตามอยู่",
+        "ติดตามอยู่"
+      ],
+      "ok": false,
+      "left": [
+        "ไม่พบ",
+        "#6",
+        "—",
+        "13 ms",
+        "—"
+      ],
+      "right": [
+        "ไม่พบ",
+        "#5",
+        "—",
+        "13 ms",
+        "—"
+      ],
+      "status": "พร้อม",
+      "tracks": [
+        "ended"
+      ],
+      "srcObject": null
+    },
+    {
+      "n": 4,
+      "tracked": true,
+      "before": [
+        "ติดตามอยู่",
+        "ติดตามอยู่"
+      ],
+      "ok": false,
+      "left": [
+        "ไม่พบ",
+        "#8",
+        "—",
+        "14 ms",
+        "—"
+      ],
+      "right": [
+        "ไม่พบ",
+        "#7",
+        "—",
+        "14 ms",
+        "—"
+      ],
+      "status": "พร้อม",
+      "tracks": [
+        "ended"
+      ],
+      "srcObject": null
+    },
+    {
+      "n": 5,
+      "tracked": true,
+      "before": [
+        "ติดตามอยู่",
+        "ติดตามอยู่"
+      ],
+      "ok": false,
+      "left": [
+        "ไม่พบ",
+        "#10",
+        "—",
+        "14 ms",
+        "—"
+      ],
+      "right": [
+        "ไม่พบ",
+        "#9",
+        "—",
+        "14 ms",
+        "—"
+      ],
+      "status": "พร้อม",
+      "tracks": [
+        "ended"
+      ],
+      "srcObject": null
+    },
+    {
+      "n": 6,
+      "tracked": true,
+      "before": [
+        "ติดตามอยู่",
+        "ติดตามอยู่"
+      ],
+      "ok": false,
+      "left": [
+        "ไม่พบ",
+        "#12",
+        "—",
+        "14 ms",
+        "—"
+      ],
+      "right": [
+        "ไม่พบ",
+        "#11",
+        "—",
+        "14 ms",
+        "—"
+      ],
+      "status": "พร้อม",
+      "tracks": [
+        "ended"
+      ],
+      "srcObject": null
+    },
+    {
+      "n": 7,
+      "tracked": true,
+      "before": [
+        "ติดตามอยู่",
+        "ติดตามอยู่"
+      ],
+      "ok": false,
+      "left": [
+        "ไม่พบ",
+        "#14",
+        "—",
+        "14 ms",
+        "—"
+      ],
+      "right": [
+        "ไม่พบ",
+        "#13",
+        "—",
+        "14 ms",
+        "—"
+      ],
+      "status": "พร้อม",
+      "tracks": [
+        "ended"
+      ],
+      "srcObject": null
+    },
+    {
+      "n": 8,
+      "tracked": true,
+      "before": [
+        "ติดตามอยู่",
+        "ติดตามอยู่"
+      ],
+      "ok": false,
+      "left": [
+        "ไม่พบ",
+        "#16",
+        "—",
+        "13 ms",
+        "—"
+      ],
+      "right": [
+        "ไม่พบ",
+        "#15",
+        "—",
+        "13 ms",
+        "—"
+      ],
+      "status": "พร้อม",
+      "tracks": [
+        "ended"
+      ],
+      "srcObject": null
+    },
+    {
+      "n": 9,
+      "tracked": true,
+      "before": [
+        "ติดตามอยู่",
+        "ติดตามอยู่"
+      ],
+      "ok": false,
+      "left": [
+        "ไม่พบ",
+        "#18",
+        "—",
+        "14 ms",
+        "—"
+      ],
+      "right": [
+        "ไม่พบ",
+        "#17",
+        "—",
+        "14 ms",
+        "—"
+      ],
+      "status": "พร้อม",
+      "tracks": [
+        "ended"
+      ],
+      "srcObject": null
+    },
+    {
+      "n": 10,
+      "tracked": true,
+      "before": [
+        "ติดตามอยู่",
+        "ติดตามอยู่"
+      ],
+      "ok": false,
+      "left": [
+        "ไม่พบ",
+        "#20",
+        "—",
+        "29 ms",
+        "—"
+      ],
+      "right": [
+        "ไม่พบ",
+        "#19",
+        "—",
+        "29 ms",
+        "—"
+      ],
+      "status": "พร้อม",
+      "tracks": [
+        "ended"
+      ],
+      "srcObject": null
+    },
+    {
+      "n": 11,
+      "tracked": true,
+      "before": [
+        "ติดตามอยู่",
+        "ติดตามอยู่"
+      ],
+      "ok": false,
+      "left": [
+        "ไม่พบ",
+        "#22",
+        "—",
+        "36 ms",
+        "—"
+      ],
+      "right": [
+        "ไม่พบ",
+        "#21",
+        "—",
+        "36 ms",
+        "—"
+      ],
+      "status": "พร้อม",
+      "tracks": [
+        "ended"
+      ],
+      "srcObject": null
+    },
+    {
+      "n": 12,
+      "tracked": true,
+      "before": [
+        "ติดตามอยู่",
+        "ติดตามอยู่"
+      ],
+      "ok": false,
+      "left": [
+        "ไม่พบ",
+        "#24",
+        "—",
+        "15 ms",
+        "—"
+      ],
+      "right": [
+        "ไม่พบ",
+        "#23",
+        "—",
+        "15 ms",
+        "—"
+      ],
+      "status": "พร้อม",
+      "tracks": [
+        "ended"
+      ],
+      "srcObject": null
+    },
+    {
+      "n": 13,
+      "tracked": true,
+      "before": [
+        "ติดตามอยู่",
+        "ติดตามอยู่"
+      ],
+      "ok": false,
+      "left": [
+        "ไม่พบ",
+        "#26",
+        "—",
+        "45 ms",
+        "—"
+      ],
+      "right": [
+        "ไม่พบ",
+        "#25",
+        "—",
+        "45 ms",
+        "—"
+      ],
+      "status": "พร้อม",
+      "tracks": [
+        "ended"
+      ],
+      "srcObject": null
+    },
+    {
+      "n": 14,
+      "tracked": true,
+      "before": [
+        "ติดตามอยู่",
+        "ติดตามอยู่"
+      ],
+      "ok": false,
+      "left": [
+        "ไม่พบ",
+        "#28",
+        "—",
+        "31 ms",
+        "—"
+      ],
+      "right": [
+        "ไม่พบ",
+        "#27",
+        "—",
+        "31 ms",
+        "—"
+      ],
+      "status": "พร้อม",
+      "tracks": [
+        "ended"
+      ],
+      "srcObject": null
+    },
+    {
+      "n": 15,
+      "tracked": true,
+      "before": [
+        "ติดตามอยู่",
+        "ติดตามอยู่"
+      ],
+      "ok": false,
+      "left": [
+        "ไม่พบ",
+        "#30",
+        "—",
+        "28 ms",
+        "—"
+      ],
+      "right": [
+        "ไม่พบ",
+        "#29",
+        "—",
+        "28 ms",
+        "—"
+      ],
+      "status": "พร้อม",
+      "tracks": [
+        "ended"
+      ],
+      "srcObject": null
+    },
+    {
+      "n": 16,
+      "tracked": true,
+      "before": [
+        "ติดตามอยู่",
+        "ติดตามอยู่"
+      ],
+      "ok": false,
+      "left": [
+        "ไม่พบ",
+        "#32",
+        "—",
+        "30 ms",
+        "—"
+      ],
+      "right": [
+        "ไม่พบ",
+        "#31",
+        "—",
+        "30 ms",
+        "—"
+      ],
+      "status": "พร้อม",
+      "tracks": [
+        "ended"
+      ],
+      "srcObject": null
+    }
+  ],
+  "B1.prod.hidden": {
+    "clean": "0/4",
+    "error": null
+  },
+  "B1.prod.trackEnded": {
+    "clean": "0/4",
+    "error": "กล้องถูกปิดจากภายนอก (อุปกรณ์หลุดหรือแอปอื่นใช้อยู่)"
+  },
+  "B1.dev": {
+    "rounds": 16,
+    "trackedBeforeStop": 16,
+    "cleanAfterStop": 0,
+    "bad": [
+      {
+        "n": 1,
+        "tracked": true,
+        "before": [
+          "ติดตามอยู่",
+          "ติดตามอยู่"
+        ],
+        "ok": false,
+        "left": [
+          "ไม่พบ",
+          "#1",
+          "—",
+          "15 ms",
+          "—"
+        ],
+        "right": [
+          "ไม่พบ",
+          "#2",
+          "—",
+          "15 ms",
+          "—"
+        ],
+        "status": "พร้อม",
+        "tracks": [
+          "ended"
+        ],
+        "srcObject": null
+      },
+      {
+        "n": 2,
+        "tracked": true,
+        "before": [
+          "ติดตามอยู่",
+          "ติดตามอยู่"
+        ],
+        "ok": false,
+        "left": [
+          "ไม่พบ",
+          "#4",
+          "—",
+          "12 ms",
+          "—"
+        ],
+        "right": [
+          "ไม่พบ",
+          "#3",
+          "—",
+          "12 ms",
+          "—"
+        ],
+        "status": "พร้อม",
+        "tracks": [
+          "ended"
+        ],
+        "srcObject": null
+      },
+      {
+        "n": 3,
+        "tracked": true,
+        "before": [
+          "ติดตามอยู่",
+          "ติดตามอยู่"
+        ],
+        "ok": false,
+        "left": [
+          "ไม่พบ",
+          "#6",
+          "—",
+          "13 ms",
+          "—"
+        ],
+        "right": [
+          "ไม่พบ",
+          "#5",
+          "—",
+          "13 ms",
+          "—"
+        ],
+        "status": "พร้อม",
+        "tracks": [
+          "ended"
+        ],
+        "srcObject": null
+      },
+      {
+        "n": 4,
+        "tracked": true,
+        "before": [
+          "ติดตามอยู่",
+          "ติดตามอยู่"
+        ],
+        "ok": false,
+        "left": [
+          "ไม่พบ",
+          "#8",
+          "—",
+          "13 ms",
+          "—"
+        ],
+        "right": [
+          "ไม่พบ",
+          "#7",
+          "—",
+          "13 ms",
+          "—"
+        ],
+        "status": "พร้อม",
+        "tracks": [
+          "ended"
+        ],
+        "srcObject": null
+      },
+      {
+        "n": 5,
+        "tracked": true,
+        "before": [
+          "ติดตามอยู่",
+          "ติดตามอยู่"
+        ],
+        "ok": false,
+        "left": [
+          "ไม่พบ",
+          "#10",
+          "—",
+          "45 ms",
+          "—"
+        ],
+        "right": [
+          "ไม่พบ",
+          "#9",
+          "—",
+          "45 ms",
+          "—"
+        ],
+        "status": "พร้อม",
+        "tracks": [
+          "ended"
+        ],
+        "srcObject": null
+      },
+      {
+        "n": 6,
+        "tracked": true,
+        "before": [
+          "ติดตามอยู่",
+          "ติดตามอยู่"
+        ],
+        "ok": false,
+        "left": [
+          "ไม่พบ",
+          "#12",
+          "—",
+          "30 ms",
+          "—"
+        ],
+        "right": [
+          "ไม่พบ",
+          "#11",
+          "—",
+          "30 ms",
+          "—"
+        ],
+        "status": "พร้อม",
+        "tracks": [
+          "ended"
+        ],
+        "srcObject": null
+      },
+      {
+        "n": 7,
+        "tracked": true,
+        "before": [
+          "ติดตามอยู่",
+          "ติดตามอยู่"
+        ],
+        "ok": false,
+        "left": [
+          "ไม่พบ",
+          "#14",
+          "—",
+          "14 ms",
+          "—"
+        ],
+        "right": [
+          "ไม่พบ",
+          "#13",
+          "—",
+          "14 ms",
+          "—"
+        ],
+        "status": "พร้อม",
+        "tracks": [
+          "ended"
+        ],
+        "srcObject": null
+      },
+      {
+        "n": 8,
+        "tracked": true,
+        "before": [
+          "ติดตามอยู่",
+          "ติดตามอยู่"
+        ],
+        "ok": false,
+        "left": [
+          "ไม่พบ",
+          "#16",
+          "—",
+          "13 ms",
+          "—"
+        ],
+        "right": [
+          "ไม่พบ",
+          "#15",
+          "—",
+          "13 ms",
+          "—"
+        ],
+        "status": "พร้อม",
+        "tracks": [
+          "ended"
+        ],
+        "srcObject": null
+      },
+      {
+        "n": 9,
+        "tracked": true,
+        "before": [
+          "ติดตามอยู่",
+          "ติดตามอยู่"
+        ],
+        "ok": false,
+        "left": [
+          "ไม่พบ",
+          "#18",
+          "—",
+          "44 ms",
+          "—"
+        ],
+        "right": [
+          "ไม่พบ",
+          "#17",
+          "—",
+          "44 ms",
+          "—"
+        ],
+        "status": "พร้อม",
+        "tracks": [
+          "ended"
+        ],
+        "srcObject": null
+      },
+      {
+        "n": 10,
+        "tracked": true,
+        "before": [
+          "ติดตามอยู่",
+          "ติดตามอยู่"
+        ],
+        "ok": false,
+        "left": [
+          "ไม่พบ",
+          "#20",
+          "—",
+          "40 ms",
+          "—"
+        ],
+        "right": [
+          "ไม่พบ",
+          "#19",
+          "—",
+          "40 ms",
+          "—"
+        ],
+        "status": "พร้อม",
+        "tracks": [
+          "ended"
+        ],
+        "srcObject": null
+      },
+      {
+        "n": 11,
+        "tracked": true,
+        "before": [
+          "ติดตามอยู่",
+          "ติดตามอยู่"
+        ],
+        "ok": false,
+        "left": [
+          "ไม่พบ",
+          "#22",
+          "—",
+          "14 ms",
+          "—"
+        ],
+        "right": [
+          "ไม่พบ",
+          "#21",
+          "—",
+          "14 ms",
+          "—"
+        ],
+        "status": "พร้อม",
+        "tracks": [
+          "ended"
+        ],
+        "srcObject": null
+      },
+      {
+        "n": 12,
+        "tracked": true,
+        "before": [
+          "ติดตามอยู่",
+          "ติดตามอยู่"
+        ],
+        "ok": false,
+        "left": [
+          "ไม่พบ",
+          "#24",
+          "—",
+          "14 ms",
+          "—"
+        ],
+        "right": [
+          "ไม่พบ",
+          "#23",
+          "—",
+          "14 ms",
+          "—"
+        ],
+        "status": "พร้อม",
+        "tracks": [
+          "ended"
+        ],
+        "srcObject": null
+      },
+      {
+        "n": 13,
+        "tracked": true,
+        "before": [
+          "ติดตามอยู่",
+          "ติดตามอยู่"
+        ],
+        "ok": false,
+        "left": [
+          "ไม่พบ",
+          "#26",
+          "—",
+          "14 ms",
+          "—"
+        ],
+        "right": [
+          "ไม่พบ",
+          "#25",
+          "—",
+          "14 ms",
+          "—"
+        ],
+        "status": "พร้อม",
+        "tracks": [
+          "ended"
+        ],
+        "srcObject": null
+      },
+      {
+        "n": 14,
+        "tracked": true,
+        "before": [
+          "ติดตามอยู่",
+          "ติดตามอยู่"
+        ],
+        "ok": false,
+        "left": [
+          "ไม่พบ",
+          "#28",
+          "—",
+          "29 ms",
+          "—"
+        ],
+        "right": [
+          "ไม่พบ",
+          "#27",
+          "—",
+          "29 ms",
+          "—"
+        ],
+        "status": "พร้อม",
+        "tracks": [
+          "ended"
+        ],
+        "srcObject": null
+      },
+      {
+        "n": 15,
+        "tracked": true,
+        "before": [
+          "ติดตามอยู่",
+          "ติดตามอยู่"
+        ],
+        "ok": false,
+        "left": [
+          "ไม่พบ",
+          "#30",
+          "—",
+          "13 ms",
+          "—"
+        ],
+        "right": [
+          "ไม่พบ",
+          "#29",
+          "—",
+          "13 ms",
+          "—"
+        ],
+        "status": "พร้อม",
+        "tracks": [
+          "ended"
+        ],
+        "srcObject": null
+      },
+      {
+        "n": 16,
+        "tracked": true,
+        "before": [
+          "ติดตามอยู่",
+          "ติดตามอยู่"
+        ],
+        "ok": false,
+        "left": [
+          "ไม่พบ",
+          "#32",
+          "—",
+          "13 ms",
+          "—"
+        ],
+        "right": [
+          "ไม่พบ",
+          "#31",
+          "—",
+          "13 ms",
+          "—"
+        ],
+        "status": "พร้อม",
+        "tracks": [
+          "ended"
+        ],
+        "srcObject": null
+      }
+    ]
+  },
+  "B1.dev.trials": [
+    {
+      "n": 1,
+      "tracked": true,
+      "before": [
+        "ติดตามอยู่",
+        "ติดตามอยู่"
+      ],
+      "ok": false,
+      "left": [
+        "ไม่พบ",
+        "#1",
+        "—",
+        "15 ms",
+        "—"
+      ],
+      "right": [
+        "ไม่พบ",
+        "#2",
+        "—",
+        "15 ms",
+        "—"
+      ],
+      "status": "พร้อม",
+      "tracks": [
+        "ended"
+      ],
+      "srcObject": null
+    },
+    {
+      "n": 2,
+      "tracked": true,
+      "before": [
+        "ติดตามอยู่",
+        "ติดตามอยู่"
+      ],
+      "ok": false,
+      "left": [
+        "ไม่พบ",
+        "#4",
+        "—",
+        "12 ms",
+        "—"
+      ],
+      "right": [
+        "ไม่พบ",
+        "#3",
+        "—",
+        "12 ms",
+        "—"
+      ],
+      "status": "พร้อม",
+      "tracks": [
+        "ended"
+      ],
+      "srcObject": null
+    },
+    {
+      "n": 3,
+      "tracked": true,
+      "before": [
+        "ติดตามอยู่",
+        "ติดตามอยู่"
+      ],
+      "ok": false,
+      "left": [
+        "ไม่พบ",
+        "#6",
+        "—",
+        "13 ms",
+        "—"
+      ],
+      "right": [
+        "ไม่พบ",
+        "#5",
+        "—",
+        "13 ms",
+        "—"
+      ],
+      "status": "พร้อม",
+      "tracks": [
+        "ended"
+      ],
+      "srcObject": null
+    },
+    {
+      "n": 4,
+      "tracked": true,
+      "before": [
+        "ติดตามอยู่",
+        "ติดตามอยู่"
+      ],
+      "ok": false,
+      "left": [
+        "ไม่พบ",
+        "#8",
+        "—",
+        "13 ms",
+        "—"
+      ],
+      "right": [
+        "ไม่พบ",
+        "#7",
+        "—",
+        "13 ms",
+        "—"
+      ],
+      "status": "พร้อม",
+      "tracks": [
+        "ended"
+      ],
+      "srcObject": null
+    },
+    {
+      "n": 5,
+      "tracked": true,
+      "before": [
+        "ติดตามอยู่",
+        "ติดตามอยู่"
+      ],
+      "ok": false,
+      "left": [
+        "ไม่พบ",
+        "#10",
+        "—",
+        "45 ms",
+        "—"
+      ],
+      "right": [
+        "ไม่พบ",
+        "#9",
+        "—",
+        "45 ms",
+        "—"
+      ],
+      "status": "พร้อม",
+      "tracks": [
+        "ended"
+      ],
+      "srcObject": null
+    },
+    {
+      "n": 6,
+      "tracked": true,
+      "before": [
+        "ติดตามอยู่",
+        "ติดตามอยู่"
+      ],
+      "ok": false,
+      "left": [
+        "ไม่พบ",
+        "#12",
+        "—",
+        "30 ms",
+        "—"
+      ],
+      "right": [
+        "ไม่พบ",
+        "#11",
+        "—",
+        "30 ms",
+        "—"
+      ],
+      "status": "พร้อม",
+      "tracks": [
+        "ended"
+      ],
+      "srcObject": null
+    },
+    {
+      "n": 7,
+      "tracked": true,
+      "before": [
+        "ติดตามอยู่",
+        "ติดตามอยู่"
+      ],
+      "ok": false,
+      "left": [
+        "ไม่พบ",
+        "#14",
+        "—",
+        "14 ms",
+        "—"
+      ],
+      "right": [
+        "ไม่พบ",
+        "#13",
+        "—",
+        "14 ms",
+        "—"
+      ],
+      "status": "พร้อม",
+      "tracks": [
+        "ended"
+      ],
+      "srcObject": null
+    },
+    {
+      "n": 8,
+      "tracked": true,
+      "before": [
+        "ติดตามอยู่",
+        "ติดตามอยู่"
+      ],
+      "ok": false,
+      "left": [
+        "ไม่พบ",
+        "#16",
+        "—",
+        "13 ms",
+        "—"
+      ],
+      "right": [
+        "ไม่พบ",
+        "#15",
+        "—",
+        "13 ms",
+        "—"
+      ],
+      "status": "พร้อม",
+      "tracks": [
+        "ended"
+      ],
+      "srcObject": null
+    },
+    {
+      "n": 9,
+      "tracked": true,
+      "before": [
+        "ติดตามอยู่",
+        "ติดตามอยู่"
+      ],
+      "ok": false,
+      "left": [
+        "ไม่พบ",
+        "#18",
+        "—",
+        "44 ms",
+        "—"
+      ],
+      "right": [
+        "ไม่พบ",
+        "#17",
+        "—",
+        "44 ms",
+        "—"
+      ],
+      "status": "พร้อม",
+      "tracks": [
+        "ended"
+      ],
+      "srcObject": null
+    },
+    {
+      "n": 10,
+      "tracked": true,
+      "before": [
+        "ติดตามอยู่",
+        "ติดตามอยู่"
+      ],
+      "ok": false,
+      "left": [
+        "ไม่พบ",
+        "#20",
+        "—",
+        "40 ms",
+        "—"
+      ],
+      "right": [
+        "ไม่พบ",
+        "#19",
+        "—",
+        "40 ms",
+        "—"
+      ],
+      "status": "พร้อม",
+      "tracks": [
+        "ended"
+      ],
+      "srcObject": null
+    },
+    {
+      "n": 11,
+      "tracked": true,
+      "before": [
+        "ติดตามอยู่",
+        "ติดตามอยู่"
+      ],
+      "ok": false,
+      "left": [
+        "ไม่พบ",
+        "#22",
+        "—",
+        "14 ms",
+        "—"
+      ],
+      "right": [
+        "ไม่พบ",
+        "#21",
+        "—",
+        "14 ms",
+        "—"
+      ],
+      "status": "พร้อม",
+      "tracks": [
+        "ended"
+      ],
+      "srcObject": null
+    },
+    {
+      "n": 12,
+      "tracked": true,
+      "before": [
+        "ติดตามอยู่",
+        "ติดตามอยู่"
+      ],
+      "ok": false,
+      "left": [
+        "ไม่พบ",
+        "#24",
+        "—",
+        "14 ms",
+        "—"
+      ],
+      "right": [
+        "ไม่พบ",
+        "#23",
+        "—",
+        "14 ms",
+        "—"
+      ],
+      "status": "พร้อม",
+      "tracks": [
+        "ended"
+      ],
+      "srcObject": null
+    },
+    {
+      "n": 13,
+      "tracked": true,
+      "before": [
+        "ติดตามอยู่",
+        "ติดตามอยู่"
+      ],
+      "ok": false,
+      "left": [
+        "ไม่พบ",
+        "#26",
+        "—",
+        "14 ms",
+        "—"
+      ],
+      "right": [
+        "ไม่พบ",
+        "#25",
+        "—",
+        "14 ms",
+        "—"
+      ],
+      "status": "พร้อม",
+      "tracks": [
+        "ended"
+      ],
+      "srcObject": null
+    },
+    {
+      "n": 14,
+      "tracked": true,
+      "before": [
+        "ติดตามอยู่",
+        "ติดตามอยู่"
+      ],
+      "ok": false,
+      "left": [
+        "ไม่พบ",
+        "#28",
+        "—",
+        "29 ms",
+        "—"
+      ],
+      "right": [
+        "ไม่พบ",
+        "#27",
+        "—",
+        "29 ms",
+        "—"
+      ],
+      "status": "พร้อม",
+      "tracks": [
+        "ended"
+      ],
+      "srcObject": null
+    },
+    {
+      "n": 15,
+      "tracked": true,
+      "before": [
+        "ติดตามอยู่",
+        "ติดตามอยู่"
+      ],
+      "ok": false,
+      "left": [
+        "ไม่พบ",
+        "#30",
+        "—",
+        "13 ms",
+        "—"
+      ],
+      "right": [
+        "ไม่พบ",
+        "#29",
+        "—",
+        "13 ms",
+        "—"
+      ],
+      "status": "พร้อม",
+      "tracks": [
+        "ended"
+      ],
+      "srcObject": null
+    },
+    {
+      "n": 16,
+      "tracked": true,
+      "before": [
+        "ติดตามอยู่",
+        "ติดตามอยู่"
+      ],
+      "ok": false,
+      "left": [
+        "ไม่พบ",
+        "#32",
+        "—",
+        "13 ms",
+        "—"
+      ],
+      "right": [
+        "ไม่พบ",
+        "#31",
+        "—",
+        "13 ms",
+        "—"
+      ],
+      "status": "พร้อม",
+      "tracks": [
+        "ended"
+      ],
+      "srcObject": null
+    }
+  ],
+  "B1.dev.hidden": {
+    "clean": "0/4",
+    "error": null
+  },
+  "B1.dev.trackEnded": {
+    "clean": "0/4",
+    "error": "กล้องถูกปิดจากภายนอก (อุปกรณ์หลุดหรือแอปอื่นใช้อยู่)"
+  },
+  "C.publishedFrameFrozen(__ht.getLatest)": {
+    "frame": true,
+    "metrics": true,
+    "landmarks": true
+  },
+  "C.twoHands": {
+    "frames": 60,
+    "L": [
+      {
+        "t": 13,
+        "v": "TRACKED/1/1",
+        "x": 0.77
+      }
+    ],
+    "R": [
+      {
+        "t": 13,
+        "v": "TRACKED/2/1",
+        "x": 0.21
+      }
+    ]
+  },
+  "C.oneHand": {
+    "L": [
+      {
+        "t": 8,
+        "v": "TRACKED/1/1",
+        "x": 0.77
+      },
+      {
+        "t": 32,
+        "v": "TEMPORARILY_LOST/1/0",
+        "x": 0.77
+      },
+      {
+        "t": 329,
+        "v": "LOST/1/0",
+        "x": null
+      }
+    ],
+    "R": [
+      {
+        "t": 8,
+        "v": "TRACKED/2/1",
+        "x": 0.21
+      }
+    ]
+  },
+  "C.occlusion200ms#1": {
+    "L": [
+      "15:TRACKED/3/1",
+      "342:TEMPORARILY_LOST/3/0",
+      "546:TRACKED/3/1"
+    ],
+    "R": [
+      "15:TRACKED/2/1",
+      "342:TEMPORARILY_LOST/2/0",
+      "546:TRACKED/2/1"
+    ]
+  },
+  "C.occlusion200ms#2": {
+    "L": [
+      "15:TRACKED/3/1",
+      "351:TEMPORARILY_LOST/3/0",
+      "541:TRACKED/3/1"
+    ],
+    "R": [
+      "15:TRACKED/2/1",
+      "351:TEMPORARILY_LOST/2/0",
+      "541:TRACKED/2/1"
+    ]
+  },
+  "C.occlusion200ms#3": {
+    "L": [
+      "7:TRACKED/3/1",
+      "329:TEMPORARILY_LOST/3/0",
+      "567:TRACKED/3/1"
+    ],
+    "R": [
+      "7:TRACKED/2/1",
+      "329:TEMPORARILY_LOST/2/0",
+      "567:TRACKED/2/1"
+    ]
+  },
+  "C.occlusion1000ms#1": {
+    "L": [
+      "14:TRACKED/3/1",
+      "333:TEMPORARILY_LOST/3/0",
+      "630:LOST/3/0",
+      "1364:TRACKED/4/1"
+    ],
+    "R": [
+      "14:TRACKED/2/1",
+      "333:TEMPORARILY_LOST/2/0",
+      "630:LOST/2/0",
+      "1364:TRACKED/5/1"
+    ]
+  },
+  "C.occlusion1000ms#2": {
+    "L": [
+      "15:TRACKED/4/1",
+      "339:TEMPORARILY_LOST/4/0",
+      "595:LOST/4/0",
+      "1360:TRACKED/6/1"
+    ],
+    "R": [
+      "15:TRACKED/5/1",
+      "339:TEMPORARILY_LOST/5/0",
+      "595:LOST/5/0",
+      "1360:TRACKED/7/1"
+    ]
+  },
+  "C.occlusion1000ms#3": {
+    "L": [
+      "13:TRACKED/6/1",
+      "344:TEMPORARILY_LOST/6/0",
+      "644:LOST/6/0",
+      "1351:TRACKED/8/1"
+    ],
+    "R": [
+      "13:TRACKED/7/1",
+      "344:TEMPORARILY_LOST/7/0",
+      "644:LOST/7/0",
+      "1351:TRACKED/9/1"
+    ]
+  },
+  "C.cross#1": {
+    "start": {
+      "L": [
+        "TRACKED",
+        10,
+        1,
+        0.79
+      ],
+      "R": [
+        "TRACKED",
+        11,
+        1,
+        0.2
+      ]
+    },
+    "end": {
+      "L": [
+        "TRACKED",
+        10,
+        1,
+        0.23
+      ],
+      "R": [
+        "TRACKED",
+        11,
+        1,
+        0.76
+      ]
+    },
+    "L": [
+      "13:TRACKED/10/1"
+    ],
+    "R": [
+      "13:TRACKED/11/1"
+    ]
+  },
+  "C.cross#2": {
+    "start": {
+      "L": [
+        "TRACKED",
+        12,
+        1,
+        0.79
+      ],
+      "R": [
+        "TRACKED",
+        13,
+        1,
+        0.2
+      ]
+    },
+    "end": {
+      "L": [
+        "TRACKED",
+        12,
+        1,
+        0.23
+      ],
+      "R": [
+        "TRACKED",
+        13,
+        1,
+        0.76
+      ]
+    },
+    "L": [
+      "7:TRACKED/12/1"
+    ],
+    "R": [
+      "7:TRACKED/13/1"
+    ]
+  },
+  "C.cross#3": {
+    "start": {
+      "L": [
+        "TRACKED",
+        14,
+        1,
+        0.79
+      ],
+      "R": [
+        "TRACKED",
+        15,
+        1,
+        0.2
+      ]
+    },
+    "end": {
+      "L": [
+        "TRACKED",
+        14,
+        1,
+        0.23
+      ],
+      "R": [
+        "TRACKED",
+        15,
+        1,
+        0.76
+      ]
+    },
+    "L": [
+      "14:TRACKED/14/1"
+    ],
+    "R": [
+      "14:TRACKED/15/1"
+    ]
+  },
+  "C.crossOverlap#1": {
+    "start": {
+      "L": [
+        "TRACKED",
+        16,
+        1,
+        0.79
+      ],
+      "R": [
+        "TRACKED",
+        17,
+        1,
+        0.2
+      ]
+    },
+    "end": {
+      "L": [
+        "TRACKED",
+        16,
+        1,
+        0.23
+      ],
+      "R": [
+        "TRACKED",
+        18,
+        1,
+        0.76
+      ]
+    },
+    "L": [
+      "14:TRACKED/16/1",
+      "1304:LOW_CONFIDENCE/16/1",
+      "1536:TRACKED/16/1"
+    ],
+    "R": [
+      "14:TRACKED/17/1",
+      "1235:TEMPORARILY_LOST/17/0",
+      "1536:LOST/17/0",
+      "1600:TRACKED/18/1"
+    ]
+  },
+  "C.crossOverlap#2": {
+    "start": {
+      "L": [
+        "TRACKED",
+        20,
+        1,
+        0.79
+      ],
+      "R": [
+        "TRACKED",
+        19,
+        1,
+        0.2
+      ]
+    },
+    "end": {
+      "L": [
+        "TRACKED",
+        20,
+        1,
+        0.23
+      ],
+      "R": [
+        "TRACKED",
+        21,
+        1,
+        0.76
+      ]
+    },
+    "L": [
+      "6:TRACKED/20/1",
+      "1280:LOW_CONFIDENCE/20/1",
+      "1406:TRACKED/20/1"
+    ],
+    "R": [
+      "6:TRACKED/19/1",
+      "1245:TEMPORARILY_LOST/19/0",
+      "1545:LOST/19/0",
+      "1575:TRACKED/21/1"
+    ]
+  },
+  "C.crossOverlap#3": {
+    "start": {
+      "L": [
+        "TRACKED",
+        23,
+        1,
+        0.79
+      ],
+      "R": [
+        "TRACKED",
+        22,
+        1,
+        0.2
+      ]
+    },
+    "end": {
+      "L": [
+        "TRACKED",
+        23,
+        1,
+        0.23
+      ],
+      "R": [
+        "TRACKED",
+        24,
+        1,
+        0.76
+      ]
+    },
+    "L": [
+      "13:TRACKED/23/1",
+      "1321:LOW_CONFIDENCE/23/1",
+      "1524:TRACKED/23/1"
+    ],
+    "R": [
+      "13:TRACKED/22/1",
+      "1221:TEMPORARILY_LOST/22/0",
+      "1524:LOST/22/0",
+      "1589:TRACKED/24/1"
+    ]
+  },
+  "E1.pendingPermission.hidden": {
+    "status": "พร้อม",
+    "error": null,
+    "lastTrack": "ended",
+    "liveTracks": 0,
+    "srcObject": null
+  },
+  "E1.pendingPermission.stopButton": {
+    "status": "พร้อม",
+    "error": null,
+    "lastTrack": "ended",
+    "liveTracks": 0,
+    "srcObject": null
+  },
+  "E2.resize": {
+    "before": {
+      "ids": [
+        25,
+        26
+      ],
+      "states": [
+        "TRACKED",
+        "TRACKED"
+      ],
+      "size": [
+        1280,
+        720
+      ]
+    },
+    "after": {
+      "ids": [
+        30,
+        29
+      ],
+      "states": [
+        "TRACKED",
+        "TRACKED"
+      ],
+      "size": [
+        960,
+        540
+      ]
+    },
+    "cameraText": "960×540 · environment ✓",
+    "error": null
+  },
+  "E3.contextLost": {
+    "delegateBefore": "GPU",
+    "contextsLost": 1742,
+    "delegateAfter": "GPU",
+    "status": "กำลังติดตาม (GPU)",
+    "error": null,
+    "left": [
+      "ไม่พบ",
+      "#34",
+      "—",
+      "5974 ms",
+      "—"
+    ],
+    "right": [
+      "ไม่พบ",
+      "#33",
+      "—",
+      "5974 ms",
+      "—"
+    ],
+    "delegateText": "GPU · warm-up 276→5 ms",
+    "errors": "0 / 0 / 0",
+    "inferenceFps": "11.0"
+  },
+  "E3.afterRestart": {
+    "trackedAgain": false,
+    "status": "กำลังติดตาม (GPU)",
+    "error": null,
+    "left": [
+      "ไม่พบ",
+      "#34",
+      "—",
+      "22330 ms",
+      "—"
+    ],
+    "delegateText": "GPU · warm-up 276→5 ms"
+  },
+  "E4.noGpuAtStartup": {
+    "ready": false,
+    "tracked": false,
+    "status": "โหลดโมเดลไม่ได้",
+    "error": "โหลดโมเดล MediaPipe ไม่ได้: Cannot read properties of undefined (reading 'activeTexture')",
+    "delegateText": "—",
+    "inferenceMs": "—"
+  },
+  "consoleAndNetFailures": [
+    "warning W1211 14:07:52.257999 2333264 gl_context.cc:1136] OpenGL error checking is disabled",
+    "warning W1211 14:07:55.347000 2333264 landmark_projection_calculator.cc:81] Using NORM_RECT without IMAGE_DIMENSIONS is only supported for the square ROI. Provide IMAGE_DIMENSIONS or use PROJECTION_MATRIX.",
+    "warning [main] camera CameraError: เปิดกล้องไม่ได้: NotAllowedError\n    at Oe (https://localhost:4193/assets/index-CMoX4K00.js:1:21918)\n    at g (https://localhost:4193/assets/index-CMoX4K00.js:1:23539)\n    at async Object.o [as start] (https://localhost:4193/assets/index-CMoX4K00.js:4265:70799)",
+    "warning [main] camera CameraError: ไม่ใช่กล้องหลัง (facingMode = unknown)\n    at Oe (https://localhost:4193/assets/index-CMoX4K00.js:1:21918)\n    at g (https://localhost:4193/assets/index-CMoX4K00.js:1:23897)\n    at async Object.o [as start] (https://localhost:4193/assets/index-CMoX4K00.js:4265:70799)",
+    "warning W1211 14:08:01.598000 2333264 gl_context.cc:1136] OpenGL error checking is disabled",
+    "warning W1211 14:08:01.883000 2333264 landmark_projection_calculator.cc:81] Using NORM_RECT without IMAGE_DIMENSIONS is only supported for the square ROI. Provide IMAGE_DIMENSIONS or use PROJECTION_MATRIX.",
+    "warning W1211 14:09:19.878000 2333264 gl_context.cc:1136] OpenGL error checking is disabled",
+    "warning W1211 14:09:20.171000 2333264 landmark_projection_calculator.cc:81] Using NORM_RECT without IMAGE_DIMENSIONS is only supported for the square ROI. Provide IMAGE_DIMENSIONS or use PROJECTION_MATRIX.",
+    "warning [main] camera Object",
+    "warning W1211 14:10:18.673999 2333264 gl_context.cc:1136] OpenGL error checking is disabled",
+    "warning W1211 14:10:18.956000 2333264 landmark_projection_calculator.cc:81] Using NORM_RECT without IMAGE_DIMENSIONS is only supported for the square ROI. Provide IMAGE_DIMENSIONS or use PROJECTION_MATRIX.",
+    "warning W1211 14:11:15.344999 2333264 gl_context.cc:1136] OpenGL error checking is disabled",
+    "warning W1211 14:11:15.624000 2333264 landmark_projection_calculator.cc:81] Using NORM_RECT without IMAGE_DIMENSIONS is only supported for the square ROI. Provide IMAGE_DIMENSIONS or use PROJECTION_MATRIX.",
+    "netfail net::ERR_NAME_NOT_RESOLVED Preflight",
+    "netfail net::ERR_NAME_NOT_RESOLVED Fetch",
+    "warning W1211 14:12:43.776999 2333264 gl_context_webgl.cc:127] Creating a context with WebGL 2 failed: UNKNOWN: emscripten_webgl_create_context() returned error 0\n=== Source Location Trace: === \nthird_party/mediapipe/gpu/gl_context_webgl.cc:103",
+    "warning W1211 14:12:43.777999 2333264 gl_context_webgl.cc:128] Fall back on WebGL 1.",
+    "warning W1211 14:12:43.777999 2333264 gl_context_webgl.cc:127] Creating a context with WebGL 2 failed: UNKNOWN: emscripten_webgl_create_context() returned error 0\n=== Source Location Trace: === \nthird_party/mediapipe/gpu/gl_context_webgl.cc:103",
+    "warning W1211 14:12:43.779000 2333264 gl_context_webgl.cc:128] Fall back on WebGL 1.",
+    "error E1211 14:12:43.779000 2333264 gl_graph_runner_internal.cc:255] StartGraph failed: INTERNAL: Service \"kGpuService\", required by node mediapipe_tasks_vision_hand_landmarker_handlandmarkergraph__mediapipe_tasks_vision_hand_detector_handdetectorgraph__mediapipe_tasks_core_inferencesubgraph__inferencecal",
+    "warning [inference] GPU delegate failed, falling back to CPU: Error: INTERNAL: Service \"kGpuService\", required by node mediapipe_tasks_vision_hand_landmarker_handlandmarkergraph__mediapipe_tasks_vision_hand_detector_handdetectorgraph__mediapipe_tasks_core_inferencesubgraph__inferencecalculator__mediapipe_ta",
+    "warning W1211 14:12:44.479000 2333264 gl_context_webgl.cc:127] Creating a context with WebGL 2 failed: UNKNOWN: emscripten_webgl_create_context() returned error 0\n=== Source Location Trace: === \nthird_party/mediapipe/gpu/gl_context_webgl.cc:103",
+    "warning W1211 14:12:44.479000 2333264 gl_context_webgl.cc:128] Fall back on WebGL 1.",
+    "warning W1211 14:12:44.480000 2333264 gl_context_webgl.cc:127] Creating a context with WebGL 2 failed: UNKNOWN: emscripten_webgl_create_context() returned error 0\n=== Source Location Trace: === \nthird_party/mediapipe/gpu/gl_context_webgl.cc:103",
+    "warning W1211 14:12:44.480000 2333264 gl_context_webgl.cc:128] Fall back on WebGL 1.",
+    "error [main] inference load failed TypeError: Cannot read properties of undefined (reading 'activeTexture')\n    at _emscripten_glActiveTexture (https://localhost:4193/wasm/vision_wasm_internal.js:6456:47)\n    at https://localhost:4193/wasm/vision_wasm_internal.wasm:wasm-function[18458]:0xbe7a98\n    at ru "
+  ],
+  "allNonLocalUrls": [
+    "POST https://odml.pa.googleapis.com/v1/log",
+    "OPTIONS https://odml.pa.googleapis.com/v1/log"
+  ]
+}

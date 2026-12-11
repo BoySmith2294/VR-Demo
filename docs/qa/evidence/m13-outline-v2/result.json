@@ -1,0 +1,74 @@
+{
+  "chromePid": 29296,
+  "shots": [
+    "h0-two-hands-floor.png",
+    "h0z-right-open-zoom.png",
+    "h1-two-hands-sky.png",
+    "h1z-right-sky-zoom.png",
+    "h2-pinch-and-fist.png",
+    "h2z-pinch-zoom.png"
+  ],
+  "cursors": {
+    "Left": {
+      "visible": true,
+      "observed": true,
+      "opacity": 1,
+      "screen": [
+        379.2,
+        437.1
+      ],
+      "hover": null,
+      "color": 16486972,
+      "glow": 0,
+      "tint": {
+        "amount": 0.41931423951398206,
+        "color": 16486972
+      },
+      "distM": 0.514,
+      "ray": {
+        "origin": [
+          -0.21149465625258235,
+          1.4755951807411045,
+          -0.500290756844759
+        ],
+        "direction": [
+          -0.32317685136002683,
+          -0.08465163149302993,
+          -0.9425448657918556
+        ]
+      },
+      "hitPoint": null
+    },
+    "Right": {
+      "visible": true,
+      "observed": true,
+      "opacity": 1,
+      "screen": [
+        783.6800000000002,
+        423
+      ],
+      "hover": null,
+      "color": 16436245,
+      "glow": 1,
+      "tint": {
+        "amount": 0.41931423951398206,
+        "color": 16436245
+      },
+      "distM": 0.514,
+      "ray": {
+        "origin": [
+          0.1269546677638328,
+          1.4873409304827745,
+          -0.5015436368172037
+        ],
+        "direction": [
+          0.20071752062768594,
+          -0.06707234422384893,
+          -0.9773503862757675
+        ]
+      },
+      "hitPoint": null
+    }
+  },
+  "pageErrors": []
+}

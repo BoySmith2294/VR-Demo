@@ -1,0 +1,444 @@
+{
+  "browser": "Chrome/159.0.8154.58",
+  "B1.prod.stopButton": {
+    "rounds": 16,
+    "trackedBeforeStop": 16,
+    "clean": 16
+  },
+  "B1.prod.stopButton.trials": [
+    {
+      "n": 1,
+      "tracked": true,
+      "ok": true,
+      "left": "ไม่พบ #1 — 30 ms —",
+      "right": "ไม่พบ #2 — 30 ms —"
+    },
+    {
+      "n": 2,
+      "tracked": true,
+      "ok": true,
+      "left": "ไม่พบ #4 — 16 ms —",
+      "right": "ไม่พบ #3 — 16 ms —"
+    },
+    {
+      "n": 3,
+      "tracked": true,
+      "ok": true,
+      "left": "ไม่พบ #6 — 29 ms —",
+      "right": "ไม่พบ #5 — 29 ms —"
+    },
+    {
+      "n": 4,
+      "tracked": true,
+      "ok": true,
+      "left": "ไม่พบ #8 — 13 ms —",
+      "right": "ไม่พบ #7 — 13 ms —"
+    },
+    {
+      "n": 5,
+      "tracked": true,
+      "ok": true,
+      "left": "ไม่พบ #10 — 20 ms —",
+      "right": "ไม่พบ #9 — 20 ms —"
+    },
+    {
+      "n": 6,
+      "tracked": true,
+      "ok": true,
+      "left": "ไม่พบ #12 — 30 ms —",
+      "right": "ไม่พบ #11 — 30 ms —"
+    },
+    {
+      "n": 7,
+      "tracked": true,
+      "ok": true,
+      "left": "ไม่พบ #14 — 13 ms —",
+      "right": "ไม่พบ #13 — 13 ms —"
+    },
+    {
+      "n": 8,
+      "tracked": true,
+      "ok": true,
+      "left": "ไม่พบ #16 — 29 ms —",
+      "right": "ไม่พบ #15 — 29 ms —"
+    },
+    {
+      "n": 9,
+      "tracked": true,
+      "ok": true,
+      "left": "ไม่พบ #18 — 14 ms —",
+      "right": "ไม่พบ #17 — 14 ms —"
+    },
+    {
+      "n": 10,
+      "tracked": true,
+      "ok": true,
+      "left": "ไม่พบ #20 — 16 ms —",
+      "right": "ไม่พบ #19 — 16 ms —"
+    },
+    {
+      "n": 11,
+      "tracked": true,
+      "ok": true,
+      "left": "ไม่พบ #22 — 34 ms —",
+      "right": "ไม่พบ #21 — 34 ms —"
+    },
+    {
+      "n": 12,
+      "tracked": true,
+      "ok": true,
+      "left": "ไม่พบ #24 — 13 ms —",
+      "right": "ไม่พบ #23 — 13 ms —"
+    },
+    {
+      "n": 13,
+      "tracked": true,
+      "ok": true,
+      "left": "ไม่พบ #26 — 45 ms —",
+      "right": "ไม่พบ #25 — 45 ms —"
+    },
+    {
+      "n": 14,
+      "tracked": true,
+      "ok": true,
+      "left": "ไม่พบ #28 — 28 ms —",
+      "right": "ไม่พบ #27 — 28 ms —"
+    },
+    {
+      "n": 15,
+      "tracked": true,
+      "ok": true,
+      "left": "ไม่พบ #30 — 29 ms —",
+      "right": "ไม่พบ #29 — 29 ms —"
+    },
+    {
+      "n": 16,
+      "tracked": true,
+      "ok": true,
+      "left": "ไม่พบ #32 — 20 ms —",
+      "right": "ไม่พบ #31 — 20 ms —"
+    }
+  ],
+  "B1.prod.tabHidden": {
+    "rounds": 4,
+    "trackedBeforeStop": 4,
+    "clean": 4
+  },
+  "B1.prod.tabHidden.trials": [
+    {
+      "n": 1,
+      "tracked": true,
+      "ok": true,
+      "left": "ไม่พบ #1 — 30 ms —",
+      "right": "ไม่พบ #2 — 30 ms —"
+    },
+    {
+      "n": 2,
+      "tracked": true,
+      "ok": true,
+      "left": "ไม่พบ #4 — 29 ms —",
+      "right": "ไม่พบ #3 — 29 ms —"
+    },
+    {
+      "n": 3,
+      "tracked": true,
+      "ok": true,
+      "left": "ไม่พบ #6 — 45 ms —",
+      "right": "ไม่พบ #5 — 45 ms —"
+    },
+    {
+      "n": 4,
+      "tracked": true,
+      "ok": true,
+      "left": "ไม่พบ #8 — 29 ms —",
+      "right": "ไม่พบ #7 — 29 ms —"
+    }
+  ],
+  "B1.prod.trackEnded": {
+    "rounds": 4,
+    "trackedBeforeStop": 4,
+    "clean": 4
+  },
+  "B1.prod.trackEnded.trials": [
+    {
+      "n": 1,
+      "tracked": true,
+      "ok": true,
+      "left": "ไม่พบ #1 — 12 ms —",
+      "right": "ไม่พบ #2 — 12 ms —"
+    },
+    {
+      "n": 2,
+      "tracked": true,
+      "ok": true,
+      "left": "ไม่พบ #4 — 11 ms —",
+      "right": "ไม่พบ #3 — 11 ms —"
+    },
+    {
+      "n": 3,
+      "tracked": true,
+      "ok": true,
+      "left": "ไม่พบ #6 — 28 ms —",
+      "right": "ไม่พบ #5 — 28 ms —"
+    },
+    {
+      "n": 4,
+      "tracked": true,
+      "ok": true,
+      "left": "ไม่พบ #8 — 12 ms —",
+      "right": "ไม่พบ #7 — 12 ms —"
+    }
+  ],
+  "B1.dev.stopButton": {
+    "rounds": 16,
+    "trackedBeforeStop": 16,
+    "clean": 16
+  },
+  "B1.dev.stopButton.trials": [
+    {
+      "n": 1,
+      "tracked": true,
+      "ok": true,
+      "left": "ไม่พบ #1 — 27 ms —",
+      "right": "ไม่พบ #2 — 27 ms —"
+    },
+    {
+      "n": 2,
+      "tracked": true,
+      "ok": true,
+      "left": "ไม่พบ #4 — 30 ms —",
+      "right": "ไม่พบ #3 — 30 ms —"
+    },
+    {
+      "n": 3,
+      "tracked": true,
+      "ok": true,
+      "left": "ไม่พบ #6 — 22 ms —",
+      "right": "ไม่พบ #5 — 22 ms —"
+    },
+    {
+      "n": 4,
+      "tracked": true,
+      "ok": true,
+      "left": "ไม่พบ #8 — 13 ms —",
+      "right": "ไม่พบ #7 — 13 ms —"
+    },
+    {
+      "n": 5,
+      "tracked": true,
+      "ok": true,
+      "left": "ไม่พบ #10 — 29 ms —",
+      "right": "ไม่พบ #9 — 29 ms —"
+    },
+    {
+      "n": 6,
+      "tracked": true,
+      "ok": true,
+      "left": "ไม่พบ #12 — 14 ms —",
+      "right": "ไม่พบ #11 — 14 ms —"
+    },
+    {
+      "n": 7,
+      "tracked": true,
+      "ok": true,
+      "left": "ไม่พบ #14 — 29 ms —",
+      "right": "ไม่พบ #13 — 29 ms —"
+    },
+    {
+      "n": 8,
+      "tracked": true,
+      "ok": true,
+      "left": "ไม่พบ #16 — 40 ms —",
+      "right": "ไม่พบ #15 — 40 ms —"
+    },
+    {
+      "n": 9,
+      "tracked": true,
+      "ok": true,
+      "left": "ไม่พบ #18 — 13 ms —",
+      "right": "ไม่พบ #17 — 13 ms —"
+    },
+    {
+      "n": 10,
+      "tracked": true,
+      "ok": true,
+      "left": "ไม่พบ #20 — 14 ms —",
+      "right": "ไม่พบ #19 — 14 ms —"
+    },
+    {
+      "n": 11,
+      "tracked": true,
+      "ok": true,
+      "left": "ไม่พบ #22 — 29 ms —",
+      "right": "ไม่พบ #21 — 29 ms —"
+    },
+    {
+      "n": 12,
+      "tracked": true,
+      "ok": true,
+      "left": "ไม่พบ #24 — 12 ms —",
+      "right": "ไม่พบ #23 — 12 ms —"
+    },
+    {
+      "n": 13,
+      "tracked": true,
+      "ok": true,
+      "left": "ไม่พบ #26 — 12 ms —",
+      "right": "ไม่พบ #25 — 12 ms —"
+    },
+    {
+      "n": 14,
+      "tracked": true,
+      "ok": true,
+      "left": "ไม่พบ #28 — 29 ms —",
+      "right": "ไม่พบ #27 — 29 ms —"
+    },
+    {
+      "n": 15,
+      "tracked": true,
+      "ok": true,
+      "left": "ไม่พบ #30 — 13 ms —",
+      "right": "ไม่พบ #29 — 13 ms —"
+    },
+    {
+      "n": 16,
+      "tracked": true,
+      "ok": true,
+      "left": "ไม่พบ #32 — 39 ms —",
+      "right": "ไม่พบ #31 — 39 ms —"
+    }
+  ],
+  "B1.dev.tabHidden": {
+    "rounds": 4,
+    "trackedBeforeStop": 4,
+    "clean": 4
+  },
+  "B1.dev.tabHidden.trials": [
+    {
+      "n": 1,
+      "tracked": true,
+      "ok": true,
+      "left": "ไม่พบ #1 — 29 ms —",
+      "right": "ไม่พบ #2 — 29 ms —"
+    },
+    {
+      "n": 2,
+      "tracked": true,
+      "ok": true,
+      "left": "ไม่พบ #4 — 13 ms —",
+      "right": "ไม่พบ #3 — 13 ms —"
+    },
+    {
+      "n": 3,
+      "tracked": true,
+      "ok": true,
+      "left": "ไม่พบ #6 — 24 ms —",
+      "right": "ไม่พบ #5 — 24 ms —"
+    },
+    {
+      "n": 4,
+      "tracked": true,
+      "ok": true,
+      "left": "ไม่พบ #8 — 29 ms —",
+      "right": "ไม่พบ #7 — 29 ms —"
+    }
+  ],
+  "B1.dev.trackEnded": {
+    "rounds": 4,
+    "trackedBeforeStop": 4,
+    "clean": 4
+  },
+  "B1.dev.trackEnded.trials": [
+    {
+      "n": 1,
+      "tracked": true,
+      "ok": true,
+      "left": "ไม่พบ #1 — 14 ms —",
+      "right": "ไม่พบ #2 — 14 ms —"
+    },
+    {
+      "n": 2,
+      "tracked": true,
+      "ok": true,
+      "left": "ไม่พบ #4 — 28 ms —",
+      "right": "ไม่พบ #3 — 28 ms —"
+    },
+    {
+      "n": 3,
+      "tracked": true,
+      "ok": true,
+      "left": "ไม่พบ #6 — 13 ms —",
+      "right": "ไม่พบ #5 — 13 ms —"
+    },
+    {
+      "n": 4,
+      "tracked": true,
+      "ok": true,
+      "left": "ไม่พบ #8 — 40 ms —",
+      "right": "ไม่พบ #7 — 40 ms —"
+    }
+  ],
+  "E3.contextLost#1": {
+    "contextsLost": [
+      true
+    ],
+    "status": "กำลังติดตาม (GPU)",
+    "error": null,
+    "left": "ไม่พบ",
+    "right": "ไม่พบ",
+    "delegate": "GPU · warm-up 297→5 ms",
+    "errors": "0 / 0 / 0",
+    "trackedAfterStopStart": false,
+    "trackedAfterReload": true
+  },
+  "E3.contextLost#2": {
+    "contextsLost": [
+      true
+    ],
+    "status": "กำลังติดตาม (GPU)",
+    "error": null,
+    "left": "ไม่พบ",
+    "right": "ไม่พบ",
+    "delegate": "GPU · warm-up 292→7 ms",
+    "errors": "0 / 0 / 0",
+    "trackedAfterStopStart": false,
+    "trackedAfterReload": true
+  },
+  "E4.glFail2": {
+    "ready": true,
+    "tracked": true,
+    "status": "กำลังติดตาม (GPU)",
+    "error": null,
+    "delegate": "GPU · warm-up 292→6 ms",
+    "inferenceMs": "25.6 / 25.6"
+  },
+  "E4.glFail4": {
+    "ready": true,
+    "tracked": true,
+    "status": "กำลังติดตาม (GPU)",
+    "error": null,
+    "delegate": "GPU · warm-up 248→5 ms",
+    "inferenceMs": "23.7 / 23.7"
+  },
+  "gpuLog": [
+    "warning W1211 14:14:53.316999 2333264 gl_context.cc:1136] OpenGL error checking is disabled",
+    "warning W1211 14:15:35.811000 2333264 gl_context.cc:1136] OpenGL error checking is disabled",
+    "warning W1211 14:15:45.958000 2333264 gl_context.cc:1136] OpenGL error checking is disabled",
+    "warning [main] camera Object",
+    "warning W1211 14:15:57.268000 2333264 gl_context.cc:1136] OpenGL error checking is disabled",
+    "warning W1211 14:16:36.519000 2333264 gl_context.cc:1136] OpenGL error checking is disabled",
+    "warning W1211 14:16:46.704000 2333264 gl_context.cc:1136] OpenGL error checking is disabled",
+    "warning W1211 14:16:57.992999 2333264 gl_context.cc:1136] OpenGL error checking is disabled",
+    "warning W1211 14:17:22.360999 2333264 gl_context.cc:1136] OpenGL error checking is disabled",
+    "warning W1211 14:17:23.872999 2333264 gl_context.cc:1136] OpenGL error checking is disabled",
+    "warning W1211 14:17:47.900999 2333264 gl_context.cc:1136] OpenGL error checking is disabled",
+    "warning W1211 14:17:49.328999 2333264 gl_context_webgl.cc:127] Creating a context with WebGL 2 failed: UNKNOWN: emscripten_webgl_create_context() returned error",
+    "warning W1211 14:17:49.329999 2333264 gl_context_webgl.cc:128] Fall back on WebGL 1.",
+    "warning W1211 14:17:49.347000 2333264 gl_context.cc:1136] OpenGL error checking is disabled",
+    "warning W1211 14:17:50.804000 2333264 gl_context_webgl.cc:127] Creating a context with WebGL 2 failed: UNKNOWN: emscripten_webgl_create_context() returned error",
+    "warning W1211 14:17:50.804000 2333264 gl_context_webgl.cc:128] Fall back on WebGL 1.",
+    "warning W1211 14:17:50.804999 2333264 gl_context_webgl.cc:127] Creating a context with WebGL 2 failed: UNKNOWN: emscripten_webgl_create_context() returned error",
+    "warning W1211 14:17:50.804999 2333264 gl_context_webgl.cc:128] Fall back on WebGL 1.",
+    "warning W1211 14:17:50.820000 2333264 gl_context.cc:1136] OpenGL error checking is disabled"
+  ]
+}

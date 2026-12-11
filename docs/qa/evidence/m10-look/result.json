@@ -1,0 +1,172 @@
+{
+  "chromePid": 5912,
+  "note": "headless Chrome บนคอม: ไม่ใช่ไจโรมือถือจริง ไม่ใช่ iOS ไม่ใช่มือจริง",
+  "A": {
+    "url": "https://localhost:5231/",
+    "cases": [
+      {
+        "name": "หัน 25° ด้วยโค้ด: กล่องอยู่ที่เดิมในโลก แต่เลื่อนไปทางขวาบนจอ",
+        "look": {
+          "yaw": 0.4363323129985824,
+          "pitch": -0.10626486289107881,
+          "mode": "manual"
+        },
+        "worldUnchanged": true,
+        "screenDxPx": [
+          306,
+          576,
+          314,
+          578,
+          283
+        ],
+        "screenshot": "a1-turned-left-25.png",
+        "pass": true
+      },
+      {
+        "name": "หัน 180°: กล่องอยู่ข้างหลัง ไม่อยู่บนจอ, หันกลับ = ตำแหน่งเดิมทุกพิกเซล",
+        "screenshot": "a2-behind-180.png",
+        "worldUnchanged": true,
+        "onScreenBehind": 0,
+        "backToSamePx": true,
+        "pass": true
+      },
+      {
+        "name": "ปุ่มบนจอ (คลิกเมาส์จริง): ⟲ = ซ้าย 30°, ⟳ = ขวา 30°, ◎ = กลับหน้า",
+        "afterLeft": 30,
+        "afterRightx2": -30,
+        "screenshot": "a3-button-right-30.png",
+        "afterCenter": 0,
+        "pass": true
+      },
+      {
+        "name": "คีย์บอร์ด: ← → ↑ ↓ และ Home",
+        "afterLeft": 15,
+        "pitchUpDeg": 8,
+        "afterHome": [
+          0,
+          0
+        ],
+        "pass": true
+      },
+      {
+        "name": "ลากเมาส์บนฉาก 200px ไปทางขวา = หันซ้าย ~57°",
+        "yawDeg": 57.3,
+        "screenshot": "a4-dragged.png",
+        "worldUnchanged": true,
+        "pass": true
+      },
+      {
+        "name": "หลังหัน 20° มือยังยิงกล่องได้ (มือสังเคราะห์ เล็งด้วย ray)",
+        "target": "t0",
+        "hover": {
+          "kind": "target",
+          "id": "t0"
+        },
+        "screenshot": "a5-shoot-after-turn.png",
+        "shootDelta": 1,
+        "pass": true
+      }
+    ],
+    "ready": true,
+    "lookUi": [
+      {
+        "id": "look-left",
+        "label": "หันซ้าย 30 องศา",
+        "w": 44
+      },
+      {
+        "id": "look-center",
+        "label": "หันกลับด้านหน้า",
+        "w": 44
+      },
+      {
+        "id": "look-right",
+        "label": "หันขวา 30 องศา",
+        "w": 44
+      }
+    ],
+    "modeOnPc": "manual",
+    "pageErrors": []
+  },
+  "M": {
+    "cases": [
+      {
+        "name": "หันมือถือไปทางซ้าย 40° (alpha +40) = มุมมองหันซ้าย 40°, กล่องอยู่ที่เดิม",
+        "look": {
+          "yaw": 40,
+          "pitch": 0,
+          "mode": "sensor"
+        },
+        "worldUnchanged": true,
+        "screenshot": "m1-phone-turned-left-40.png",
+        "pass": true
+      },
+      {
+        "name": "เงยมือถือขึ้น 20° (beta 110) = มองขึ้น 20°",
+        "pitch": 20,
+        "pass": true
+      },
+      {
+        "name": "กด ◎ ตอนหันอยู่ = ทิศที่มือถือชี้ตอนนี้กลายเป็นด้านหน้า",
+        "yaw": 0,
+        "yawAfterTurnRight30": -30,
+        "pass": true
+      }
+    ],
+    "ready": true,
+    "diag": {
+      "ua": "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0 Mobile Safari/537.36",
+      "uaDataMobile": false,
+      "hasDOE": true,
+      "events": {
+        "n": 1,
+        "last": [
+          0,
+          90,
+          0
+        ]
+      }
+    },
+    "modeBeforeTap": "manual",
+    "hasRequestPermission": true,
+    "start": {
+      "yaw": 0,
+      "pitch": -2.220446049250313e-16,
+      "mode": "sensor"
+    },
+    "screenshotFront": "m0-phone-front.png",
+    "lookButtonsOnPhone": [
+      [
+        256,
+        859,
+        44,
+        44
+      ],
+      [
+        306,
+        859,
+        44,
+        44
+      ],
+      [
+        356,
+        859,
+        44,
+        44
+      ]
+    ],
+    "pageErrors": []
+  },
+  "B": {
+    "url": "https://localhost:5233/",
+    "emptyHint": true,
+    "screenshotStart": "b0-preview-start.png",
+    "viewChangedAfterButton": true,
+    "screenshotTurned": "b1-preview-turned.png",
+    "requests": 7,
+    "offOrigin": [],
+    "pageErrors": [],
+    "pass": true
+  },
+  "allPass": true
+}

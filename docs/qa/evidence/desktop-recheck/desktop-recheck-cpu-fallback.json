@@ -1,0 +1,11 @@
+{
+  "E4.gpuInitFails": {
+    "gpuFallbackLogged": true,
+    "ready": true,
+    "tracked": true,
+    "status": "กำลังติดตาม (CPU)",
+    "error": null,
+    "delegate": "CPU (GPU ใช้ไม่ได้) · warm-up 91→25 ms",
+    "inferenceMs": "45.3 / 54.3"
+  }
+}

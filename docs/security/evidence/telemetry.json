@@ -1,0 +1,100 @@
+{
+ "scenario": "telemetry",
+ "ready": true,
+ "tracksAfterStart": [
+  "live"
+ ],
+ "status": "กำลังติดตาม (GPU)",
+ "handsSeenStatus": "กำลังติดตาม (GPU)",
+ "error": "",
+ "cspViolations": [],
+ "requests": [
+  {
+   "t": 373,
+   "method": "GET",
+   "url": "https://localhost:4173/",
+   "type": "Document"
+  },
+  {
+   "t": 395,
+   "method": "GET",
+   "url": "https://localhost:4173/assets/index-BlgRrIYH.js",
+   "type": "Script"
+  },
+  {
+   "t": 396,
+   "method": "GET",
+   "url": "https://localhost:4173/assets/index-D8yHr1De.css",
+   "type": "Stylesheet"
+  },
+  {
+   "t": 877,
+   "method": "GET",
+   "url": "https://localhost:4173/wasm/vision_wasm_internal.js",
+   "type": "Script"
+  },
+  {
+   "t": 898,
+   "method": "GET",
+   "url": "https://localhost:4173/wasm/vision_wasm_internal.wasm",
+   "type": "Fetch"
+  },
+  {
+   "t": 899,
+   "method": "GET",
+   "url": "https://localhost:4173/favicon.ico",
+   "type": "Other"
+  },
+  {
+   "t": 1303,
+   "method": "GET",
+   "url": "https://localhost:4173/models/hand_landmarker.task",
+   "type": "Fetch"
+  },
+  {
+   "t": 61305,
+   "method": "POST",
+   "url": "https://odml.pa.googleapis.com/v1/log",
+   "type": "Fetch"
+  },
+  {
+   "crossOriginPost": "https://odml.pa.googleapis.com/v1/log",
+   "hasPostData": true,
+   "postDataChars": 90,
+   "headers": [
+    "x-goog-api-key",
+    "sec-ch-ua-platform",
+    "Referer",
+    "User-Agent",
+    "sec-ch-ua",
+    "Content-Type",
+    "sec-ch-ua-mobile"
+   ]
+  },
+  {
+   "t": 61305,
+   "method": "OPTIONS",
+   "url": "https://odml.pa.googleapis.com/v1/log",
+   "type": "Other"
+  },
+  {
+   "crossOriginPost": "https://odml.pa.googleapis.com/v1/log",
+   "hasPostData": false,
+   "postDataChars": 0,
+   "headers": [
+    "Accept",
+    "Access-Control-Request-Headers",
+    "Access-Control-Request-Method",
+    "Origin",
+    "Sec-Fetch-Mode",
+    "User-Agent"
+   ]
+  }
+ ],
+ "console": [
+  "log: I1211 13:42:23.663000 2333264 gl_context.cc:408] GL version: 3.0 (OpenGL ES 3.0 (WebGL 2.0 (OpenGL ES 3.0 Chromium))), renderer: WebKit WebGL",
+  "warning: W1211 13:42:23.664999 2333264 gl_context.cc:1136] OpenGL error checking is disabled",
+  "log: Graph successfully started running.",
+  "warning: W1211 13:42:26.572000 2333264 landmark_projection_calculator.cc:81] Using NORM_RECT without IMAGE_DIMENSIONS is only supported for the square ROI. Provide IMAGE_DIMENSIONS or use PROJECTION_MATRIX."
+ ]
+}

@@ -1,0 +1,89 @@
+{
+ "scenario": "lifecycle",
+ "ready": true,
+ "devToggle": false,
+ "devHandle": "undefined",
+ "a_afterStart": [
+  "live"
+ ],
+ "a_afterStopButton": [
+  "ended"
+ ],
+ "b_afterHidden": [
+  "ended",
+  "ended"
+ ],
+ "b_autoRestartedAfterVisible": 0,
+ "c_afterPagehide": [
+  "ended",
+  "ended",
+  "ended"
+ ],
+ "d_afterTrackEnded": [
+  "ended",
+  "ended",
+  "ended",
+  "ended"
+ ],
+ "d_error": "กล้องถูกปิดจากภายนอก (อุปกรณ์หลุดหรือแอปอื่นใช้อยู่)",
+ "d_srcObject": "null",
+ "e_hiddenDuringPrompt_tracks": [
+  "ended",
+  "ended",
+  "ended",
+  "ended",
+  "live"
+ ],
+ "e_documentHidden": true,
+ "e_stopButtonVisible": true,
+ "requests": [
+  {
+   "t": 368,
+   "method": "GET",
+   "url": "https://localhost:4173/",
+   "type": "Document"
+  },
+  {
+   "t": 399,
+   "method": "GET",
+   "url": "https://localhost:4173/assets/index-BlgRrIYH.js",
+   "type": "Script"
+  },
+  {
+   "t": 400,
+   "method": "GET",
+   "url": "https://localhost:4173/assets/index-D8yHr1De.css",
+   "type": "Stylesheet"
+  },
+  {
+   "t": 892,
+   "method": "GET",
+   "url": "https://localhost:4173/wasm/vision_wasm_internal.js",
+   "type": "Script"
+  },
+  {
+   "t": 920,
+   "method": "GET",
+   "url": "https://localhost:4173/wasm/vision_wasm_internal.wasm",
+   "type": "Fetch"
+  },
+  {
+   "t": 921,
+   "method": "GET",
+   "url": "https://localhost:4173/favicon.ico",
+   "type": "Other"
+  },
+  {
+   "t": 1341,
+   "method": "GET",
+   "url": "https://localhost:4173/models/hand_landmarker.task",
+   "type": "Fetch"
+  }
+ ],
+ "console": [
+  "log: I1211 13:40:27.099000 2333264 gl_context.cc:408] GL version: 3.0 (OpenGL ES 3.0 (WebGL 2.0 (OpenGL ES 3.0 Chromium))), renderer: WebKit WebGL",
+  "warning: W1211 13:40:27.100999 2333264 gl_context.cc:1136] OpenGL error checking is disabled",
+  "log: Graph successfully started running.",
+  "warning: W1211 13:40:30.215000 2333264 landmark_projection_calculator.cc:81] Using NORM_RECT without IMAGE_DIMENSIONS is only supported for the square ROI. Provide IMAGE_DIMENSIONS or use PROJECTION_MATRIX."
+ ]
+}

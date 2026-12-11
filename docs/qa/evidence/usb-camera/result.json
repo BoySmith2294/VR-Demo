@@ -1,0 +1,93 @@
+{
+  "pid": 7780,
+  "ready": true,
+  "beforePermission": {
+    "status": "พร้อม",
+    "error": null,
+    "options": [
+      "กล้อง: อัตโนมัติ (กล้องหลัง)",
+      "กล้อง: C:\\Users\\CHALER~1\\AppData\\Local\\Temp\\usbcam-2DvkFS\\hands.mjpeg"
+    ],
+    "selected": "auto",
+    "selectDisabled": false,
+    "mirrored": false,
+    "track": null,
+    "cameraText": "—",
+    "hands": [
+      null,
+      null
+    ]
+  },
+  "refused": true,
+  "autoAttempt": {
+    "status": "พร้อม",
+    "error": "โหมดอัตโนมัติใช้กล้องหลังเท่านั้น และเบราว์เซอร์ไม่ยืนยันว่ากล้องที่ได้เป็นกล้องหลัง. ถ้าใช้คอมกับกล้อง USB ให้เลือกกล้องในช่อง \"กล้อง\" ด้านบน แล้วกด \"เริ่มกล้อง\" อีกครั้ง",
+    "options": [
+      "กล้อง: อัตโนมัติ (กล้องหลัง)",
+      "กล้อง: C:\\Users\\CHALER~1\\AppData\\Local\\Temp\\usbcam-2DvkFS\\hands.mjpeg"
+    ],
+    "selected": "device",
+    "selectDisabled": false,
+    "mirrored": false,
+    "track": null,
+    "cameraText": "—",
+    "hands": [
+      null,
+      null
+    ]
+  },
+  "started": true,
+  "tracked": true,
+  "running": {
+    "status": "กำลังติดตาม (GPU)",
+    "error": null,
+    "options": [
+      "กล้อง: อัตโนมัติ (กล้องหลัง)",
+      "กล้อง: C:\\Users\\CHALER~1\\AppData\\Local\\Temp\\usbcam-2DvkFS\\hands.mjpeg"
+    ],
+    "selected": "device",
+    "selectDisabled": true,
+    "mirrored": true,
+    "track": "live",
+    "cameraText": "1280×720 · C:\\Users\\CHALER~1\\AppData\\Local\\Temp\\usbcam-2DvkFS\\hands.mjpeg",
+    "hands": [
+      "TRACKED",
+      "TRACKED"
+    ]
+  },
+  "stopped": {
+    "status": "พร้อม",
+    "error": null,
+    "options": [
+      "กล้อง: อัตโนมัติ (กล้องหลัง)",
+      "กล้อง: C:\\Users\\CHALER~1\\AppData\\Local\\Temp\\usbcam-2DvkFS\\hands.mjpeg"
+    ],
+    "selected": "device",
+    "selectDisabled": false,
+    "mirrored": true,
+    "track": null,
+    "cameraText": "—",
+    "hands": [
+      "LOST",
+      "LOST"
+    ]
+  },
+  "afterReload": {
+    "status": "พร้อม",
+    "error": null,
+    "options": [
+      "กล้อง: อัตโนมัติ (กล้องหลัง)",
+      "กล้อง: C:\\Users\\CHALER~1\\AppData\\Local\\Temp\\usbcam-2DvkFS\\hands.mjpeg"
+    ],
+    "selected": "device",
+    "selectDisabled": false,
+    "mirrored": false,
+    "track": null,
+    "cameraText": "—",
+    "hands": [
+      null,
+      null
+    ]
+  },
+  "pageErrors": []
+}

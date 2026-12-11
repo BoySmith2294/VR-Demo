@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="th">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#070a12" />
+    <title>Hand Tracking MVP</title>
+  </head>
+  <body>
+    <div id="app">
+      <div class="stage" id="stage">
+        <canvas id="three"></canvas>
+        <!-- The camera only feeds hand tracking: invisible in normal use, a small corner view with ?debug=1. -->
+        <div class="pip" id="pip">
+          <video id="video" playsinline muted autoplay></video>
+          <canvas id="debug2d" hidden></canvas>
+        </div>
+        <div class="look" role="group" aria-label="หันมุมมอง">
+          <button class="btn look-btn" id="look-left" type="button" aria-label="หันซ้าย 30 องศา" title="หันซ้าย (←)">⟲</button>
+          <button class="btn look-btn" id="look-center" type="button" aria-label="หันกลับด้านหน้า" title="กลับด้านหน้า (Home)">◎</button>
+          <button class="btn look-btn" id="look-right" type="button" aria-label="หันขวา 30 องศา" title="หันขวา (→)">⟳</button>
+        </div>
+        <div class="empty" id="empty">กด “เริ่มกล้อง” แล้วแบมือค้างไว้ตรงกลาง 3 วินาที<br />กล้องใช้จับตำแหน่งมือเท่านั้น จอจะแสดงโลก VR กับมือเสมือนแทนภาพจริง<br />มองรอบตัว: มือถือให้หันตัวเครื่อง · คอมให้ลากเมาส์บนฉากหรือกดปุ่มลูกศร<br />ภาพจากกล้องประมวลผลในเครื่องนี้เท่านั้น ไม่ถูกส่งออกหรือบันทึก<br /><small>เวอร์ชันที่เผยแพร่จริงบล็อกการส่งสถิติการใช้งานของ MediaPipe ไปภายนอกด้วย CSP</small></div>
+      </div>
+      <div id="ui"></div>
+    </div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

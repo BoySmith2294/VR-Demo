@@ -1,0 +1,21 @@
+{
+  "label": "before (M4 AR scene)",
+  "chromePid": 22808,
+  "note": "วัดบนคอม (headless Chrome), ไม่ใช่มือถือ",
+  "webgl": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5050 (0x00002D83) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "viewport": [
+    1264,
+    705,
+    1
+  ],
+  "noThrottle": {
+    "rafFps": 238.3,
+    "renderFps": 240,
+    "renderMsP95": 0.3
+  },
+  "cpuThrottle4x": {
+    "rafFps": 239.7,
+    "renderFps": 239,
+    "renderMsP95": 1.4
+  }
+}

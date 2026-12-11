@@ -1,0 +1,333 @@
+{
+  "chromePid": 7976,
+  "note": "วัดบนคอม (headless Chrome, desktop GPU) ไม่ใช่มือถือ ไม่ใช่มือจริง ไม่ใช่กล้อง USB จริง",
+  "devSynthetic": {
+    "url": "https://localhost:5219/",
+    "ready": true,
+    "handsShown": "Left Right",
+    "worldScreenshot": "a0-world-two-hands.png",
+    "pinchCursor": {
+      "visible": true,
+      "observed": true,
+      "opacity": 1,
+      "screen": [
+        751.6502309328267,
+        586.5067358759451
+      ],
+      "hover": {
+        "kind": "target",
+        "id": "t0"
+      },
+      "color": 16436245,
+      "glow": 1,
+      "tint": {
+        "amount": 0.20155827458673717,
+        "color": 16436245
+      },
+      "distM": 0.514,
+      "ray": {
+        "origin": [
+          0.10016489336146397,
+          1.3513549320792158,
+          -0.48703846365415804
+        ],
+        "direction": [
+          0.1564867755910117,
+          -0.30089923767966587,
+          -0.9407292585164577
+        ]
+      },
+      "hitPoint": [
+        0.40246171447477075,
+        0.7700861144270937,
+        -2.304313203348759
+      ]
+    },
+    "pinchScreenshot": "a0b-pinch-glow-ray.png",
+    "videoInDev": {
+      "videoRect": [
+        1,
+        1
+      ],
+      "pipRect": [
+        1,
+        1
+      ],
+      "pipOpacity": "0",
+      "pipVisibility": "visible",
+      "videoDisplay": "block",
+      "videoTransform": "none",
+      "mirroredClass": false,
+      "paused": true,
+      "readyState": 0,
+      "pipShown": false
+    },
+    "noMirror": {
+      "frameX": 0.3,
+      "screenX": 379,
+      "viewWidth": 1264,
+      "ok": true
+    },
+    "cases": [
+      {
+        "name": "1. หยิกที่เป้า = ยิงโดน",
+        "hoverBefore": {
+          "kind": "target",
+          "id": "t0"
+        },
+        "note": {
+          "text": "ยิงโดน!",
+          "kind": "shoot"
+        },
+        "screenshot": "a1-shoot.png",
+        "hitsBefore": 1,
+        "hitsAfter": 2,
+        "respawnedM": 1.92,
+        "shootDelta": 1,
+        "pass": true
+      },
+      {
+        "name": "2. กำ = หยิบลอยตามมือ, แบมือ = ปล่อย",
+        "hoverBefore": {
+          "kind": "target",
+          "id": "t1"
+        },
+        "heldAfterFist": "t1",
+        "screenshot": "a2-grab-float.png",
+        "heldAfterRelease": null,
+        "movedWhileHeldM": 0.9,
+        "movedScreenPx": 238,
+        "worldBefore": [
+          1.54,
+          1.86,
+          -2.45
+        ],
+        "worldWhileHeld": [
+          0.71,
+          1.58,
+          -2.7
+        ],
+        "worldAfter": [
+          0.71,
+          1.58,
+          -2.7
+        ],
+        "grabDelta": 1,
+        "releaseDelta": 1,
+        "pass": true
+      },
+      {
+        "name": "3. กำค้าง = เปิดเมนู, หยิกเลือกเมนู",
+        "spot": [
+          0.5,
+          0.92
+        ],
+        "hoverAtSpot": null,
+        "menuAfterHold": true,
+        "noteOpen": {
+          "text": "เปิดเมนู",
+          "kind": "menu_open"
+        },
+        "hoverOnItem": {
+          "kind": "menu",
+          "id": "sound"
+        },
+        "screenshot": "a3-menu.png",
+        "soundToggled": true,
+        "menuAfterClose": false,
+        "pass": true
+      },
+      {
+        "name": "4. กำค้างขณะถือของ = ไม่เปิดเมนู",
+        "heldDuringHold": "t2",
+        "activeDuringHold": {
+          "name": "fist",
+          "trackId": 1,
+          "sinceMs": 13413.599999964237,
+          "confidence": 0.95,
+          "fistHold": true
+        },
+        "menuOpen": false,
+        "tint": {
+          "amount": 0.4199999999160617,
+          "color": 11032055
+        },
+        "screenshot": "a4-hold-while-holding.png",
+        "ignoredDelta": 1,
+        "menuToggleDelta": 0,
+        "pass": true
+      },
+      {
+        "name": "5. หยิกค้าง 5 วิ = คำสั่งเดียว",
+        "commandsDelta": 1,
+        "pinchStartsDelta": 1,
+        "pass": true
+      },
+      {
+        "name": "extra: มือหายขณะถือ = ของหลุด + มือเสมือนจางหาย",
+        "held": "t4",
+        "opacitySoonAfter": 0.628,
+        "opacityLater": 0,
+        "vhands": "Left",
+        "heldAfterLoss": null,
+        "dropsDelta": 1,
+        "pass": true
+      }
+    ],
+    "stats": {
+      "shoot": 3,
+      "miss": 0,
+      "grab": 3,
+      "release": 2,
+      "dropsByLoss": 1,
+      "menuToggles": 2,
+      "menuPicks": 3,
+      "ignoredHoldWhileHolding": 2,
+      "commands": 13,
+      "latencyCount": 13,
+      "latencyP50": 69.30000001192093,
+      "latencyP95": 80.5,
+      "lastLatencyMs": 0.19999998807907104
+    },
+    "latenciesMs": [
+      75.6,
+      68.5,
+      75.4,
+      0.2,
+      4.5,
+      80.5,
+      70.6,
+      69.3,
+      69.3,
+      0.3,
+      66.9,
+      70.6,
+      0.2
+    ],
+    "gestureErrors": 0,
+    "publishErrors": 0,
+    "pageErrors": [],
+    "consoleErrors": []
+  },
+  "pickedCamera": {
+    "deviceId": "41e67c582439b41eb8ccefc4bf627546ad204356799392df67d1762611f5140a",
+    "live": true,
+    "selected": true,
+    "visibleHands": true,
+    "video": {
+      "videoRect": [
+        258,
+        144
+      ],
+      "pipRect": [
+        260,
+        146
+      ],
+      "pipOpacity": "1",
+      "pipVisibility": "visible",
+      "videoDisplay": "block",
+      "videoTransform": "none",
+      "mirroredClass": false,
+      "paused": false,
+      "readyState": 4,
+      "pipShown": true
+    },
+    "sides": [
+      {
+        "slot": "Left",
+        "frameX": 0.703,
+        "screenX": 889,
+        "viewWidth": 1264,
+        "sameSide": true
+      },
+      {
+        "slot": "Right",
+        "frameX": 0.287,
+        "screenX": 363,
+        "viewWidth": 1264,
+        "sameSide": true
+      }
+    ],
+    "screenshot": "p1-picked-camera-debug.png",
+    "pass": true,
+    "pageErrors": []
+  },
+  "preview": {
+    "userReady": true,
+    "userMode": {
+      "metricRows": 0,
+      "hasHtHandle": false
+    },
+    "onePressLive": true,
+    "errorShown": null,
+    "userHandsDrawn": true,
+    "userVhands": "Left Right",
+    "userVideo": {
+      "videoRect": [
+        1,
+        1
+      ],
+      "pipRect": [
+        1,
+        1
+      ],
+      "pipOpacity": "0",
+      "pipVisibility": "visible",
+      "videoDisplay": "block",
+      "videoTransform": "none",
+      "mirroredClass": false,
+      "paused": false,
+      "readyState": 4,
+      "pipShown": false
+    },
+    "userScreenshot": "b0-user-vr-world-camera.png",
+    "userVideoHidden": true,
+    "url": "https://localhost:5221/?debug=1",
+    "ready": true,
+    "debugLive": true,
+    "tracked": true,
+    "handsDrawn": true,
+    "debugVideo": {
+      "videoRect": [
+        258,
+        144
+      ],
+      "pipRect": [
+        260,
+        146
+      ],
+      "pipOpacity": "1",
+      "pipVisibility": "visible",
+      "videoDisplay": "block",
+      "videoTransform": "none",
+      "mirroredClass": false,
+      "paused": false,
+      "readyState": 4,
+      "pipShown": true
+    },
+    "canvasBefore": {
+      "w": 1264,
+      "h": 705,
+      "lost": false
+    },
+    "vhandsBefore": "Left Right",
+    "screenshotBefore": "b1-preview-debug-pip.png",
+    "b3CanvasReplaced": true,
+    "b3Recovered": true,
+    "b3HandsAgain": true,
+    "canvasAfter": {
+      "w": 1264,
+      "h": 705,
+      "lost": false
+    },
+    "vhandsAfter": "Left Right",
+    "statusAfter": "กำลังติดตาม (GPU)",
+    "renderFpsAfter": "81.5",
+    "screenshotAfter": "b2-after-b3.png",
+    "stoppedTrack": null,
+    "requestCount": 16,
+    "offOrigin": [],
+    "pageErrors": [],
+    "consoleErrors": []
+  }
+}

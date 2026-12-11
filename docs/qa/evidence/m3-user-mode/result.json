@@ -1,0 +1,790 @@
+{
+  "chromePid": 19772,
+  "normal": {
+    "url": "https://localhost:4212/",
+    "ready": true,
+    "idle": {
+      "inputs": 0,
+      "ranges": 0,
+      "checkboxes": 0,
+      "selects": [
+        "กล้อง"
+      ],
+      "panel": false,
+      "panelToggle": false,
+      "handCards": 0,
+      "metricRows": 0,
+      "buttonsVisible": [
+        "เริ่มกล้อง"
+      ],
+      "buttonsAll": [
+        "เริ่มกล้อง",
+        "หยุดกล้อง",
+        "รีเซ็ต"
+      ],
+      "status": "พร้อม",
+      "brand": "ควบคุมด้วยมือ",
+      "emptyText": "กด “เริ่มกล้อง” แล้วแบมือค้างไว้ตรงกลาง 3 วินาทีภาพจากกล้องป"
+    },
+    "calibrationBeforeStart": {
+      "shown": false,
+      "phase": null,
+      "title": "แบมือค้างไว้ตรงกลาง",
+      "hint": "ชูมือข้างไหนก็ได้ กางนิ้วทั้งห้า แล้วถือนิ่ง ๆ",
+      "progress": 0,
+      "toast": null,
+      "debugRow": null
+    },
+    "firstStart": "refused",
+    "trackAfterStart": {
+      "id": "6ed068de-0a5e-4ecd-849d-b4b3ab77d379",
+      "readyState": "live"
+    },
+    "running": {
+      "inputs": 0,
+      "ranges": 0,
+      "checkboxes": 0,
+      "selects": [
+        "กล้อง"
+      ],
+      "panel": false,
+      "panelToggle": false,
+      "handCards": 0,
+      "metricRows": 0,
+      "buttonsVisible": [
+        "หยุดกล้อง",
+        "รีเซ็ต"
+      ],
+      "buttonsAll": [
+        "เริ่มกล้อง",
+        "หยุดกล้อง",
+        "รีเซ็ต"
+      ],
+      "status": "กำลังติดตาม (GPU)",
+      "brand": "ควบคุมด้วยมือ",
+      "emptyText": null
+    },
+    "calibration": {
+      "endedAfterMs": 3451,
+      "final": {
+        "shown": false,
+        "phase": "done",
+        "title": "แบมือค้างไว้ตรงกลาง",
+        "hint": "ดีมาก ถือนิ่งไว้อีกนิด…",
+        "progress": 100,
+        "toast": "คาลิเบรตเสร็จแล้ว",
+        "debugRow": null
+      },
+      "samples": [
+        {
+          "t": 0,
+          "phase": "collecting",
+          "progress": 0,
+          "shown": true
+        },
+        {
+          "t": 105,
+          "phase": "collecting",
+          "progress": 1,
+          "shown": true
+        },
+        {
+          "t": 313,
+          "phase": "waiting",
+          "progress": 1,
+          "shown": true
+        },
+        {
+          "t": 417,
+          "phase": "collecting",
+          "progress": 3,
+          "shown": true
+        },
+        {
+          "t": 524,
+          "phase": "collecting",
+          "progress": 7,
+          "shown": true
+        },
+        {
+          "t": 632,
+          "phase": "collecting",
+          "progress": 10,
+          "shown": true
+        },
+        {
+          "t": 741,
+          "phase": "collecting",
+          "progress": 13,
+          "shown": true
+        },
+        {
+          "t": 849,
+          "phase": "collecting",
+          "progress": 18,
+          "shown": true
+        },
+        {
+          "t": 959,
+          "phase": "collecting",
+          "progress": 21,
+          "shown": true
+        },
+        {
+          "t": 1064,
+          "phase": "collecting",
+          "progress": 24,
+          "shown": true
+        },
+        {
+          "t": 1171,
+          "phase": "collecting",
+          "progress": 28,
+          "shown": true
+        },
+        {
+          "t": 1282,
+          "phase": "collecting",
+          "progress": 32,
+          "shown": true
+        },
+        {
+          "t": 1388,
+          "phase": "collecting",
+          "progress": 36,
+          "shown": true
+        },
+        {
+          "t": 1496,
+          "phase": "collecting",
+          "progress": 39,
+          "shown": true
+        },
+        {
+          "t": 1604,
+          "phase": "collecting",
+          "progress": 42,
+          "shown": true
+        },
+        {
+          "t": 1716,
+          "phase": "collecting",
+          "progress": 46,
+          "shown": true
+        },
+        {
+          "t": 1823,
+          "phase": "collecting",
+          "progress": 50,
+          "shown": true
+        },
+        {
+          "t": 1930,
+          "phase": "collecting",
+          "progress": 53,
+          "shown": true
+        },
+        {
+          "t": 2039,
+          "phase": "collecting",
+          "progress": 57,
+          "shown": true
+        },
+        {
+          "t": 2149,
+          "phase": "collecting",
+          "progress": 61,
+          "shown": true
+        },
+        {
+          "t": 2257,
+          "phase": "collecting",
+          "progress": 65,
+          "shown": true
+        },
+        {
+          "t": 2364,
+          "phase": "collecting",
+          "progress": 68,
+          "shown": true
+        },
+        {
+          "t": 2472,
+          "phase": "collecting",
+          "progress": 71,
+          "shown": true
+        },
+        {
+          "t": 2581,
+          "phase": "collecting",
+          "progress": 75,
+          "shown": true
+        },
+        {
+          "t": 2690,
+          "phase": "collecting",
+          "progress": 79,
+          "shown": true
+        },
+        {
+          "t": 2798,
+          "phase": "collecting",
+          "progress": 82,
+          "shown": true
+        },
+        {
+          "t": 2907,
+          "phase": "collecting",
+          "progress": 86,
+          "shown": true
+        },
+        {
+          "t": 3019,
+          "phase": "collecting",
+          "progress": 90,
+          "shown": true
+        },
+        {
+          "t": 3125,
+          "phase": "collecting",
+          "progress": 93,
+          "shown": true
+        },
+        {
+          "t": 3232,
+          "phase": "collecting",
+          "progress": 97,
+          "shown": true
+        },
+        {
+          "t": 3342,
+          "phase": "collecting",
+          "progress": 100,
+          "shown": true
+        },
+        {
+          "t": 3451,
+          "phase": "done",
+          "progress": 100,
+          "shown": false
+        }
+      ]
+    },
+    "resetClicked": true,
+    "afterReset": {
+      "calib": {
+        "shown": true,
+        "phase": "collecting",
+        "title": "แบมือค้างไว้ตรงกลาง",
+        "hint": "ดีมาก ถือนิ่งไว้อีกนิด…",
+        "progress": 3,
+        "toast": null,
+        "debugRow": null
+      },
+      "track": {
+        "id": "6ed068de-0a5e-4ecd-849d-b4b3ab77d379",
+        "readyState": "live"
+      }
+    },
+    "calibrationAfterReset": {
+      "endedAfterMs": 2941,
+      "final": {
+        "shown": false,
+        "phase": "done",
+        "title": "แบมือค้างไว้ตรงกลาง",
+        "hint": "ดีมาก ถือนิ่งไว้อีกนิด…",
+        "progress": 100,
+        "toast": "คาลิเบรตเสร็จแล้ว",
+        "debugRow": null
+      },
+      "samples": [
+        {
+          "t": 0,
+          "phase": "collecting",
+          "progress": 3,
+          "shown": true
+        },
+        {
+          "t": 110,
+          "phase": "collecting",
+          "progress": 7,
+          "shown": true
+        },
+        {
+          "t": 218,
+          "phase": "collecting",
+          "progress": 10,
+          "shown": true
+        },
+        {
+          "t": 327,
+          "phase": "collecting",
+          "progress": 14,
+          "shown": true
+        },
+        {
+          "t": 436,
+          "phase": "collecting",
+          "progress": 17,
+          "shown": true
+        },
+        {
+          "t": 544,
+          "phase": "collecting",
+          "progress": 21,
+          "shown": true
+        },
+        {
+          "t": 652,
+          "phase": "collecting",
+          "progress": 24,
+          "shown": true
+        },
+        {
+          "t": 759,
+          "phase": "collecting",
+          "progress": 28,
+          "shown": true
+        },
+        {
+          "t": 869,
+          "phase": "collecting",
+          "progress": 31,
+          "shown": true
+        },
+        {
+          "t": 979,
+          "phase": "collecting",
+          "progress": 36,
+          "shown": true
+        },
+        {
+          "t": 1088,
+          "phase": "collecting",
+          "progress": 39,
+          "shown": true
+        },
+        {
+          "t": 1197,
+          "phase": "collecting",
+          "progress": 43,
+          "shown": true
+        },
+        {
+          "t": 1305,
+          "phase": "collecting",
+          "progress": 47,
+          "shown": true
+        },
+        {
+          "t": 1414,
+          "phase": "collecting",
+          "progress": 50,
+          "shown": true
+        },
+        {
+          "t": 1523,
+          "phase": "collecting",
+          "progress": 53,
+          "shown": true
+        },
+        {
+          "t": 1632,
+          "phase": "collecting",
+          "progress": 57,
+          "shown": true
+        },
+        {
+          "t": 1742,
+          "phase": "collecting",
+          "progress": 61,
+          "shown": true
+        },
+        {
+          "t": 1852,
+          "phase": "collecting",
+          "progress": 64,
+          "shown": true
+        },
+        {
+          "t": 1961,
+          "phase": "collecting",
+          "progress": 68,
+          "shown": true
+        },
+        {
+          "t": 2069,
+          "phase": "collecting",
+          "progress": 72,
+          "shown": true
+        },
+        {
+          "t": 2179,
+          "phase": "collecting",
+          "progress": 76,
+          "shown": true
+        },
+        {
+          "t": 2286,
+          "phase": "collecting",
+          "progress": 79,
+          "shown": true
+        },
+        {
+          "t": 2393,
+          "phase": "collecting",
+          "progress": 82,
+          "shown": true
+        },
+        {
+          "t": 2503,
+          "phase": "collecting",
+          "progress": 87,
+          "shown": true
+        },
+        {
+          "t": 2613,
+          "phase": "collecting",
+          "progress": 90,
+          "shown": true
+        },
+        {
+          "t": 2723,
+          "phase": "collecting",
+          "progress": 93,
+          "shown": true
+        },
+        {
+          "t": 2831,
+          "phase": "collecting",
+          "progress": 97,
+          "shown": true
+        },
+        {
+          "t": 2941,
+          "phase": "done",
+          "progress": 100,
+          "shown": false
+        }
+      ]
+    },
+    "trackAfterRecalibration": {
+      "id": "6ed068de-0a5e-4ecd-849d-b4b3ab77d379",
+      "readyState": "live"
+    },
+    "sameTrackAfterReset": true,
+    "stopped": {
+      "track": null,
+      "calib": {
+        "shown": false,
+        "phase": "off",
+        "title": "แบมือค้างไว้ตรงกลาง",
+        "hint": "ดีมาก ถือนิ่งไว้อีกนิด…",
+        "progress": 0,
+        "toast": null,
+        "debugRow": null
+      },
+      "ui": {
+        "inputs": 0,
+        "ranges": 0,
+        "checkboxes": 0,
+        "selects": [
+          "กล้อง"
+        ],
+        "panel": false,
+        "panelToggle": false,
+        "handCards": 0,
+        "metricRows": 0,
+        "buttonsVisible": [
+          "เริ่มกล้อง"
+        ],
+        "buttonsAll": [
+          "เริ่มกล้อง",
+          "หยุดกล้อง",
+          "รีเซ็ต"
+        ],
+        "status": "พร้อม",
+        "brand": "ควบคุมด้วยมือ",
+        "emptyText": "กด “เริ่มกล้อง” แล้วแบมือค้างไว้ตรงกลาง 3 วินาทีภาพจากกล้องป"
+      }
+    }
+  },
+  "debug": {
+    "url": "https://localhost:4212/?debug=1",
+    "ready": true,
+    "idle": {
+      "inputs": 6,
+      "ranges": 4,
+      "checkboxes": 2,
+      "selects": [
+        "กล้อง",
+        "ความละเอียดกล้อง"
+      ],
+      "panel": true,
+      "panelToggle": true,
+      "handCards": 2,
+      "metricRows": 13,
+      "buttonsVisible": [
+        "เริ่มกล้อง",
+        "แผงควบคุม",
+        "รีเซ็ตการติดตาม",
+        "ค่าเริ่มต้น"
+      ],
+      "buttonsAll": [
+        "เริ่มกล้อง",
+        "หยุดกล้อง",
+        "รีเซ็ต",
+        "แผงควบคุม",
+        "รีเซ็ตการติดตาม",
+        "ค่าเริ่มต้น"
+      ],
+      "status": "พร้อม",
+      "brand": "โหมด debug",
+      "emptyText": "กด “เริ่มกล้อง” แล้วแบมือค้างไว้ตรงกลาง 3 วินาทีภาพจากกล้องป"
+    },
+    "firstStart": "live",
+    "tracked": true,
+    "calibration": {
+      "endedAfterMs": 3040,
+      "final": {
+        "shown": false,
+        "phase": "done",
+        "title": "แบมือค้างไว้ตรงกลาง",
+        "hint": "ดีมาก ถือนิ่งไว้อีกนิด…",
+        "progress": 100,
+        "toast": "คาลิเบรตเสร็จแล้ว",
+        "debugRow": "เสร็จ · openPinch 1.67 · n=184"
+      },
+      "samples": [
+        {
+          "t": 1,
+          "phase": "collecting",
+          "progress": 2,
+          "shown": true
+        },
+        {
+          "t": 108,
+          "phase": "collecting",
+          "progress": 6,
+          "shown": true
+        },
+        {
+          "t": 219,
+          "phase": "collecting",
+          "progress": 10,
+          "shown": true
+        },
+        {
+          "t": 327,
+          "phase": "collecting",
+          "progress": 13,
+          "shown": true
+        },
+        {
+          "t": 434,
+          "phase": "collecting",
+          "progress": 17,
+          "shown": true
+        },
+        {
+          "t": 543,
+          "phase": "collecting",
+          "progress": 20,
+          "shown": true
+        },
+        {
+          "t": 653,
+          "phase": "collecting",
+          "progress": 24,
+          "shown": true
+        },
+        {
+          "t": 761,
+          "phase": "collecting",
+          "progress": 28,
+          "shown": true
+        },
+        {
+          "t": 871,
+          "phase": "collecting",
+          "progress": 31,
+          "shown": true
+        },
+        {
+          "t": 980,
+          "phase": "collecting",
+          "progress": 34,
+          "shown": true
+        },
+        {
+          "t": 1089,
+          "phase": "collecting",
+          "progress": 39,
+          "shown": true
+        },
+        {
+          "t": 1196,
+          "phase": "collecting",
+          "progress": 42,
+          "shown": true
+        },
+        {
+          "t": 1304,
+          "phase": "collecting",
+          "progress": 46,
+          "shown": true
+        },
+        {
+          "t": 1413,
+          "phase": "collecting",
+          "progress": 49,
+          "shown": true
+        },
+        {
+          "t": 1523,
+          "phase": "collecting",
+          "progress": 53,
+          "shown": true
+        },
+        {
+          "t": 1631,
+          "phase": "collecting",
+          "progress": 56,
+          "shown": true
+        },
+        {
+          "t": 1739,
+          "phase": "collecting",
+          "progress": 60,
+          "shown": true
+        },
+        {
+          "t": 1848,
+          "phase": "collecting",
+          "progress": 64,
+          "shown": true
+        },
+        {
+          "t": 1957,
+          "phase": "collecting",
+          "progress": 68,
+          "shown": true
+        },
+        {
+          "t": 2064,
+          "phase": "collecting",
+          "progress": 71,
+          "shown": true
+        },
+        {
+          "t": 2171,
+          "phase": "collecting",
+          "progress": 75,
+          "shown": true
+        },
+        {
+          "t": 2278,
+          "phase": "collecting",
+          "progress": 78,
+          "shown": true
+        },
+        {
+          "t": 2386,
+          "phase": "collecting",
+          "progress": 82,
+          "shown": true
+        },
+        {
+          "t": 2495,
+          "phase": "collecting",
+          "progress": 86,
+          "shown": true
+        },
+        {
+          "t": 2604,
+          "phase": "collecting",
+          "progress": 89,
+          "shown": true
+        },
+        {
+          "t": 2713,
+          "phase": "collecting",
+          "progress": 92,
+          "shown": true
+        },
+        {
+          "t": 2824,
+          "phase": "collecting",
+          "progress": 97,
+          "shown": true
+        },
+        {
+          "t": 2930,
+          "phase": "collecting",
+          "progress": 100,
+          "shown": true
+        },
+        {
+          "t": 3040,
+          "phase": "done",
+          "progress": 100,
+          "shown": false
+        }
+      ]
+    },
+    "running": {
+      "inputs": 6,
+      "ranges": 4,
+      "checkboxes": 2,
+      "selects": [
+        "กล้อง",
+        "ความละเอียดกล้อง"
+      ],
+      "panel": true,
+      "panelToggle": true,
+      "handCards": 2,
+      "metricRows": 13,
+      "buttonsVisible": [
+        "หยุดกล้อง",
+        "รีเซ็ต",
+        "แผงควบคุม",
+        "รีเซ็ตการติดตาม",
+        "ค่าเริ่มต้น"
+      ],
+      "buttonsAll": [
+        "เริ่มกล้อง",
+        "หยุดกล้อง",
+        "รีเซ็ต",
+        "แผงควบคุม",
+        "รีเซ็ตการติดตาม",
+        "ค่าเริ่มต้น"
+      ],
+      "status": "กำลังติดตาม (GPU)",
+      "brand": "โหมด debug",
+      "emptyText": null
+    },
+    "handStates": [
+      "TRACKED",
+      "TRACKED"
+    ],
+    "panelResetClicked": true,
+    "afterPanelReset": {
+      "calib": {
+        "shown": true,
+        "phase": "collecting",
+        "title": "แบมือค้างไว้ตรงกลาง",
+        "hint": "ดีมาก ถือนิ่งไว้อีกนิด…",
+        "progress": 4,
+        "toast": null,
+        "debugRow": "collecting 4%"
+      },
+      "track": {
+        "id": "7ffe4eb4-55d1-4b70-8758-9ca6880c8aab",
+        "readyState": "live"
+      }
+    },
+    "stoppedTrack": null
+  },
+  "pageErrors": [],
+  "consoleErrors": []
+}

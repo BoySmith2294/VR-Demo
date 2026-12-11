@@ -1,0 +1,66 @@
+{
+ "scenario": "network",
+ "ready": true,
+ "requests": [
+  {
+   "t": 353,
+   "method": "GET",
+   "url": "https://localhost:4173/",
+   "type": "Document"
+  },
+  {
+   "t": 374,
+   "method": "GET",
+   "url": "https://localhost:4173/assets/index-BlgRrIYH.js",
+   "type": "Script"
+  },
+  {
+   "t": 375,
+   "method": "GET",
+   "url": "https://localhost:4173/assets/index-D8yHr1De.css",
+   "type": "Stylesheet"
+  },
+  {
+   "t": 863,
+   "method": "GET",
+   "url": "https://localhost:4173/wasm/vision_wasm_internal.js",
+   "type": "Script"
+  },
+  {
+   "t": 886,
+   "method": "GET",
+   "url": "https://localhost:4173/wasm/vision_wasm_internal.wasm",
+   "type": "Fetch"
+  },
+  {
+   "t": 887,
+   "method": "GET",
+   "url": "https://localhost:4173/favicon.ico",
+   "type": "Other"
+  },
+  {
+   "t": 1297,
+   "method": "GET",
+   "url": "https://localhost:4173/models/hand_landmarker.task",
+   "type": "Fetch"
+  },
+  {
+   "t": 61306,
+   "method": "POST",
+   "url": "https://odml.pa.googleapis.com/v1/log",
+   "type": "Fetch"
+  },
+  {
+   "t": 61306,
+   "method": "OPTIONS",
+   "url": "https://odml.pa.googleapis.com/v1/log",
+   "type": "Other"
+  }
+ ],
+ "console": [
+  "log: I1211 13:40:48.612999 2333264 gl_context.cc:408] GL version: 3.0 (OpenGL ES 3.0 (WebGL 2.0 (OpenGL ES 3.0 Chromium))), renderer: WebKit WebGL",
+  "warning: W1211 13:40:48.615000 2333264 gl_context.cc:1136] OpenGL error checking is disabled",
+  "log: Graph successfully started running.",
+  "warning: W1211 13:40:51.721999 2333264 landmark_projection_calculator.cc:81] Using NORM_RECT without IMAGE_DIMENSIONS is only supported for the square ROI. Provide IMAGE_DIMENSIONS or use PROJECTION_MATRIX."
+ ]
+}

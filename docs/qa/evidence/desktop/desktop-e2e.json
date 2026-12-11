@@ -1,0 +1,473 @@
+{
+  "browser": "Chrome/159.0.8154.58",
+  "A.ready": true,
+  "A.permissionDenied": {
+    "status": "พร้อม",
+    "error": "เปิดกล้องไม่ได้: NotAllowedError",
+    "tracks": [],
+    "srcObject": null
+  },
+  "A.nonRearInProdBuild": {
+    "status": "พร้อม",
+    "error": "ไม่ใช่กล้องหลัง (facingMode = unknown)",
+    "tracks": [
+      "ended"
+    ],
+    "srcObject": null,
+    "devToggle": false,
+    "htHandle": "undefined"
+  },
+  "B.tracked": true,
+  "B.dashboardAfter75s": {
+    "status": "กำลังติดตาม (GPU)",
+    "error": null,
+    "left": [
+      "ติดตามอยู่",
+      "#1",
+      "0.93",
+      "0 ms",
+      "ใช่"
+    ],
+    "right": [
+      "ติดตามอยู่",
+      "#2",
+      "0.98",
+      "0 ms",
+      "ใช่"
+    ],
+    "metrics": {
+      "Render FPS": "30.5",
+      "Inference FPS": "30.2",
+      "Inference ms (p50 / p95)": "10.5 / 11.3",
+      "Frame age ms": "10 (presentation)",
+      "เจอมือ (% ของเฟรม)": "100%",
+      "Jitter px (ดิบ → กรอง)": "0.30 → 0.03",
+      "Filter offset px": "0.10",
+      "ID switch proxy (relabel / restart)": "0 / 0",
+      "ข้ามเฟรม (busy / idle)": "0 / 0",
+      "Reject / ts fix / error": "0 / 0 / 0",
+      "Delegate": "GPU · warm-up 279→6 ms",
+      "กล้อง": "1280×720 · environment ✓"
+    }
+  },
+  "B.afterStop": {
+    "status": "พร้อม",
+    "left": [
+      "ติดตามอยู่",
+      "#1",
+      "0.93",
+      "0 ms",
+      "ใช่"
+    ],
+    "right": [
+      "ติดตามอยู่",
+      "#2",
+      "0.98",
+      "0 ms",
+      "ใช่"
+    ],
+    "tracks": [
+      "ended"
+    ],
+    "srcObject": null
+  },
+  "B.externalRequests": [
+    {
+      "method": "POST",
+      "url": "https://odml.pa.googleapis.com/v1/log",
+      "bytes": 90,
+      "secondsAfterStart": 59
+    },
+    {
+      "method": "OPTIONS",
+      "url": "https://odml.pa.googleapis.com/v1/log",
+      "bytes": null,
+      "secondsAfterStart": 59
+    }
+  ],
+  "C.twoHands": {
+    "frames": 62,
+    "L": [
+      {
+        "t": 14,
+        "v": "TRACKED/1/1",
+        "x": 0.77
+      }
+    ],
+    "R": [
+      {
+        "t": 14,
+        "v": "TRACKED/2/1",
+        "x": 0.21
+      }
+    ]
+  },
+  "C.oneHand(image-left only)": {
+    "L": [
+      {
+        "t": 13,
+        "v": "TRACKED/1/1",
+        "x": 0.77
+      },
+      {
+        "t": 40,
+        "v": "TEMPORARILY_LOST/1/0",
+        "x": 0.77
+      },
+      {
+        "t": 336,
+        "v": "LOST/1/0",
+        "x": null
+      }
+    ],
+    "R": [
+      {
+        "t": 13,
+        "v": "TRACKED/2/1",
+        "x": 0.21
+      }
+    ]
+  },
+  "C.occlusion200ms#1": {
+    "frames": 51,
+    "L": [
+      {
+        "t": 14,
+        "v": "TRACKED/3/1",
+        "x": 0.77
+      },
+      {
+        "t": 352,
+        "v": "TEMPORARILY_LOST/3/0",
+        "x": 0.77
+      },
+      {
+        "t": 558,
+        "v": "TRACKED/3/1",
+        "x": 0.76
+      }
+    ],
+    "R": [
+      {
+        "t": 14,
+        "v": "TRACKED/2/1",
+        "x": 0.21
+      },
+      {
+        "t": 352,
+        "v": "TEMPORARILY_LOST/2/0",
+        "x": 0.21
+      },
+      {
+        "t": 558,
+        "v": "TRACKED/2/1",
+        "x": 0.21
+      }
+    ]
+  },
+  "C.occlusion200ms#2": {
+    "frames": 51,
+    "L": [
+      {
+        "t": 8,
+        "v": "TRACKED/3/1",
+        "x": 0.77
+      },
+      {
+        "t": 329,
+        "v": "TEMPORARILY_LOST/3/0",
+        "x": 0.77
+      },
+      {
+        "t": 542,
+        "v": "TRACKED/3/1",
+        "x": 0.76
+      }
+    ],
+    "R": [
+      {
+        "t": 8,
+        "v": "TRACKED/2/1",
+        "x": 0.21
+      },
+      {
+        "t": 329,
+        "v": "TEMPORARILY_LOST/2/0",
+        "x": 0.21
+      },
+      {
+        "t": 542,
+        "v": "TRACKED/2/1",
+        "x": 0.21
+      }
+    ]
+  },
+  "C.occlusion200ms#3": {
+    "frames": 53,
+    "L": [
+      {
+        "t": 9,
+        "v": "TRACKED/3/1",
+        "x": 0.77
+      },
+      {
+        "t": 319,
+        "v": "TEMPORARILY_LOST/3/0",
+        "x": 0.77
+      },
+      {
+        "t": 559,
+        "v": "TRACKED/3/1",
+        "x": 0.76
+      }
+    ],
+    "R": [
+      {
+        "t": 9,
+        "v": "TRACKED/2/1",
+        "x": 0.21
+      },
+      {
+        "t": 319,
+        "v": "TEMPORARILY_LOST/2/0",
+        "x": 0.21
+      },
+      {
+        "t": 559,
+        "v": "TRACKED/2/1",
+        "x": 0.21
+      }
+    ]
+  },
+  "C.occlusion1000ms#1": {
+    "frames": 76,
+    "L": [
+      {
+        "t": 7,
+        "v": "TRACKED/3/1",
+        "x": 0.77
+      },
+      {
+        "t": 333,
+        "v": "TEMPORARILY_LOST/3/0",
+        "x": 0.77
+      },
+      {
+        "t": 625,
+        "v": "LOST/3/0",
+        "x": null
+      },
+      {
+        "t": 1326,
+        "v": "TRACKED/4/1",
+        "x": 0.76
+      }
+    ],
+    "R": [
+      {
+        "t": 7,
+        "v": "TRACKED/2/1",
+        "x": 0.21
+      },
+      {
+        "t": 333,
+        "v": "TEMPORARILY_LOST/2/0",
+        "x": 0.21
+      },
+      {
+        "t": 625,
+        "v": "LOST/2/0",
+        "x": null
+      },
+      {
+        "t": 1326,
+        "v": "TRACKED/5/1",
+        "x": 0.21
+      }
+    ]
+  },
+  "C.occlusion1000ms#2": {
+    "frames": 75,
+    "L": [
+      {
+        "t": 14,
+        "v": "TRACKED/4/1",
+        "x": 0.77
+      },
+      {
+        "t": 355,
+        "v": "TEMPORARILY_LOST/4/0",
+        "x": 0.77
+      },
+      {
+        "t": 642,
+        "v": "LOST/4/0",
+        "x": null
+      },
+      {
+        "t": 1350,
+        "v": "TRACKED/6/1",
+        "x": 0.76
+      }
+    ],
+    "R": [
+      {
+        "t": 14,
+        "v": "TRACKED/5/1",
+        "x": 0.21
+      },
+      {
+        "t": 355,
+        "v": "TEMPORARILY_LOST/5/0",
+        "x": 0.21
+      },
+      {
+        "t": 642,
+        "v": "LOST/5/0",
+        "x": null
+      },
+      {
+        "t": 1350,
+        "v": "TRACKED/7/1",
+        "x": 0.21
+      }
+    ]
+  },
+  "C.occlusion1000ms#3": {
+    "frames": 75,
+    "L": [
+      {
+        "t": 12,
+        "v": "TRACKED/6/1",
+        "x": 0.77
+      },
+      {
+        "t": 352,
+        "v": "TEMPORARILY_LOST/6/0",
+        "x": 0.77
+      },
+      {
+        "t": 610,
+        "v": "LOST/6/0",
+        "x": null
+      },
+      {
+        "t": 1344,
+        "v": "TRACKED/8/1",
+        "x": 0.76
+      }
+    ],
+    "R": [
+      {
+        "t": 12,
+        "v": "TRACKED/7/1",
+        "x": 0.21
+      },
+      {
+        "t": 352,
+        "v": "TEMPORARILY_LOST/7/0",
+        "x": 0.21
+      },
+      {
+        "t": 610,
+        "v": "LOST/7/0",
+        "x": null
+      },
+      {
+        "t": 1344,
+        "v": "TRACKED/9/1",
+        "x": 0.21
+      }
+    ]
+  },
+  "C.cross": {
+    "frames": 105,
+    "L": [
+      {
+        "t": 14,
+        "v": "TRACKED/10/1",
+        "x": 0.79
+      }
+    ],
+    "R": [
+      {
+        "t": 14,
+        "v": "TRACKED/11/1",
+        "x": 0.2
+      }
+    ],
+    "metrics": "0 / 9"
+  },
+  "C.crossOverlap": {
+    "frames": 106,
+    "L": [
+      {
+        "t": 5,
+        "v": "TRACKED/12/1",
+        "x": 0.79
+      },
+      {
+        "t": 1242,
+        "v": "LOW_CONFIDENCE/12/1",
+        "x": 0.53
+      },
+      {
+        "t": 1290,
+        "v": "TRACKED/12/1",
+        "x": 0.52
+      }
+    ],
+    "R": [
+      {
+        "t": 5,
+        "v": "TRACKED/13/1",
+        "x": 0.2
+      },
+      {
+        "t": 1211,
+        "v": "LOW_CONFIDENCE/13/1",
+        "x": 0.48
+      },
+      {
+        "t": 1242,
+        "v": "TEMPORARILY_LOST/13/0",
+        "x": 0.48
+      },
+      {
+        "t": 1524,
+        "v": "LOST/13/0",
+        "x": null
+      },
+      {
+        "t": 1584,
+        "v": "TRACKED/14/1",
+        "x": 0.57
+      }
+    ],
+    "metrics": "0 / 12"
+  },
+  "C.hidden": {
+    "simulated": false,
+    "status": "พร้อม",
+    "tracks": [
+      "ended",
+      "ended",
+      "ended"
+    ],
+    "srcObject": null
+  },
+  "consoleAndNetFailures": [
+    "warning W1211 13:37:52.736999 2333264 gl_context.cc:1136] OpenGL error checking is disabled",
+    "warning W1211 13:37:56.668999 2333264 landmark_projection_calculator.cc:81] Using NORM_RECT without IMAGE_DIMENSIONS is only supported for the square ROI. Provide IMAGE_DIMENSIONS or use PROJECTION_MATRIX.",
+    "warning W1211 13:38:02.904999 2333264 gl_context.cc:1136] OpenGL error checking is disabled",
+    "warning W1211 13:38:03.185999 2333264 landmark_projection_calculator.cc:81] Using NORM_RECT without IMAGE_DIMENSIONS is only supported for the square ROI. Provide IMAGE_DIMENSIONS or use PROJECTION_MATRIX.",
+    "netfail net::ERR_NAME_NOT_RESOLVED Preflight",
+    "netfail net::ERR_NAME_NOT_RESOLVED Fetch",
+    "warning W1211 13:39:20.750000 2333264 gl_context.cc:1136] OpenGL error checking is disabled",
+    "warning W1211 13:39:21.044999 2333264 landmark_projection_calculator.cc:81] Using NORM_RECT without IMAGE_DIMENSIONS is only supported for the square ROI. Provide IMAGE_DIMENSIONS or use PROJECTION_MATRIX."
+  ],
+  "allNonLocalUrls": [
+    "POST https://odml.pa.googleapis.com/v1/log",
+    "OPTIONS https://odml.pa.googleapis.com/v1/log"
+  ]
+}

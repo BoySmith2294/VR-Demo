@@ -1,0 +1,66 @@
+{
+ "scenario": "denied",
+ "ready": true,
+ "devToggle": false,
+ "devHandle": "undefined",
+ "error": "ไม่ได้รับสิทธิ์ใช้กล้อง: เปิดสิทธิ์กล้องให้เว็บนี้ในการตั้งค่าของเบราว์เซอร์ (แตะไอคอนข้างช่องที่อยู่เว็บ → กล้อง → อนุญาต) แล้วกด \"เริ่มกล้อง\" อีกครั้ง",
+ "tracks": [],
+ "videoSrc": "null",
+ "docHeaders": {
+  "content-security-policy": "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; connect-src 'self'; img-src 'self' data: blob:; style-src 'self'; media-src 'self' blob: mediastream:; font-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
+  "permissions-policy": "camera=(self), microphone=(), geolocation=()",
+  "referrer-policy": "no-referrer",
+  "x-content-type-options": "nosniff"
+ },
+ "requests": [
+  {
+   "t": 359,
+   "method": "GET",
+   "url": "https://localhost:4183/",
+   "type": "Document"
+  },
+  {
+   "t": 381,
+   "method": "GET",
+   "url": "https://localhost:4183/assets/index-CMoX4K00.js",
+   "type": "Script"
+  },
+  {
+   "t": 381,
+   "method": "GET",
+   "url": "https://localhost:4183/assets/index-D8yHr1De.css",
+   "type": "Stylesheet"
+  },
+  {
+   "t": 854,
+   "method": "GET",
+   "url": "https://localhost:4183/wasm/vision_wasm_internal.js",
+   "type": "Script"
+  },
+  {
+   "t": 881,
+   "method": "GET",
+   "url": "https://localhost:4183/wasm/vision_wasm_internal.wasm",
+   "type": "Fetch"
+  },
+  {
+   "t": 883,
+   "method": "GET",
+   "url": "https://localhost:4183/favicon.ico",
+   "type": "Other"
+  },
+  {
+   "t": 1294,
+   "method": "GET",
+   "url": "https://localhost:4183/models/hand_landmarker.task",
+   "type": "Fetch"
+  }
+ ],
+ "console": [
+  "log: I1211 14:06:13.687000 2333264 gl_context.cc:408] GL version: 3.0 (OpenGL ES 3.0 (WebGL 2.0 (OpenGL ES 3.0 Chromium))), renderer: WebKit WebGL",
+  "warning: W1211 14:06:13.688999 2333264 gl_context.cc:1136] OpenGL error checking is disabled",
+  "log: Graph successfully started running.",
+  "warning: W1211 14:06:16.798000 2333264 landmark_projection_calculator.cc:81] Using NORM_RECT without IMAGE_DIMENSIONS is only supported for the square ROI. Provide IMAGE_DIMENSIONS or use PROJECTION_MATRIX.",
+  "warning: [main] camera CameraError: เปิดกล้องไม่ได้: NotAllowedError\n    at Oe (https://localhost:4183/assets/index-CMoX4K00.js:1:21918)\n    at g (https://localhost:4183/assets/index-CMoX4K00.js:1:23539)\n    a"
+ ]
+}

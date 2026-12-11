@@ -1,0 +1,217 @@
+{
+  "chromePid": 7480,
+  "devSynthetic": {
+    "url": "https://localhost:5214/?debug=1",
+    "ready": true,
+    "mirror": {
+      "unmirroredX": 379.20000000000005,
+      "mirroredX": 884.8,
+      "viewWidth": 1264,
+      "ok": true
+    },
+    "cases": [
+      {
+        "name": "1. หยิกที่เป้า = ยิงโดน",
+        "hoverBefore": {
+          "kind": "target",
+          "id": "t0"
+        },
+        "note": {
+          "text": "ยิงโดน!",
+          "kind": "shoot"
+        },
+        "screenshot": "a1-shoot.png",
+        "hitsBefore": 0,
+        "hitsAfter": 1,
+        "respawnedPx": 161,
+        "shootDelta": 1,
+        "pass": true
+      },
+      {
+        "name": "2. กำ = หยิบ ลาก แล้วแบมือ = ปล่อย",
+        "heldAfterFist": "t1",
+        "screenshot": "a2-drag.png",
+        "heldAfterRelease": null,
+        "movedPx": 291,
+        "worldBefore": [
+          3.369,
+          1.042,
+          -0.347
+        ],
+        "worldAfter": [
+          1.035,
+          0.332,
+          -0.347
+        ],
+        "grabDelta": 1,
+        "releaseDelta": 1,
+        "pass": true
+      },
+      {
+        "name": "3. กำค้าง = เปิดเมนู, หยิกเลือกเมนู",
+        "hoverAtSpot": null,
+        "menuAfterHold": true,
+        "noteOpen": {
+          "text": "เปิดเมนู",
+          "kind": "menu_open"
+        },
+        "hoverOnItem": {
+          "kind": "menu",
+          "id": "sound"
+        },
+        "screenshot": "a3-menu.png",
+        "soundToggled": true,
+        "labelsAfterSound": [
+          "จัดฉากใหม่",
+          "เปิดเสียง",
+          "ปิดเมนู"
+        ],
+        "menuAfterClose": false,
+        "pass": true
+      },
+      {
+        "name": "4. กำค้างขณะถือของ = ไม่เปิดเมนู",
+        "heldDuringHold": "t2",
+        "activeDuringHold": {
+          "name": "fist",
+          "trackId": 1,
+          "sinceMs": 14261.300000011921,
+          "confidence": 0.95,
+          "fistHold": true
+        },
+        "menuOpen": false,
+        "screenshot": "a4-hold-while-holding.png",
+        "ignoredDelta": 1,
+        "menuToggleDelta": 0,
+        "pass": true
+      },
+      {
+        "name": "5. หยิกค้าง 5 วิ = คำสั่งเดียว",
+        "commandsDelta": 1,
+        "shootDelta": 1,
+        "pinchStartsDelta": 1,
+        "pass": true
+      },
+      {
+        "name": "extra: มือหายขณะถือ = ของหลุด (นับ)",
+        "held": "t4",
+        "heldAfterLoss": null,
+        "dropsDelta": 1,
+        "pass": true
+      }
+    ],
+    "stats": {
+      "shoot": 2,
+      "miss": 0,
+      "grab": 3,
+      "release": 2,
+      "dropsByLoss": 1,
+      "menuToggles": 4,
+      "menuPicks": 4,
+      "ignoredHoldWhileHolding": 2,
+      "commands": 14,
+      "latencyCount": 14,
+      "latencyP50": 78.80000001192093,
+      "latencyP95": 93.89999997615814,
+      "lastLatencyMs": 0
+    },
+    "latenciesMs": [
+      91.4,
+      78.8,
+      0.4,
+      5.1,
+      77.9,
+      90.8,
+      1.2,
+      93.9,
+      89.6,
+      91.6,
+      0.1,
+      91.6,
+      91.8,
+      0
+    ],
+    "gestureMetrics": {
+      "frames": 459,
+      "starts": {
+        "pinch": 6,
+        "fist": 5,
+        "open_palm": 11,
+        "fist_hold": 4
+      },
+      "endsReleased": 25,
+      "endsLost": 1,
+      "cooldownBlocked": 0,
+      "suppressedNotObserved": 0,
+      "suppressedLowConfidence": 0,
+      "eventsEmitted": 52,
+      "lastConfirmDelayMs": 91.5,
+      "suppressedByCooldown": 0
+    },
+    "gestureErrors": 0,
+    "publishErrors": 0,
+    "sound": {
+      "unlocked": true,
+      "contextState": "running",
+      "on": true,
+      "played": 11
+    },
+    "debugRows": {
+      "ท่าที่ active (ซ้าย / ขวา)": "— / —",
+      "Latency คำสั่ง ms (p50 / p95 · n)": "79 / 94 · 14",
+      "ยิง / หยิบ / ปล่อย / เมนู": "2 / 3 / 2 / 4",
+      "ของหลุดมือเพราะมือหาย": "1",
+      "Gesture error": "0"
+    },
+    "pageErrors": [],
+    "consoleErrors": []
+  },
+  "preview": {
+    "userReady": true,
+    "userMode": {
+      "metricRows": 0,
+      "hasHtHandle": false,
+      "cmdNote": true
+    },
+    "userCanvas": {
+      "w": 1264,
+      "h": 705,
+      "lost": false
+    },
+    "userScreenshot": "b0-user-idle.png",
+    "url": "https://localhost:4214/?debug=1",
+    "ready": true,
+    "firstStart": "refused",
+    "tracked": true,
+    "calibrationEnded": true,
+    "calibrationPhase": "done",
+    "canvasBefore": {
+      "w": 1264,
+      "h": 705,
+      "lost": false
+    },
+    "gestureRows": {
+      "ท่าที่ active (ซ้าย / ขวา)": "open_palm / open_palm",
+      "Latency คำสั่ง ms (p50 / p95 · n)": "— / — · 0",
+      "ยิง / หยิบ / ปล่อย / เมนู": "0 / 0 / 0 / 0",
+      "ของหลุดมือเพราะมือหาย": "0",
+      "Gesture error": "0"
+    },
+    "screenshotBefore": "b1-preview-tracked.png",
+    "b3CanvasReplaced": true,
+    "b3Recovered": true,
+    "b3TrackedAgain": true,
+    "canvasAfter": {
+      "w": 1264,
+      "h": 705,
+      "lost": false
+    },
+    "statusAfter": "กำลังติดตาม (GPU)",
+    "delegateAfter": "GPU · warm-up 190→4 ms",
+    "renderFpsAfter": "27.3",
+    "screenshotAfter": "b2-after-b3.png",
+    "stoppedTrack": null,
+    "pageErrors": [],
+    "consoleErrors": []
+  }
+}

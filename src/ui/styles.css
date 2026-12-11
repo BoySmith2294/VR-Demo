@@ -1,0 +1,172 @@
+:root {
+  color-scheme: dark;
+  --bg: #070a12;
+  --glass: rgba(12, 17, 30, 0.78);
+  --line: rgba(148, 163, 184, 0.18);
+  --text: #e5e7eb;
+  --muted: #94a3b8;
+  --left: #38bdf8;
+  --right: #fb923c;
+  --warn: #facc15;
+  --ok: #34d399;
+  --bad: #f87171;
+  --radius: 14px;
+  font-family: system-ui, -apple-system, 'Segoe UI', 'Noto Sans Thai', sans-serif;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text); overflow: hidden; }
+button, select, input { font: inherit; }
+
+#app { position: fixed; inset: 0; }
+
+.stage { position: absolute; inset: 0; overflow: hidden; background: radial-gradient(ellipse at center, #111827 0%, var(--bg) 70%); }
+.stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+/* The camera feeds hand tracking only. Normal use: not visible at all, but still playing (not display:none,
+   so frames keep coming for MediaPipe). ?debug=1: a small corner view with the 2D skeleton over it. */
+.pip { position: absolute; left: 0; top: 0; width: 1px; height: 1px; overflow: hidden; opacity: 0; pointer-events: none; z-index: 1; }
+.pip video, .pip canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.pip.show {
+  left: 12px; top: auto; bottom: max(12px, env(safe-area-inset-bottom)); width: min(34vw, 260px); height: auto; aspect-ratio: 16 / 9;
+  opacity: 1; border-radius: 10px; border: 1px solid var(--line); background: #000; box-shadow: 0 6px 24px rgba(0, 0, 0, 0.35);
+}
+.stage .empty {
+  position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(520px, 90vw);
+  color: var(--text); text-align: center; padding: 18px 20px; line-height: 1.6; border-radius: var(--radius);
+  background: var(--glass); border: 1px solid var(--line); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+}
+.stage .empty small { color: var(--muted); }
+.stage .empty { pointer-events: none; } /* a drag that starts on the hint still turns the view */
+
+/* Look around (ขั้น 10): drag on the world turns the view; touch must not scroll or zoom the page. */
+.stage { touch-action: none; cursor: grab; }
+.stage:active { cursor: grabbing; }
+.look {
+  position: absolute; z-index: 3; right: max(12px, env(safe-area-inset-right)); bottom: max(12px, env(safe-area-inset-bottom));
+  display: flex; gap: 6px;
+}
+.btn.look-btn { min-width: 44px; min-height: 44px; padding: 0; font-size: 20px; line-height: 1; background: var(--glass); cursor: pointer; }
+
+.topbar {
+  position: absolute; top: 0; left: 0; right: 0; z-index: 3;
+  display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+  padding: max(10px, env(safe-area-inset-top)) 14px 10px;
+  background: linear-gradient(to bottom, rgba(7, 10, 18, 0.85), rgba(7, 10, 18, 0));
+}
+.brand { display: flex; flex-direction: column; line-height: 1.2; }
+.brand .muted { font-size: 12px; }
+.muted { color: var(--muted); }
+.actions { margin-left: auto; display: flex; gap: 8px; }
+
+.pill { font-size: 12px; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--line); background: var(--glass); }
+.pill[data-kind='ok'] { border-color: color-mix(in srgb, var(--ok) 60%, transparent); color: var(--ok); }
+.pill[data-kind='warn'] { border-color: color-mix(in srgb, var(--warn) 60%, transparent); color: var(--warn); }
+.pill[data-kind='busy'] { color: var(--left); }
+
+.btn {
+  min-height: 40px; padding: 8px 14px; border-radius: 10px; cursor: pointer;
+  border: 1px solid var(--line); background: rgba(30, 41, 59, 0.85); color: var(--text);
+}
+.btn:hover { border-color: rgba(148, 163, 184, 0.45); }
+.btn:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid var(--left); outline-offset: 2px; }
+.btn.primary { background: linear-gradient(135deg, #0ea5e9, #6366f1); border-color: transparent; font-weight: 600; }
+.btn.ghost { background: transparent; }
+.btn[disabled] { opacity: 0.5; cursor: progress; }
+
+.error {
+  position: absolute; z-index: 4; top: 72px; left: 50%; transform: translateX(-50%);
+  max-width: min(560px, 92vw); padding: 10px 14px; border-radius: 10px;
+  background: rgba(127, 29, 29, 0.92); border: 1px solid var(--bad);
+}
+
+.panel {
+  position: absolute; z-index: 2; top: 68px; right: 12px; bottom: 12px; width: 340px;
+  overflow-y: auto; padding: 14px; border-radius: var(--radius);
+  background: var(--glass); border: 1px solid var(--line);
+  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+}
+.panel.collapsed { display: none; }
+.panel h4 { margin: 16px 0 8px; font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+
+.hands { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.hand { padding: 10px; border-radius: 10px; border: 1px solid var(--line); border-top: 3px solid var(--left); background: rgba(15, 23, 42, 0.6); }
+.hand.right { border-top-color: var(--right); }
+.hand[data-state='LOST'] { opacity: 0.55; }
+.hand[data-state='TEMPORARILY_LOST'] { border-style: dashed; }
+.hand-head { display: flex; flex-direction: column; gap: 4px; }
+.hand h3 { margin: 0; font-size: 14px; }
+.badge { font-size: 11px; color: var(--muted); }
+.hand[data-state='TRACKED'] .badge { color: var(--ok); }
+.hand[data-state='LOW_CONFIDENCE'] .badge { color: var(--warn); }
+.hand dl { margin: 8px 0 0; display: grid; grid-template-columns: auto 1fr; gap: 3px 8px; font-size: 12px; }
+.hand dt { color: var(--muted); }
+.hand dd { margin: 0; text-align: right; display: flex; gap: 6px; align-items: center; justify-content: flex-end; }
+.bar { display: inline-block; width: 36px; height: 5px; border-radius: 3px; background: rgba(148, 163, 184, 0.25); overflow: hidden; }
+.bar-fill { display: block; height: 100%; width: 0; background: var(--ok); }
+
+.metrics { display: grid; grid-template-columns: 1fr auto; gap: 5px 10px; margin: 0; font-size: 13px; }
+.metrics dt { color: var(--muted); }
+.metrics dd { margin: 0; text-align: right; }
+.mono { font-family: ui-monospace, 'SF Mono', Consolas, monospace; font-variant-numeric: tabular-nums; }
+
+.controls label { display: grid; gap: 4px; margin: 8px 0; font-size: 13px; }
+.slider { grid-template-columns: 1fr; }
+.slider input { width: 100%; accent-color: var(--left); }
+.slider output { justify-self: end; margin-top: -22px; color: var(--muted); }
+.toggle { grid-template-columns: auto 1fr !important; align-items: center; gap: 8px !important; }
+.toggle input { width: 18px; height: 18px; accent-color: var(--left); }
+select { min-height: 36px; border-radius: 8px; border: 1px solid var(--line); background: #0f172a; color: var(--text); padding: 4px 8px; }
+.row { display: flex; gap: 8px; margin-top: 12px; }
+.note { font-size: 11px; color: var(--muted); line-height: 1.5; margin-top: 16px; }
+
+/* Calibration overlay (user + debug mode): guide ring in the middle, card with text + progress below it. */
+.calib { position: absolute; inset: 0; z-index: 2; pointer-events: none; display: grid; place-items: center; }
+.calib-ring {
+  width: min(42vmin, 280px); aspect-ratio: 1; border-radius: 50%;
+  border: 3px dashed rgba(56, 189, 248, 0.7); box-shadow: 0 0 0 9999px rgba(7, 10, 18, 0.35);
+}
+.calib[data-phase='collecting'] .calib-ring { border-style: solid; border-color: var(--ok); }
+.calib-card {
+  position: absolute; left: 50%; bottom: max(28px, env(safe-area-inset-bottom)); transform: translateX(-50%);
+  width: min(420px, 90vw); display: grid; gap: 8px; padding: 14px 16px; border-radius: var(--radius); text-align: center;
+  background: var(--glass); border: 1px solid var(--line); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+}
+.calib-title { font-size: 18px; }
+.calib-hint { font-size: 13px; color: var(--muted); }
+.calib-bar { display: block; height: 8px; border-radius: 4px; background: rgba(148, 163, 184, 0.25); overflow: hidden; }
+.calib-fill { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #0ea5e9, var(--ok)); transition: width 120ms linear; }
+.toast {
+  position: absolute; z-index: 4; left: 50%; bottom: max(28px, env(safe-area-inset-bottom)); transform: translateX(-50%);
+  max-width: min(460px, 92vw); padding: 10px 14px; border-radius: 10px; font-size: 14px; text-align: center;
+  background: var(--glass); border: 1px solid var(--line);
+}
+.cam-select { max-width: 220px; }
+
+/* Phone: panel becomes a bottom sheet, video stays visible above it. */
+@media (max-width: 760px) {
+  .actions { flex-wrap: wrap; }
+  .cam-select { max-width: 100%; }
+  .panel { top: auto; left: 8px; right: 8px; width: auto; max-height: 46vh; bottom: max(8px, env(safe-area-inset-bottom)); }
+  .brand .muted { display: none; }
+  .error { top: 64px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; }
+}
+
+/* M4 command feedback: short text in the command's colour, above the bottom edge */
+.cmd-note {
+  position: absolute; z-index: 4; left: 50%; top: 78px; transform: translateX(-50%);
+  padding: 8px 18px; border-radius: 999px; font-size: 20px; font-weight: 700; pointer-events: none;
+  background: var(--glass); border: 2px solid var(--line); color: var(--text);
+}
+.cmd-note.pop { animation: cmd-pop 0.22s ease-out; }
+.cmd-note[data-kind='shoot'] { border-color: #facc15; color: #fde68a; }
+.cmd-note[data-kind='grab'] { border-color: #fb923c; color: #fed7aa; }
+.cmd-note[data-kind='release'] { border-color: var(--ok); color: #a7f3d0; }
+.cmd-note[data-kind='drop'], .cmd-note[data-kind='miss'] { border-color: var(--bad); color: #fecaca; }
+.cmd-note[data-kind^='menu'] { border-color: #a855f7; color: #e9d5ff; }
+@keyframes cmd-pop { from { transform: translateX(-50%) scale(0.8); opacity: 0.4; } to { transform: translateX(-50%) scale(1); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .cmd-note.pop { animation: none; } }
