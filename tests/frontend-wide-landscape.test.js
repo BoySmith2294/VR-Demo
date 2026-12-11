@@ -2,7 +2,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { DEFAULT_CONFIG } from '../src/core/contract/index.js';
 import { createCameraEngine, isUltraWideLabel } from '../src/camera/index.js';
-import { canLockLandscape, createLandscapeToggle } from '../src/ui/landscape.js';
+import { canFullscreen, canLockLandscape, createFullscreenToggle, createLandscapeToggle } from '../src/ui/landscape.js';
 import { orientationToLook } from '../src/ui/look-control.js';
 import * as THREE from 'three';
 
@@ -146,6 +146,49 @@ describe('landscape full-screen button', () => {
     p.orientation.lock.mockRejectedValue(new Error('NotSupportedError'));
     const t = createLandscapeToggle({ button: /** @type {any} */ (p.button), isPhone: true, win: p.win });
     expect(await t.enter()).toBe('fullscreen-only');
+  });
+
+  it('⛶ full screen: shown where the page can go full screen, tap = on, tap again = off; ⇆ stays unlit', async () => {
+    const p = page({ lock: false });
+    const t = createFullscreenToggle({ button: /** @type {any} */ (p.button), win: p.win });
+    expect(p.button.hidden).toBe(false);
+    expect(t.isOn()).toBe(false);
+    await p.button.onclick();
+    await new Promise((r) => setTimeout(r, 0));
+    expect(p.doc.fullscreenElement).not.toBe(null);
+    expect(p.attrs['aria-pressed']).toBe('true');
+    expect(p.attrs['aria-label']).toBe('ออกจากเต็มจอ');
+    await p.button.onclick();
+    await new Promise((r) => setTimeout(r, 0));
+    expect(p.doc.fullscreenElement).toBe(null);
+    expect(p.attrs['aria-pressed']).toBe('false');
+
+    const q = page();
+    const btn2 = { ...q.button, hidden: false, setAttribute() {}, addEventListener() {} };
+    const land = createLandscapeToggle({ button: /** @type {any} */ (btn2), isPhone: true, win: q.win });
+    await createFullscreenToggle({ button: /** @type {any} */ (q.button), win: q.win }).enter();
+    expect(land.isOn()).toBe(false); // full screen from ⛶ is not "landscape on"
+    expect(await land.enter()).toBe('locked'); // already full screen: just locks
+    expect(land.isOn()).toBe(true);
+  });
+
+  it('⛶ uses the webkit prefix (iPad Safari) and hides on iPhone Safari (no page full screen)', async () => {
+    const doc = /** @type {any} */ ({ webkitFullscreenElement: null, addEventListener: vi.fn() });
+    doc.documentElement = { webkitRequestFullscreen: vi.fn(() => { doc.webkitFullscreenElement = doc.documentElement; }) };
+    doc.webkitExitFullscreen = vi.fn(() => { doc.webkitFullscreenElement = null; });
+    const b = { hidden: true, title: '', setAttribute() {}, addEventListener() {} };
+    const t = createFullscreenToggle({ button: /** @type {any} */ (b), win: { document: doc } });
+    expect(b.hidden).toBe(false);
+    expect(await t.enter()).toBe('on');
+    expect(t.isOn()).toBe(true);
+    await t.leave();
+    expect(t.isOn()).toBe(false);
+    expect(doc.addEventListener).toHaveBeenCalledWith('webkitfullscreenchange', expect.any(Function));
+
+    const iphone = page({ fs: false, lock: false });
+    createFullscreenToggle({ button: /** @type {any} */ (iphone.button), win: iphone.win });
+    expect(iphone.button.hidden).toBe(true);
+    expect(canFullscreen(iphone.win)).toBe(false);
   });
 
   it('hidden on iPhone (no page full screen / no lock) and on a PC', () => {

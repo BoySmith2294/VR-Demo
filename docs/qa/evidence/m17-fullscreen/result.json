@@ -1,0 +1,62 @@
+{
+  "chromePid": 6412,
+  "shots": [
+    "p0-portrait-buttons.png",
+    "p1-portrait-fullscreen-on.png",
+    "l0-landscape-fullscreen-on.png"
+  ],
+  "layout": {
+    "portrait": {
+      "w": 390,
+      "h": 844,
+      "landscapeButton": "shown",
+      "out": [],
+      "overlap": [],
+      "autoLabel": null
+    },
+    "landscape": {
+      "w": 844,
+      "h": 390,
+      "landscapeButton": "shown",
+      "out": [],
+      "overlap": [],
+      "autoLabel": "กล้อง: อัตโนมัติ (กล้องหลัง เลนส์ไวด์ก่อน)"
+    }
+  },
+  "before": {
+    "full": false,
+    "fsPressed": "false",
+    "fsLabel": "เต็มจอ",
+    "landPressed": "false",
+    "fsShown": true
+  },
+  "afterTapOn": {
+    "full": true,
+    "fsPressed": "true",
+    "fsLabel": "ออกจากเต็มจอ",
+    "landPressed": "false",
+    "fsShown": true
+  },
+  "afterTapOff": {
+    "full": false,
+    "fsPressed": "false",
+    "fsLabel": "เต็มจอ",
+    "landPressed": "false",
+    "fsShown": true
+  },
+  "landscapeTapOn": {
+    "full": true,
+    "fsPressed": "true",
+    "fsLabel": "ออกจากเต็มจอ",
+    "landPressed": "false",
+    "fsShown": true
+  },
+  "landscapeTapOff": {
+    "full": false,
+    "fsPressed": "false",
+    "fsLabel": "เต็มจอ",
+    "landPressed": "false",
+    "fsShown": true
+  },
+  "pageErrors": []
+}

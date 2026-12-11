@@ -13,7 +13,7 @@ import { createHandTracker } from './core/tracking/index.js';
 import { createMetricsCollector } from './core/metrics/index.js';
 import { createFrameScheduler } from './core/scheduler/index.js';
 import { createCameraEngine, isMobileDevice, listCameras } from './camera/index.js';
-import { createLandscapeToggle } from './ui/landscape.js';
+import { createFullscreenToggle, createLandscapeToggle } from './ui/landscape.js';
 import { createInferenceEngine } from './mediapipe/index.js';
 import { createOutputApi } from './core/output/index.js';
 import { createStage } from './adapters/stage.js';
@@ -101,6 +101,7 @@ for (const [id, fn] of /** @type {const} */ ([
   ['look-right', () => look.turn(-SNAP_TURN)],
   ['look-center', () => look.recenter()],
 ])) document.getElementById(id)?.addEventListener('click', fn);
+const fullscreen = createFullscreenToggle({ button: /** @type {HTMLButtonElement} */ (document.getElementById('fullscreen')) });
 const landscape = createLandscapeToggle({
   button: /** @type {HTMLButtonElement} */ (document.getElementById('landscape')),
   isPhone: IS_PHONE,
@@ -618,6 +619,7 @@ if (DEV) {
     getStream: () => lastCamera?.getStream() ?? /** @type {any} */ (video.srcObject),
     getLens: () => lastCamera?.getLens() ?? null,
     landscape,
+    fullscreen,
     getLatest: () => output.getLatest(),
     getRenderMetrics: () => stage.getRenderMetrics(),
     getConfig: () => cfg,
