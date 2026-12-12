@@ -74,7 +74,7 @@ export function createAnatomyLevel({ scene, load, onActive = () => {}, seed }) {
       lines = [
         { text: `หาให้เจอ  ข้อ ${q.number}/${q.total}   คะแนน ${q.score}`, size: 34, color: '#93c5fd' },
         { text: /** @type {string} */ (q.asked), size: 62, weight: 750, color: '#fde68a' },
-        { text: 'ชี้ที่กระดูกชิ้นนี้แล้วหยิก (ข้างไหนก็ได้)', size: 32, color: '#cbd5e1' },
+        { text: 'หยิกตรงกระดูกชิ้นนี้ (ข้างไหนก็ได้)', size: 32, color: '#cbd5e1' },
       ];
     } else if (q && q.done) {
       lines = [
@@ -235,7 +235,7 @@ export function createAnatomyLevel({ scene, load, onActive = () => {}, seed }) {
      */
     tap(h) {
       if (h?.kind === 'stand') return { kind: 'menu_pick', text: 'หยิกค้างที่แท่น = จับเลื่อนทั้งโครง' };
-      if (!stage || !game || h?.kind !== 'bone') return { kind: 'miss', text: 'ชี้ที่กระดูกแล้วหยิก' };
+      if (!stage || !game || h?.kind !== 'bone') return { kind: 'miss', text: 'หยิกตรงกระดูก หรือชี้แล้วหยิก' };
       const g = game;
       const st = stage;
       if (g.getQuiz() && !g.getQuiz()?.done) {
@@ -255,7 +255,7 @@ export function createAnatomyLevel({ scene, load, onActive = () => {}, seed }) {
       const b = g.select(h.id);
       st.setSelected(b);
       refreshPanel();
-      return { kind: 'menu_pick', text: b ? `เลือก ${g.getSelected()?.name}` : 'ชี้ที่กระดูกแล้วหยิก' };
+      return { kind: 'menu_pick', text: b ? `เลือก ${g.getSelected()?.name}` : 'หยิกตรงกระดูก หรือชี้แล้วหยิก' };
     },
     /**
      * A pinch that stayed closed. On the skeleton or the stand: take hold of the model, or of that bone in the exploded

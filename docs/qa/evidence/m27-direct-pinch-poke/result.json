@@ -1,0 +1,438 @@
+{
+  "chromePid": 31064,
+  "shots": [
+    "h0-start.png",
+    "h1-fingers-on-box.png",
+    "h2-carried.png",
+    "h3-poke.png",
+    "h4-bone.png",
+    "h5-poke-level.png",
+    "h6-portrait-poke.png",
+    "h7-portrait-level.png"
+  ],
+  "checks": {
+    "shoot": [
+      {
+        "id": "t0",
+        "side": "",
+        "hover": "t0",
+        "direct": true,
+        "shot": 1
+      },
+      {
+        "id": "t1",
+        "side": "",
+        "hover": "t1",
+        "direct": true,
+        "shot": 1
+      },
+      {
+        "id": "t2",
+        "side": "",
+        "hover": "t2",
+        "direct": true,
+        "shot": 1
+      },
+      {
+        "id": "t3",
+        "side": "",
+        "hover": "t3",
+        "direct": true,
+        "shot": 1
+      },
+      {
+        "id": "t4",
+        "side": "",
+        "hover": "t4",
+        "direct": true,
+        "shot": 1
+      },
+      {
+        "id": "t0",
+        "side": "Side",
+        "hover": "move",
+        "direct": true,
+        "shot": 0
+      },
+      {
+        "id": "t1",
+        "side": "Side",
+        "hover": "t1",
+        "direct": true,
+        "shot": 1
+      },
+      {
+        "id": "t2",
+        "side": "Side",
+        "hover": "t2",
+        "direct": true,
+        "shot": 1
+      },
+      {
+        "id": "t3",
+        "side": "Side",
+        "hover": "t3",
+        "direct": true,
+        "shot": 1
+      },
+      {
+        "id": "t4",
+        "side": "Side",
+        "hover": "t4",
+        "direct": true,
+        "shot": 1
+      }
+    ],
+    "held": "t1",
+    "carry": {
+      "id": "t1",
+      "offPx": 16
+    },
+    "letGo": null,
+    "poke": [
+      {
+        "id": "sound",
+        "picks": 1,
+        "total": 1,
+        "anchorY": 0.73
+      },
+      {
+        "id": "recenter",
+        "picks": 1,
+        "total": 1,
+        "anchorY": 0.73
+      },
+      {
+        "id": "sound",
+        "picks": 1,
+        "total": 1,
+        "anchorY": 0.73
+      },
+      {
+        "id": "relayout",
+        "picks": 1,
+        "total": 1,
+        "anchorY": 0.73
+      },
+      {
+        "id": "sound",
+        "picks": 1,
+        "total": 1,
+        "anchorY": 0.73
+      },
+      {
+        "id": "recenter",
+        "picks": 1,
+        "total": 1,
+        "anchorY": 0.73
+      },
+      {
+        "id": "sound",
+        "picks": 1,
+        "total": 1,
+        "anchorY": 0.73
+      },
+      {
+        "id": "relayout",
+        "picks": 1,
+        "total": 1,
+        "anchorY": 0.73
+      },
+      {
+        "id": "sound",
+        "picks": 1,
+        "total": 1,
+        "anchorY": 0.73
+      },
+      {
+        "id": "recenter",
+        "picks": 1,
+        "total": 1,
+        "anchorY": 0.73
+      }
+    ],
+    "pokeStays": {
+      "id": "sound",
+      "picks": 1,
+      "total": 1,
+      "anchorY": 0.73
+    },
+    "h3-poke.png": {
+      "hover": {
+        "kind": "menu",
+        "id": "sound"
+      },
+      "direct": true,
+      "poke": "sound"
+    },
+    "sweepPresses": 0,
+    "openHandPresses": 0,
+    "enter": {
+      "id": "anatomy",
+      "picks": 1,
+      "total": 1,
+      "anchorY": 0.73
+    },
+    "bones": [
+      {
+        "id": "frontal_bone",
+        "hover": "frontal_bone",
+        "closed": "frontal_bone",
+        "movedPx": 1,
+        "selected": "frontal_bone"
+      },
+      {
+        "id": "body_of_sternum",
+        "hover": "body_of_sternum",
+        "closed": "body_of_sternum",
+        "movedPx": 0,
+        "selected": "body_of_sternum"
+      },
+      {
+        "id": "humerus_l",
+        "hover": "humerus_l",
+        "closed": "humerus_l",
+        "movedPx": 2,
+        "selected": "humerus_l"
+      },
+      {
+        "id": "humerus_r",
+        "hover": "humerus_r",
+        "closed": "humerus_r",
+        "movedPx": 1,
+        "selected": "humerus_r"
+      },
+      {
+        "id": "femur_l",
+        "hover": "femur_l",
+        "closed": "femur_l",
+        "movedPx": 0,
+        "selected": "femur_l"
+      },
+      {
+        "id": "femur_r",
+        "hover": "femur_r",
+        "closed": "femur_r",
+        "movedPx": 1,
+        "selected": "femur_r"
+      },
+      {
+        "id": "ulna_l",
+        "hover": "radius_l",
+        "closed": "ulna_l",
+        "movedPx": 1,
+        "selected": "ulna_l"
+      },
+      {
+        "id": "radius_r",
+        "hover": "radius_r",
+        "closed": "radius_r",
+        "movedPx": 1,
+        "selected": "radius_r"
+      },
+      {
+        "id": "clavicle_l",
+        "hover": "clavicle_l",
+        "closed": "clavicle_l",
+        "movedPx": 1,
+        "selected": "clavicle_l"
+      }
+    ],
+    "frameMs": {
+      "hover": "model",
+      "p50": 0.9,
+      "p95": 1.2
+    },
+    "near": [
+      {
+        "id": "anat_near",
+        "picks": 1,
+        "total": 1,
+        "anchorY": 0.95,
+        "distance": 1.61
+      },
+      {
+        "id": "anat_near",
+        "picks": 1,
+        "total": 1,
+        "anchorY": 0.95,
+        "distance": 1.13
+      }
+    ],
+    "h5-poke-level.png": {
+      "hover": {
+        "kind": "menu",
+        "id": "anat_near"
+      },
+      "direct": true,
+      "poke": "anat_near"
+    },
+    "holdModel": [
+      {
+        "id": "frontal_bone",
+        "hover": "frontal_bone",
+        "closed": "frontal_bone",
+        "holding": "move"
+      },
+      {
+        "id": "body_of_sternum",
+        "hover": "body_of_sternum",
+        "closed": "body_of_sternum",
+        "holding": "move"
+      },
+      {
+        "id": "humerus_l",
+        "hover": "humerus_l",
+        "closed": "humerus_l",
+        "holding": "move"
+      },
+      {
+        "id": "humerus_r",
+        "hover": "humerus_r",
+        "closed": "humerus_r",
+        "holding": "move"
+      },
+      {
+        "id": "clavicle_l",
+        "hover": "clavicle_l",
+        "closed": "fourth_rib_l",
+        "holding": "move"
+      }
+    ],
+    "reset": {
+      "id": "anat_reset",
+      "picks": 1,
+      "total": 1,
+      "anchorY": 0.95
+    },
+    "exit": {
+      "id": "anat_exit",
+      "picks": 1,
+      "total": 1,
+      "anchorY": 0.95
+    },
+    "left": true,
+    "portraitPoke": [
+      {
+        "id": "sound",
+        "picks": 1,
+        "total": 1,
+        "anchorY": 0.73
+      },
+      {
+        "id": "recenter",
+        "picks": 1,
+        "total": 1,
+        "anchorY": 0.73
+      },
+      {
+        "id": "sound",
+        "picks": 1,
+        "total": 1,
+        "anchorY": 0.73
+      },
+      {
+        "id": "relayout",
+        "picks": 1,
+        "total": 1,
+        "anchorY": 0.73
+      }
+    ],
+    "h6-portrait-poke.png": {
+      "hover": {
+        "kind": "menu",
+        "id": "recenter"
+      },
+      "direct": true,
+      "poke": "recenter"
+    },
+    "portraitShoot": [
+      {
+        "id": "t0",
+        "hover": "t0",
+        "shot": 1
+      },
+      {
+        "id": "t1",
+        "hover": "t1",
+        "shot": 1
+      },
+      {
+        "id": "t2",
+        "hover": "t2",
+        "shot": 1
+      },
+      {
+        "id": "t3",
+        "hover": "t3",
+        "shot": 1
+      },
+      {
+        "id": "t4",
+        "hover": "t4",
+        "shot": 1
+      }
+    ],
+    "portraitEnter": {
+      "id": "anatomy",
+      "picks": 1,
+      "total": 1,
+      "anchorY": 0.73
+    },
+    "portraitNear": {
+      "id": "anat_near",
+      "picks": 1,
+      "total": 1,
+      "anchorY": 0.95
+    },
+    "portraitLevel": [
+      {
+        "id": "frontal_bone",
+        "hover": "frontal_bone",
+        "closed": "frontal_bone",
+        "movedPx": 1,
+        "selected": "frontal_bone"
+      },
+      {
+        "id": "body_of_sternum",
+        "hover": "body_of_sternum",
+        "closed": "body_of_sternum",
+        "movedPx": 0,
+        "selected": "body_of_sternum"
+      },
+      {
+        "id": "humerus_l",
+        "hover": "humerus_l",
+        "closed": "humerus_l",
+        "movedPx": 1,
+        "selected": "humerus_l"
+      },
+      {
+        "id": "humerus_r",
+        "hover": "humerus_r",
+        "closed": "humerus_r",
+        "movedPx": 1,
+        "selected": "humerus_r"
+      },
+      {
+        "id": "clavicle_r",
+        "hover": "clavicle_r",
+        "closed": "clavicle_r",
+        "movedPx": 1,
+        "selected": "clavicle_r"
+      },
+      {
+        "id": "xiphoid_process",
+        "hover": "xiphoid_process",
+        "closed": "xiphoid_process",
+        "movedPx": 0,
+        "selected": "xiphoid_process"
+      }
+    ],
+    "gestureErrors": 0
+  },
+  "offOrigin": [
+    "https://odml.pa.googleapis.com"
+  ],
+  "pageErrors": []
+}

@@ -97,6 +97,23 @@ export function pinchGlow(/** @type {THREE.Vector3[]} */ p) {
   return Math.min(1, Math.max(0, (0.75 - r) / 0.5));
 }
 
+/**
+ * Where the fingertips meet in a pinch (ขั้น 27), as a point on the drawn hand. Closed: between the two tips. Open: the
+ * thumb is far out, so it is 0.55 of the way from the ray anchor to the index tip, which is where they will
+ * meet: the point stays put while the fingers close.
+ * @param {THREE.Vector3[]} p  21 points @param {THREE.Vector3} anchor @param {THREE.Vector3} out
+ */
+export function pinchPoint(p, anchor, out) {
+  const r = p[4].distanceTo(p[8]) / Math.max(1e-6, p[5].distanceTo(p[17]));
+  const closed = Math.min(1, Math.max(0, (1.2 - r) / 0.75));
+  return out.copy(anchor).lerp(p[8], 0.55).lerp(tipMid.copy(p[4]).add(p[8]).multiplyScalar(0.5), closed);
+}
+const tipMid = new THREE.Vector3();
+/** While the fingers close, the pinch point keeps the place on the hand it had this long ago (or less), ms. */
+const CLOSING_MS = 500;
+/** Fingers beside a thin bone still mean that bone: how far off, in parts of the view height. */
+const BONE_REACH = [0.012, 0.024];
+
 /** Deterministic layout so the evidence script can find the targets again. */
 function rng(seed) {
   let a = seed >>> 0;
@@ -267,6 +284,28 @@ function makeGlowMaterial() {
         float core = 1.0 - smoothstep(0.0, 0.32, r);
         float halo = 1.0 - smoothstep(0.2, 1.0, r);
         gl_FragColor = vec4(mix(uColor, vec3(1.0), core * 0.7), (core + halo * 0.55) * uOpacity);
+      }`,
+  });
+}
+
+/** Ring around the fingertip that fills while the finger rests on a button (ขั้น 27). */
+function makeRingMaterial() {
+  return new THREE.ShaderMaterial({
+    transparent: true,
+    depthWrite: false,
+    depthTest: false,
+    uniforms: { uProgress: { value: 0 } },
+    vertexShader: /* glsl */ `
+      varying vec2 vP;
+      void main() { vP = uv * 2.0 - 1.0; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+    fragmentShader: /* glsl */ `
+      uniform float uProgress; varying vec2 vP;
+      void main() {
+        float r = length(vP);
+        float band = smoothstep(0.62, 0.68, r) * (1.0 - smoothstep(0.92, 0.98, r));
+        float turn = atan(vP.x, vP.y) / 6.2831853;
+        float on = step(turn < 0.0 ? turn + 1.0 : turn, uProgress);
+        gl_FragColor = vec4(mix(vec3(0.06, 0.08, 0.13), vec3(0.98, 0.8, 0.08), on), band * mix(0.55, 1.0, on));
       }`,
   });
 }
@@ -721,6 +760,8 @@ export function createVrScene(opts = {}) {
    * @typedef {{hand: ReturnType<typeof createVirtualHand>, pts: THREE.Vector3[], dist: number | null, lastTs: number,
    *   beam: THREE.Mesh, beamMat: THREE.ShaderMaterial, dot: THREE.Mesh, dotMat: THREE.ShaderMaterial,
    *   spark: THREE.Mesh, sparkMat: THREE.ShaderMaterial,
+   *   ring: THREE.Mesh, ringMat: THREE.ShaderMaterial, direct: boolean, pointing: boolean, poke: string | null, tip: string | null,
+   *   pinch: THREE.Vector3, open: {at: THREE.Vector3, gap: number, ts: number} | null,
    *   ray: THREE.Ray | null, rayObj: THREE.Ray, anchor: THREE.Vector3, hover: Hover, hitPoint: THREE.Vector3 | null,
    *   screen: [number, number] | null, color: number, glow: number, observed: boolean}} HandSlot
    */
@@ -741,15 +782,23 @@ export function createVrScene(opts = {}) {
     const spark = new THREE.Mesh(glowGeo, sparkMat);
     spark.renderOrder = 41;
     spark.visible = false;
-    scene.add(hand.group, beam, dot, spark);
+    const ringMat = makeRingMaterial();
+    const ring = new THREE.Mesh(glowGeo, ringMat);
+    ring.renderOrder = 42;
+    ring.visible = false;
+    scene.add(hand.group, beam, dot, spark, ring);
     hands[slot] = {
       hand, pts: Array.from({ length: 21 }, () => new THREE.Vector3()), dist: null, lastTs: 0,
-      beam, beamMat, dot, dotMat, spark, sparkMat,
+      beam, beamMat, dot, dotMat, spark, sparkMat, ring, ringMat, direct: false, pointing: false, poke: null, tip: null, pinch: new THREE.Vector3(), open: null,
       ray: null, rayObj: new THREE.Ray(), anchor: new THREE.Vector3(), hover: null, hitPoint: null, screen: null, color: CURSOR_COLORS.none, glow: 0, observed: false,
     };
   }
-  /** Held object: distance along the ray and offset from the hit point, kept from the grab (no jump). */
-  /** @type {Record<Slot, {dist: number, offset: THREE.Vector3} | null>} */
+  /**
+   * Held thing: distance along the carrying ray, offset of the thing and of the grabbed point from there, kept from the
+   * grab (no jump). fingers: taken with the fingertips on it, so it moves on screen exactly as the hand does.
+   * @typedef {{dist: number, offset: THREE.Vector3, at: THREE.Vector3, fingers: boolean}} Grip
+   */
+  /** @type {Record<Slot, Grip | null>} */
   const grip = { Left: null, Right: null };
 
   /** @type {SceneLevel | null} level shown instead of the targets */
@@ -765,8 +814,9 @@ export function createVrScene(opts = {}) {
   /** The menu opens in front of where the user looks, then stays there (world-locked like the rest). */
   function placeMenu() {
     camera.updateMatrixWorld();
-    // in a level the bar goes low and a little closer, under the skeleton's knees, so it covers nothing
-    if (level) tmp.set(0, -0.43, -1.3);
+    // in a level the bar goes low and a little closer, in front of the skeleton's knees. Not lower: a finger that
+    // presses it comes from below, and its hand must still be in the camera's view
+    if (level) tmp.set(0, -0.40, -1.3);
     else tmp.set(0, -0.08, -MENU_DIST);
     menuGroup.position.copy(camera.localToWorld(tmp));
     menuGroup.quaternion.copy(camera.quaternion);
@@ -819,7 +869,7 @@ export function createVrScene(opts = {}) {
     if (y >= MB.handleY - 24 && y <= MB.H && Math.abs(x - MB.W / 2) <= MB.handleHit / 2) return 'move';
     return null;
   }
-  /** @type {{slot: Slot, dist: number, offset: THREE.Vector3} | null} who carries the bar */
+  /** @type {(Grip & {slot: Slot}) | null} who carries the bar */
   let menuGrip = null;
   let menuDrawKey = '';
   /** Redraw only when what it shows changed (hover, carry, minute, seen hands). */
@@ -869,44 +919,123 @@ export function createVrScene(opts = {}) {
     return out.copy(camera.localToWorld(tmp));
   }
 
-  /** @param {Slot} slot @returns {Hover} */
+  /** The ray from the eye through a point of the drawn hand: what that point covers on screen. */
+  const eyeRay = new THREE.Ray();
+  const throughHand = (/** @type {THREE.Vector3} */ p) => {
+    eyeRay.origin.copy(camera.position);
+    eyeRay.direction.subVectors(p, camera.position).normalize();
+    return eyeRay;
+  };
+  /** Where a grip is now: the point at its distance on the pointer ray, or on the eye's ray through the palm. */
+  const gripEnd = (/** @type {HandSlot} */ h, /** @type {{dist: number, fingers: boolean}} */ g, out = new THREE.Vector3()) =>
+    (g.fingers ? throughHand(h.anchor) : /** @type {THREE.Ray} */ (h.ray)).at(g.dist, out);
+  /** @param {HandSlot} h @param {THREE.Vector3} thing  its position @param {number} [min] @param {number} [max] @returns {Grip} */
+  function takeGrip(h, thing, min = 0, max = Infinity) {
+    const ray = /** @type {THREE.Ray} */ (h.ray);
+    const hit = h.hitPoint ?? ray.closestPointToPoint(thing, new THREE.Vector3());
+    const fingers = h.direct;
+    const dist = Math.max(min, Math.min(max, hit.distanceTo(fingers ? camera.position : ray.origin)));
+    const end = gripEnd(h, { dist, fingers });
+    const toView = camera.quaternion.clone().invert(); // offsets in view space: a carried thing turns with the view
+    return { dist, fingers, offset: thing.clone().sub(end).applyQuaternion(toView), at: hit.clone().sub(end).applyQuaternion(toView) };
+  }
+  const isVague = (/** @type {NonNullable<Hover>} */ v) => v.kind === 'model' || (v.kind === 'menu' && v.id === 'bar');
+
+  /**
+   * What a hand acts on (ขั้น 27): the thing its fingertips cover on screen, or else what its pointer ray hits. So a
+   * pinch right on a thing takes that thing, and an empty spot under the fingers still leaves the ray to aim with.
+   * Between two buttons or two bones under the fingers, a ray that does hit one is the better answer.
+   * @param {Slot} slot @returns {Hover}
+   */
   function pick(slot) {
     const h = hands[slot];
     h.hitPoint = null;
+    h.direct = false;
+    h.poke = h.tip = null;
     if (!h.ray) return null;
-    raycaster.ray.copy(h.ray);
+    // a hand that carries something keeps it, wherever its fingers are
+    const g = menuGrip?.slot === slot ? menuGrip : grip[slot];
+    if (g) {
+      h.hitPoint = gripEnd(h, g).add(v2.copy(g.at).applyQuaternion(camera.quaternion));
+      return g === menuGrip ? { kind: 'menu', id: 'move' } : { kind: 'target', id: /** @type {Target} */ (targets.find((t) => t.heldBy === slot)).id };
+    }
+    const take = (/** @type {{hover: NonNullable<Hover>, point: THREE.Vector3} | null} */ hit, /** @type {boolean} */ direct) => {
+      h.hitPoint = hit?.point ?? null;
+      h.direct = direct;
+      return hit?.hover ?? null;
+    };
+    if (menuGroup.visible) {
+      raycaster.ray.copy(throughHand(h.pts[8]));
+      raycaster.far = 30;
+      const on = raycaster.intersectObject(menuMesh, false)[0];
+      const id = on?.uv ? menuPartAt(on.uv) : null;
+      if (id && id !== 'move') {
+        if (id !== 'bar') h.tip = id;
+        if (h.pointing) {
+          h.poke = h.tip;
+          return take({ hover: { kind: 'menu', id }, point: on.point.clone() }, true);
+        }
+      }
+    }
+    let under = pickAlong(throughHand(h.pinch), slot);
+    if (under?.hover.kind === 'model') under = boneBeside(h.pinch) ?? under;
+    if (under && !isVague(under.hover)) return take(under, true);
+    const far = pickAlong(h.ray, slot);
+    if (!under) return take(far, false);
+    const better = far && !isVague(far.hover) && (far.hover.kind === 'menu' || under.hover.kind === 'model');
+    return better ? take(far, false) : take(under, true);
+  }
+
+  /**
+   * Where the fingertips of this hand meet, updated once per frame. Closing moves the tips a little, and that must not
+   * slide off what they were on: until CLOSING_MS after the fingers started to close, the point moves with the palm only.
+   * @param {HandSlot} h @param {number} ts
+   */
+  function trackPinch(h, ts) {
+    pinchPoint(h.pts, h.anchor, h.pinch);
+    const gap = h.pts[4].distanceTo(h.pts[8]) / Math.max(1e-6, h.pts[5].distanceTo(h.pts[17]));
+    const o = h.open;
+    if (o && gap < 0.9 * o.gap && ts - o.ts <= CLOSING_MS) h.pinch.copy(o.at).applyQuaternion(camera.quaternion).add(h.anchor);
+    else h.open = { at: h.pinch.clone().sub(h.anchor).applyQuaternion(qView.copy(camera.quaternion).invert()), gap, ts };
+  }
+  const qView = new THREE.Quaternion();
+
+  /** The level's bone closest beside a point on the hand. @param {THREE.Vector3} p */
+  function boneBeside(p) {
+    const at = new THREE.Vector3();
+    const viewH = 2 * p.distanceTo(camera.position) * Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2);
+    for (const reach of BONE_REACH) {
+      for (let k = 0; k < 8; k++) {
+        const a = (k * Math.PI) / 4;
+        at.set(Math.cos(a), Math.sin(a), 0).multiplyScalar(reach * viewH).applyQuaternion(camera.quaternion).add(p);
+        raycaster.ray.copy(throughHand(at));
+        raycaster.far = 30;
+        const hit = level?.pick(raycaster);
+        if (hit?.kind === 'bone') return { hover: { kind: hit.kind, id: hit.id }, point: hit.point.clone() };
+      }
+    }
+    return null;
+  }
+
+  /** The first thing on a ray. @param {THREE.Ray} ray @param {Slot} slot @returns {{hover: NonNullable<Hover>, point: THREE.Vector3} | null} */
+  function pickAlong(ray, slot) {
+    raycaster.ray.copy(ray);
     raycaster.far = 30;
     // the menu bar stays open next to the scene: the nearer of bar and target wins
-    let menuHit = null;
-    let menuId = null;
-    if (menuGroup.visible) {
-      menuHit = raycaster.intersectObject(menuMesh, false)[0] ?? null;
-      // the hand carrying the bar keeps the handle, wherever the ray sits on it
-      if (menuGrip?.slot === slot) {
-        if (menuHit) h.hitPoint = menuHit.point.clone();
-        return { kind: 'menu', id: 'move' };
-      }
-      menuId = menuHit?.uv ? menuPartAt(menuHit.uv) : null;
-    }
+    const menuHit = menuGroup.visible ? (raycaster.intersectObject(menuMesh, false)[0] ?? null) : null;
+    const menuId = menuHit?.uv ? menuPartAt(menuHit.uv) : null;
+    const onMenu = () => ({ hover: { kind: /** @type {const} */ ('menu'), id: /** @type {string} */ (menuId) }, point: /** @type {any} */ (menuHit).point.clone() });
     if (level) {
       // the level replaces the targets. The bar always wins there: the model can be pulled in front of it,
       // and the bar is drawn over the model then (setLevel), so what you see is what you press
+      if (menuId) return onMenu();
       const lh = level.pick(raycaster);
-      if (menuId) {
-        h.hitPoint = menuHit.point.clone();
-        return { kind: 'menu', id: menuId };
-      }
-      if (lh) h.hitPoint = lh.point.clone();
-      return lh ? { kind: lh.kind, id: lh.id } : null;
+      return lh ? { hover: { kind: lh.kind, id: lh.id }, point: lh.point.clone() } : null;
     }
     const free = targets.filter((t) => !t.heldBy || t.heldBy === slot);
     const hit = raycaster.intersectObjects(free.map((t) => t.mesh), false)[0];
-    if (menuId && (!hit || menuHit.distance <= hit.distance)) {
-      h.hitPoint = menuHit.point.clone();
-      return { kind: 'menu', id: menuId };
-    }
-    if (hit) h.hitPoint = hit.point.clone();
-    return hit ? { kind: 'target', id: hit.object.userData.id } : null;
+    if (menuId && (!hit || /** @type {any} */ (menuHit).distance <= hit.distance)) return onMenu();
+    return hit ? { hover: { kind: 'target', id: hit.object.userData.id }, point: hit.point.clone() } : null;
   }
 
   function refreshLooks(t) {
@@ -930,14 +1059,14 @@ export function createVrScene(opts = {}) {
       return;
     }
     const len = h.hitPoint ? h.hitPoint.distanceTo(h.ray.origin) : RAY_LEN;
-    qBeam.setFromUnitVectors(UP, h.ray.direction);
+    qBeam.setFromUnitVectors(UP, h.hitPoint ? v1.subVectors(h.hitPoint, h.ray.origin).normalize() : h.ray.direction);
     h.beam.position.copy(h.ray.origin);
     h.beam.quaternion.copy(qBeam);
     h.beam.scale.set(1, len, 1);
     h.beamMat.uniforms.uColor.value.setHex(h.color);
     h.beamMat.uniforms.uOpacity.value = opacity * (h.hitPoint ? 1 : 0.6);
     h.beamMat.uniforms.uFadeEnd.value = h.hitPoint ? 1.6 : 1; // reaches the object, fades out in empty space
-    h.beam.visible = true;
+    h.beam.visible = !h.direct; // the fingers are on it: the dot is enough
     if (h.hitPoint) {
       h.dot.position.copy(h.hitPoint).addScaledVector(h.ray.direction, -0.01);
       h.dot.quaternion.copy(camera.quaternion);
@@ -949,7 +1078,7 @@ export function createVrScene(opts = {}) {
   }
 
   /** Last tracking frame: a view turn between camera frames (gyro is faster than the camera) re-poses the hands. */
-  /** @type {{frame: TrackingFrame, active: any} | null} */
+  /** @type {{frame: TrackingFrame, active: any, pointing: any} | null} */
   let lastHands = null;
 
   const api = {
@@ -965,7 +1094,7 @@ export function createVrScene(opts = {}) {
       camera.rotation.set(Math.max(-PITCH_MAX, Math.min(PITCH_MAX, pitch)), yaw, 0);
       camera.updateMatrixWorld();
       camera.getWorldDirection(camFwd);
-      if (lastHands) api.updateHands(lastHands.frame, lastHands.active);
+      if (lastHands) api.updateHands(lastHands.frame, lastHands.active, lastHands.pointing);
       else requestRender();
     },
     getLook: () => ({ yaw: lookYaw, pitch: camera.rotation.x }),
@@ -985,15 +1114,17 @@ export function createVrScene(opts = {}) {
      * Hands, rays, hover and held objects for this frame. Call before handling the frame's events.
      * @param {TrackingFrame} frame
      * @param {{Left: {name: string, fistHold: boolean} | null, Right: {name: string, fistHold: boolean} | null}} active
+     * @param {{Left: boolean, Right: boolean}} [pointing]  hands with a pointing index finger (it can press a button)
      */
-    updateHands(frame, active) {
-      lastHands = { frame, active };
+    updateHands(frame, active, pointing = { Left: false, Right: false }) {
+      lastHands = { frame, active, pointing };
       // Ray picking reads world matrices; boxes may have moved (respawn, layout) since the last draw.
       scene.updateMatrixWorld();
       for (const slot of SLOTS) {
         const out = slot === 'Left' ? frame.left : frame.right;
         const h = hands[slot];
         const lm = out.landmarks;
+        h.pointing = pointing[slot];
         h.observed = !!(transform && out.state !== 'LOST' && out.isObserved && lm && lm.length === 21);
         if (!h.observed) {
           // not seen this frame: fade the drawn hand away, no ray, nothing hovered
@@ -1001,9 +1132,11 @@ export function createVrScene(opts = {}) {
           h.ray = null;
           h.hover = null;
           h.hitPoint = null;
+          h.poke = h.tip = null;
+          h.direct = false;
           h.screen = null;
-          h.spark.visible = false;
-          if (out.state === 'LOST') h.dist = null; // a new hand starts its own estimate
+          h.spark.visible = h.ring.visible = false;
+          if (out.state === 'LOST') h.dist = h.open = null; // a new hand starts its own estimate
           continue;
         }
         const t = /** @type {NonNullable<typeof transform>} */ (transform);
@@ -1042,16 +1175,17 @@ export function createVrScene(opts = {}) {
         h.rayObj.origin.copy(h.anchor);
         h.rayObj.direction.subVectors(h.anchor, v1).normalize();
         h.ray = h.rayObj;
+        trackPinch(h, frame.timestampMs);
         const g = grip[slot];
         const held = targets.find((x) => x.heldBy === slot);
         if (held && g) {
           // offset is kept in view space: a carried box turns with the view, no sideways slide
-          held.mesh.position.copy(h.ray.origin).addScaledVector(h.ray.direction, g.dist).add(v2.copy(g.offset).applyQuaternion(camera.quaternion));
+          gripEnd(h, g, held.mesh.position).add(v2.copy(g.offset).applyQuaternion(camera.quaternion));
           syncShadow(held);
         }
         if (menuGrip?.slot === slot) {
           // carried bar: same rule as a held box, and it keeps facing the eye (no roll)
-          menuGroup.position.copy(h.ray.origin).addScaledVector(h.ray.direction, menuGrip.dist).add(v2.copy(menuGrip.offset).applyQuaternion(camera.quaternion));
+          gripEnd(h, menuGrip, menuGroup.position).add(v2.copy(menuGrip.offset).applyQuaternion(camera.quaternion));
           menuGroup.lookAt(camera.position);
           menuGroup.updateMatrixWorld();
         }
@@ -1072,6 +1206,23 @@ export function createVrScene(opts = {}) {
     },
     /** @param {Slot} slot */
     hoverOf: (slot) => hands[slot].hover,
+    /** The thing is under that hand's fingertips (not only on its ray). @param {Slot} slot */
+    isDirect: (slot) => hands[slot].direct,
+    /** The menu button under that hand's pointing fingertip, or null. @param {Slot} slot */
+    pokeOf: (slot) => hands[slot].poke,
+    /** The menu button under that hand's index fingertip, whatever its shape. @param {Slot} slot */
+    tipOn: (slot) => hands[slot].tip,
+    /** Ring at the fingertip, 0 = none, 1 = pressed. @param {Slot} slot @param {number} v */
+    setPokeProgress(slot, v) {
+      const h = hands[slot];
+      h.ring.visible = v > 0 && !!h.poke && !!h.hitPoint;
+      if (!h.ring.visible) return;
+      h.ring.position.copy(/** @type {THREE.Vector3} */ (h.hitPoint));
+      h.ring.quaternion.copy(camera.quaternion);
+      h.ring.scale.setScalar(0.085 * h.ring.position.distanceTo(camera.position));
+      h.ringMat.uniforms.uProgress.value = Math.min(1, v);
+      requestRender();
+    },
     /** Where that hand's ray hits (world), or null. @param {Slot} slot */
     hitPointOf: (slot) => hands[slot].hitPoint?.clone() ?? null,
     /**
@@ -1135,11 +1286,8 @@ export function createVrScene(opts = {}) {
       const tg = byId(id);
       const h = hands[slot];
       if (!tg || tg.heldBy || !h.ray) return false;
-      const hit = h.hitPoint ?? h.ray.closestPointToPoint(tg.mesh.position, new THREE.Vector3());
-      const dist = hit.distanceTo(h.ray.origin);
       tg.heldBy = slot;
-      const offset = tg.mesh.position.clone().sub(h.ray.at(dist, new THREE.Vector3()));
-      grip[slot] = { dist, offset: offset.applyQuaternion(camera.quaternion.clone().invert()) }; // view space
+      grip[slot] = takeGrip(h, tg.mesh.position);
       refreshLooks(now());
       requestRender();
       return true;
@@ -1187,10 +1335,7 @@ export function createVrScene(opts = {}) {
     grabMenu(slot) {
       const h = hands[slot];
       if (!menuGroup.visible || menuGrip || !h.ray) return false;
-      const hit = h.hitPoint ?? h.ray.closestPointToPoint(menuGroup.position, new THREE.Vector3());
-      const dist = Math.max(0.5, Math.min(4, hit.distanceTo(h.ray.origin)));
-      const offset = menuGroup.position.clone().sub(h.ray.at(dist, new THREE.Vector3()));
-      menuGrip = { slot, dist, offset: offset.applyQuaternion(camera.quaternion.clone().invert()) };
+      menuGrip = { slot, ...takeGrip(h, menuGroup.position, 0.5, 4) };
       h.hover = { kind: 'menu', id: 'move' };
       refreshLooks(now());
       requestRender();
@@ -1216,7 +1361,9 @@ export function createVrScene(opts = {}) {
         h.screen = null;
         h.dist = null;
         h.observed = false;
-        h.beam.visible = h.dot.visible = h.spark.visible = false;
+        h.poke = h.tip = null;
+        h.direct = false;
+        h.beam.visible = h.dot.visible = h.spark.visible = h.ring.visible = false;
       }
       menuGrip = null;
       refreshLooks(now());
@@ -1282,6 +1429,10 @@ export function createVrScene(opts = {}) {
             opacity: +h.hand.getOpacity().toFixed(3),
             screen: h.screen,
             hover: h.hover,
+            direct: h.direct,
+            poke: h.poke,
+            pinchAt: h.ray ? api.worldToScreen(h.pinch.toArray()) : null,
+            tipAt: h.ray ? api.worldToScreen(h.pts[8].toArray()) : null,
             color: h.color,
             glow: +h.glow.toFixed(3),
             tint: h.hand.getTint(),
@@ -1295,6 +1446,11 @@ export function createVrScene(opts = {}) {
     /** Slots whose virtual hand is drawn now. */
     visibleHands() {
       return SLOTS.filter((s) => hands[s].hand.group.visible);
+    },
+    /** World point -> screen px. @param {number[]} p */
+    worldToScreen(p) {
+      const v = new THREE.Vector3().fromArray(p).project(camera);
+      return [((v.x + 1) / 2) * vw, ((1 - v.y) / 2) * vh];
     },
     /** Screen px -> normalized frame point (inverse of the cover mapping). */
     screenToFrame(px, py) {
@@ -1338,6 +1494,7 @@ export function createVrScene(opts = {}) {
         hands[s].beamMat.dispose();
         hands[s].dotMat.dispose();
         hands[s].sparkMat.dispose();
+        hands[s].ringMat.dispose();
       }
       menuMat.dispose();
       menuTex?.dispose();

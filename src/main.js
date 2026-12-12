@@ -166,7 +166,7 @@ function runGestures(frame) {
     gestureErrors += 1;
     console.error('[main] gesture engine failed on a frame', e);
   }
-  vrScene.updateHands(frame, gesture.getActive());
+  vrScene.updateHands(frame, gesture.getActive(), gesture.getPointing());
   showVisibleHands();
   vr.handle(frame, events, { confirmDelayMs: gesture.getMetrics().lastConfirmDelayMs ?? 0 });
   vr.watchAim(frame.timestampMs);
@@ -696,6 +696,7 @@ if (DEV) {
       getMenu: () => vrScene.getMenu(),
       getCursors: () => vrScene.getCursors(),
       screenToFrame: (x, y) => vrScene.screenToFrame(x, y),
+      worldToScreen: (p) => vrScene.worldToScreen(p),
       visibleHands: () => vrScene.visibleHands(),
       getLook: () => ({ ...vrScene.getLook(), mode: look.getMode() }),
       /** @param {number} rad positive = turn left */
@@ -721,6 +722,7 @@ if (DEV) {
       // ขั้น 22 evidence: level state, bones (from the model), panel text, name tag, turn angle
       anatomy: {
         getState: () => anatomy.getState(),
+        world: (kind, id) => vrScene.levelWorld(kind, id),
         bones: () => anatomy.getStage()?.bones ?? [],
         panel: () => anatomy.getStage()?.getPanelText() ?? [],
         tag: () => /** @type {any} */ (anatomy.getStage())?.getTag() ?? null,

@@ -35,6 +35,11 @@ export const COMMAND_GESTURES = Object.freeze({
    *  knuckle and the thumb off the index tip. A pinch with curled fingers read as a fist drops what it holds. */
   pinchToFistIndexMax: 0.42,
   pinchToFistThumbMin: 0.25,
+  /** ขั้น 27: pointing finger for pressing a button: index tip this far from its knuckle, and this much farther than
+   *  the middle tip is from its own. Low enough for a finger that points partly away from the camera. */
+  pokeIndexMin: 0.9,
+  pokeIndexKeep: 0.75,
+  pokeOverMiddle: 0.35,
   confirmFrames: 2,
   cooldownMs: 120,
   /** The camera may miss a hand this long without a running gesture ending (nothing can start meanwhile). */
@@ -65,6 +70,12 @@ function isFist(f) {
   if (f.indexCurl < C.fistTiltIndexMax && coreSaysFist(TILTED)) return true;
   if (f.indexCurl >= C.fistIndexMax || f.middleCurl >= C.fistMiddleMax) return false;
   return f.pinchRatio > C.fistThumbMin || coreSaysFist(THUMB_IN);
+}
+
+/** Index finger out, the other three curled, not pinching. @param {ReturnType<typeof commandFeatures>} f @param {boolean} was */
+function isPointing(f, was) {
+  const C = COMMAND_GESTURES;
+  return !f.extended.slice(2).some(Boolean) && f.pinchRatio > C.pinchExit && f.indexCurl > (was ? C.pokeIndexKeep : C.pokeIndexMin) && f.indexCurl - f.middleCurl > C.pokeOverMiddle;
 }
 
 /** The same for a hand that is pinching now. @param {ReturnType<typeof commandFeatures>} f */
@@ -118,6 +129,8 @@ export function createCommandGestures() {
     return raw?.length === 21 ? { ...f, pinchRatio: Math.min(f.pinchRatio, computeHandFeatures(raw, opts).pinchRatio) } : f;
   }
 
+  /** @type {{Left: boolean, Right: boolean}} */
+  let pointing = { Left: false, Right: false };
   const engine = createGestureEngine(
     Object.freeze({ ...DEFAULT_GESTURE_CONFIG, pinchEnter: C.pinchEnter, pinchExit: C.pinchExit, confirmFrames: C.confirmFrames, cooldownMs: C.cooldownMs }),
     { computeHandFeatures: features, classifyPose: pose },
@@ -127,8 +140,16 @@ export function createCommandGestures() {
     update(frame) {
       rawOf.clear();
       for (const h of [frame.left, frame.right]) rawOf.set(h.landmarks, h.rawLandmarks);
-      return engine.update({ ...frame, left: bridge(frame.left, frame.timestampMs), right: bridge(frame.right, frame.timestampMs) });
+      const was = pointing;
+      pointing = { Left: false, Right: false };
+      const events = engine.update({ ...frame, left: bridge(frame.left, frame.timestampMs), right: bridge(frame.right, frame.timestampMs) });
+      const opts = { aspect: frame.frameWidth / frame.frameHeight };
+      const now = (/** @type {HandOutput} */ h, /** @type {boolean} */ w) => h.isObserved && h.landmarks?.length === 21 && isPointing(commandFeatures(h.landmarks, opts), w);
+      pointing = { Left: now(frame.left, was.Left), Right: now(frame.right, was.Right) };
+      return events;
     },
+    /** Which hands show a pointing index finger in the last frame. */
+    getPointing: () => pointing,
     getActive: engine.getActive,
     getMetrics: engine.getMetrics,
     /** Takes effect at once and keeps running gestures. @param {{openPinchRatio: number} | null} c */

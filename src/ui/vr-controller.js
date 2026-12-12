@@ -13,6 +13,8 @@
 //            level buttons, a short pinch is level.tap, a held one level.holdStart/holdEnd.
 //   ขั้น 24: closing the fingers can push the ray off a small target. A pinch that starts on nothing uses what that
 //            hand pointed at a moment before (watchAim, AIM_MEMORY_MS).
+//   ขั้น 27: "pointed at" is first what the fingertips cover on screen, then what the ray hits (the scene decides). The
+//            index finger resting on a button for POKE_MS presses it, once per visit, without a pinch.
 //
 // Latency per command = now() when the command ran - the frame time the engine used
 // (+ engine lastConfirmDelayMs for what runs at pinch:start: the time the pose waited to be confirmed).
@@ -30,6 +32,10 @@ import { quantile } from '../core/metrics/index.js';
  * @property {() => void} relayout
  * @property {(open: boolean, items?: {id: string, label: string, off?: boolean}[]) => void} setMenu
  * @property {(slot: Slot) => boolean} [grabMenu]  start carrying the menu bar with this hand
+ * @property {(slot: Slot) => boolean} [isDirect]  what hoverOf gives is under the fingertips, not only on the ray
+ * @property {(slot: Slot) => string | null} [pokeOf]  menu button under a pointing index fingertip
+ * @property {(slot: Slot) => string | null} [tipOn]  the same for any hand shape
+ * @property {(slot: Slot, v: number) => void} [setPokeProgress]  ring at that fingertip, 0 = none
  * @property {() => boolean} [releaseMenu]  put the menu bar down where it is
  */
 /**
@@ -42,6 +48,14 @@ const LATENCY_WINDOW = 200;
 export const AIM_MEMORY_MS = 200;
 /** A pinch closed this long is a hold (grab), shorter is a tap (shoot, details, answer). */
 export const PINCH_HOLD_MS = 350;
+/** The index finger rests on a button this long to press it: passing over one does not. */
+export const POKE_MS = 300;
+/** The finger may be missed this long and still be on its button. */
+const POKE_GRACE_MS = 150;
+/** Closing that finger to a pinch within this time is not a second press. */
+const POKE_AFTER_MS = 400;
+/** Closing fingers can slip off the thing they were on: for this long it still beats what the ray then hits. */
+export const DIRECT_MEMORY_MS = 120;
 /** A box that was just shot moves away: do not remember it for a second shot. */
 const SHOT_FORGET_MS = 800;
 export const MENU_IDS = Object.freeze(['recenter', 'relayout', 'sound', 'close']);
@@ -64,12 +78,22 @@ export function createVrController({ scene, onCue = () => {}, sound, onRecenter,
   let menuMove = null;
   /** @type {Record<Slot, {hover: Hover, ts: number} | null>} a closed pinch that is not yet a tap or a hold */
   const pressed = { Left: null, Right: null };
-  /** @type {Record<Slot, {hover: NonNullable<Hover>, ts: number} | null>} last thing each hand pointed at */
+  /** @type {Record<Slot, {hover: NonNullable<Hover>, ts: number, direct: boolean} | null>} last thing each hand pointed at */
   const aimed = { Left: null, Right: null };
   /** @type {{id: string, ts: number} | null} */
   let lastShot = null;
+  /** Index finger on a button: which, since when, last seen there, and the button this hand
+   *  already pressed (finger: with the finger, not with a pinch; on: when its fingertip was last on a button).
+   *  @type {Record<Slot, {id: string | null, since: number, seen: number, on: number, pressed: string | null, finger: boolean}>} */
+  const poke = /** @type {any} */ ({});
+  function pokeReset(/** @type {Slot} */ slot) {
+    poke[slot] = { id: null, since: 0, seen: -Infinity, on: -Infinity, pressed: null, finger: false };
+    scene.setPokeProgress?.(slot, 0);
+  }
+  pokeReset('Left');
+  pokeReset('Right');
   /** @type {number[]} */ const latencies = [];
-  const counts = { shoot: 0, miss: 0, grab: 0, release: 0, dropsByLoss: 0, menuToggles: 0, menuPicks: 0, menuMoves: 0, ignoredHoldWhileHolding: 0, commands: 0 };
+  const counts = { shoot: 0, miss: 0, grab: 0, release: 0, dropsByLoss: 0, menuToggles: 0, menuPicks: 0, menuMoves: 0, pokes: 0, ignoredHoldWhileHolding: 0, commands: 0 };
   let lastLatencyMs = null;
 
   const menuItems = () => [
@@ -124,7 +148,9 @@ export function createVrController({ scene, onCue = () => {}, sound, onRecenter,
     const last = aimed[slot];
     aimed[slot] = null;
     // between two buttons, or between the bones of the level's model: what it pointed at just before is the better guess
-    if (h && !(h.kind === 'menu' && h.id === 'bar') && h.kind !== 'model') return h;
+    // the fingers just slipped off a thing (and only the ray is on something now): the same
+    const slipped = !!last?.direct && !scene.isDirect?.(slot) && ts - last.ts <= DIRECT_MEMORY_MS + confirmMs;
+    if (h && !slipped && !(h.kind === 'menu' && h.id === 'bar') && h.kind !== 'model') return h;
     if (!last || ts - last.ts > AIM_MEMORY_MS + confirmMs) return h;
     if (last.hover.kind === 'menu' && !menuOpen) return h;
     if (h?.kind === 'menu' && last.hover.kind !== 'menu') return h; // on the bar now: never act on something behind it
@@ -161,7 +187,7 @@ export function createVrController({ scene, onCue = () => {}, sound, onRecenter,
 
   /** The fingers opened before PINCH_HOLD_MS. @param {Hover} h @param {number} ts @returns {{kind: CueKind, text: string}} */
   function tap(h, ts) {
-    if (h?.kind === 'menu') return { kind: 'miss', text: 'ชี้ที่ปุ่มแล้วหยิก (หยิกแถบใต้เมนูเพื่อย้าย)' };
+    if (h?.kind === 'menu') return { kind: 'miss', text: 'จิ้มปุ่มด้วยนิ้วชี้ หรือหยิกที่ปุ่ม (หยิกแถบใต้เมนูเพื่อย้าย)' };
     if (level?.isActive()) return level.tap(h);
     if (h?.kind === 'target' && held.Left !== h.id && held.Right !== h.id && scene.shoot(h.id)) {
       lastShot = { id: h.id, ts };
@@ -191,6 +217,85 @@ export function createVrController({ scene, onCue = () => {}, sound, onRecenter,
   if (startOpen) setMenu(true, false);
 
   /**
+   * A menu button, pressed by a pinch or by the index finger.
+   * @param {string} id @param {Slot} slot @param {number} ts @param {number} confirm
+   * @param {(kind: CueKind, text: string, hand: Slot) => void} cue
+   */
+  function pressButton(id, slot, ts, confirm, cue) {
+    counts.menuPicks += 1;
+    if (level && id === 'anatomy') {
+      measure(ts, confirm);
+      enterLevel(slot);
+      return;
+    }
+    const lc = level?.menu(id);
+    if (lc) {
+      if (menuOpen) scene.setMenu(true, menuItems());
+      measure(ts, confirm);
+      cue(lc.kind, lc.text, slot);
+      return;
+    }
+    if (id === 'recenter' && onRecenter) {
+      onRecenter();
+      measure(ts, confirm);
+      cue('menu_pick', 'หันกลับด้านหน้าแล้ว', slot);
+    } else if (id === 'relayout') {
+      scene.relayout();
+      measure(ts, confirm);
+      cue('menu_pick', 'จัดฉากใหม่แล้ว', slot);
+    } else if (id === 'sound') {
+      const on = !(sound?.isOn() ?? true);
+      sound?.setOn(on);
+      scene.setMenu(true, menuItems());
+      measure(ts, confirm);
+      cue('menu_pick', on ? 'เปิดเสียงแล้ว' : 'ปิดเสียงแล้ว', slot);
+    } else {
+      setMenu(false);
+      measure(ts, confirm);
+      cue('menu_close', 'ปิดเมนู', slot);
+    }
+  }
+
+  /** This hand pressed a button: its finger must leave the buttons before it presses again. */
+  function pokeDone(/** @type {Slot} */ slot, /** @type {string} */ id, /** @type {number} */ ts, /** @type {boolean} */ finger) {
+    poke[slot] = { id: null, since: 0, seen: ts, on: ts, pressed: id, finger };
+    scene.setPokeProgress?.(slot, 0);
+  }
+
+  /**
+   * The index finger on a menu button: it presses after resting there for POKE_MS, once, until it leaves the buttons.
+   * @param {Slot} slot @param {number} ts @param {(kind: CueKind, text: string, hand: Slot) => void} cue
+   */
+  function watchPoke(slot, ts, cue) {
+    const p = poke[slot];
+    const id = menuOpen && !menuMove && !held[slot] && !pressed[slot] && !level?.isBusy() ? (scene.pokeOf?.(slot) ?? null) : null;
+    if (id) p.seen = ts;
+    if (p.pressed) {
+      // one press per visit: the fingertip must leave the buttons first, whatever the hand does meanwhile
+      if (scene.tipOn?.(slot)) p.on = ts;
+      else if (ts - p.on > POKE_GRACE_MS) pokeReset(slot);
+      return;
+    }
+    if (!id) {
+      // a missed frame or a shaky pose does not start over
+      if (p.id && ts - p.seen > POKE_GRACE_MS) pokeReset(slot);
+      scene.setPokeProgress?.(slot, 0);
+      return;
+    }
+    if (p.id !== id) {
+      p.id = id;
+      p.since = ts;
+    }
+    if (ts - p.since < POKE_MS) {
+      scene.setPokeProgress?.(slot, Math.max(0.02, (ts - p.since) / POKE_MS));
+      return;
+    }
+    pokeDone(slot, id, ts, true);
+    counts.pokes += 1;
+    pressButton(id, slot, ts, 0, cue);
+  }
+
+  /**
    * One frame. Call for every frame, also without events (a held pinch becomes a grab by time), after the scene
    * updated its cursors/hover for this frame.
    * @param {{timestampMs: number, left: any, right: any}} frame
@@ -214,46 +319,17 @@ export function createVrController({ scene, onCue = () => {}, sound, onRecenter,
         const h = aimOf(slot, frame.timestampMs, confirm);
         // the handle and the buttons act at once; everything else waits: tap or hold?
         if (menuOpen && h?.kind === 'menu' && h.id !== 'bar' && !menuMove) {
+          const p = poke[slot];
+          // the finger that just pressed this button closes to a pinch: that is the same press
+          if (p.finger && p.pressed === h.id && frame.timestampMs - p.seen < POKE_AFTER_MS) continue;
+          pokeDone(slot, h.id, frame.timestampMs, false); // and the other way round, when the fingers open again
           if (h.id === 'move') {
             const c = carryMenu(slot);
             if (c) {
               measure(frame.timestampMs, confirm);
               cue(c.kind, c.text, slot);
             }
-            continue;
-          }
-          counts.menuPicks += 1;
-          if (level && h.id === 'anatomy') {
-            measure(frame.timestampMs, confirm);
-            enterLevel(slot);
-            continue;
-          }
-          const lc = level?.menu(h.id);
-          if (lc) {
-            if (menuOpen) scene.setMenu(true, menuItems());
-            measure(frame.timestampMs, confirm);
-            cue(lc.kind, lc.text, slot);
-            continue;
-          }
-          if (h.id === 'recenter' && onRecenter) {
-            onRecenter();
-            measure(frame.timestampMs, confirm);
-            cue('menu_pick', 'หันกลับด้านหน้าแล้ว', slot);
-          } else if (h.id === 'relayout') {
-            scene.relayout();
-            measure(frame.timestampMs, confirm);
-            cue('menu_pick', 'จัดฉากใหม่แล้ว', slot);
-          } else if (h.id === 'sound') {
-            const on = !(sound?.isOn() ?? true);
-            sound?.setOn(on);
-            scene.setMenu(true, menuItems());
-            measure(frame.timestampMs, confirm);
-            cue('menu_pick', on ? 'เปิดเสียงแล้ว' : 'ปิดเสียงแล้ว', slot);
-          } else {
-            setMenu(false);
-            measure(frame.timestampMs, confirm);
-            cue('menu_close', 'ปิดเมนู', slot);
-          }
+          } else pressButton(h.id, slot, frame.timestampMs, confirm, cue);
           continue;
         }
         pressed[slot] = { hover: h, ts: frame.timestampMs };
@@ -296,6 +372,7 @@ export function createVrController({ scene, onCue = () => {}, sound, onRecenter,
         cue(c.kind, c.text, slot);
       }
     }
+    for (const slot of /** @type {Slot[]} */ (['Left', 'Right'])) watchPoke(slot, frame.timestampMs, cue);
     return cues;
   }
 
@@ -305,7 +382,10 @@ export function createVrController({ scene, onCue = () => {}, sound, onRecenter,
     watchAim(ts) {
       for (const s of /** @type {Slot[]} */ (['Left', 'Right'])) {
         const h = scene.hoverOf(s);
-        if (h && h.kind !== 'model' && !(h.kind === 'menu' && (h.id === 'bar' || h.id === 'move'))) aimed[s] = { hover: h, ts };
+        const direct = !!scene.isDirect?.(s);
+        const last = aimed[s];
+        if (last?.direct && !direct && ts - last.ts <= DIRECT_MEMORY_MS) continue;
+        if (h && h.kind !== 'model' && !(h.kind === 'menu' && (h.id === 'bar' || h.id === 'move'))) aimed[s] = { hover: h, ts, direct };
       }
     },
     /** Drop everything without counting it as a loss (engine replaced, tracking reset, camera stopped). */
@@ -314,6 +394,7 @@ export function createVrController({ scene, onCue = () => {}, sound, onRecenter,
       level?.stopAll();
       pressed.Left = pressed.Right = null;
       for (const s of /** @type {Slot[]} */ (['Left', 'Right'])) {
+        pokeReset(s);
         const id = held[s];
         if (id) scene.release(id);
         held[s] = null;

@@ -63,10 +63,13 @@ async function world(view = VIEW) {
     s.updateHands(f, NONE);
     return f;
   };
+  /** Put the fingertips (where they meet in a pinch) over a world point, on screen. */
   const aim = (/** @type {number[]} */ pt, p = pose) => {
-    for (let k = 0; k < 3; k++) {
-      const [px, py] = s.aimScreen(/** @type {any} */ (pt), 'Right');
-      put(/** @type {{x: number, y: number}} */ (s.screenToFrame(px, py)), p);
+    put(at, p);
+    for (let k = 0; k < 4; k++) {
+      const c = /** @type {any} */ (s.getCursors()).Right;
+      const goal = s.worldToScreen(pt);
+      put(/** @type {{x: number, y: number}} */ (s.screenToFrame(c.screen[0] + goal[0] - c.pinchAt[0], c.screen[1] + goal[1] - c.pinchAt[1])), p);
     }
     return s.hoverOf('Right');
   };
@@ -529,7 +532,10 @@ describe('level + controller', () => {
     t.s.setMenu(false); // the bar hangs in front of the knees
     const [lx, ly, lz] = /** @type {number[]} */ (t.stage.boneWorld('femur_l'));
     const [rx] = /** @type {number[]} */ (t.stage.boneWorld('femur_r'));
-    const gap = [(lx + rx) / 2, ly - 0.1, lz]; // between the legs
+    // a finger's width beside a bone still means that bone
+    expect(t.aim([(lx + rx) / 2, ly - 0.1, lz])).toMatchObject({ kind: 'bone' });
+    const [sx, sy, sz] = /** @type {number[]} */ (t.stage.boneWorld('frontal_bone'));
+    const gap = [sx + 0.17, sy, sz]; // beside the head
     expect(t.aim(gap)).toEqual({ kind: 'model', id: 'model' });
     expect(t.tap()).toMatchObject([{ kind: 'miss' }]);
     t.aim(gap);
