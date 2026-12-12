@@ -1,0 +1,54 @@
+{
+  "chromePid": 30120,
+  "shots": [
+    "p0-iphone-buttons.png",
+    "p1-iphone-tap-tip.png",
+    "l0-iphone-landscape-tip.png"
+  ],
+  "layout": {
+    "portrait": {
+      "w": 390,
+      "h": 844,
+      "landscapeButton": "hidden",
+      "out": [],
+      "overlap": [],
+      "autoLabel": null
+    },
+    "landscape": {
+      "w": 844,
+      "h": 390,
+      "landscapeButton": "hidden",
+      "out": [],
+      "overlap": [],
+      "autoLabel": "กล้อง: อัตโนมัติ (กล้องหลัง เลนส์ไวด์ก่อน)"
+    }
+  },
+  "before": {
+    "full": false,
+    "fsPressed": "false",
+    "fsLabel": "เต็มจอ",
+    "landPressed": null,
+    "fsShown": true,
+    "landShown": false,
+    "tip": null
+  },
+  "afterTap": {
+    "full": false,
+    "fsPressed": "false",
+    "fsLabel": "เต็มจอ",
+    "landPressed": null,
+    "fsShown": true,
+    "landShown": false,
+    "tip": "iPhone เต็มจอจากหน้าเว็บไม่ได้: กดปุ่มแชร์ ⬆ แล้วเลือก \"เพิ่มไปยังหน้าจอโฮม\" จากนั้นเปิดแอปจากไอคอน จะเต็มจอไม่มีแถบเบราว์เซอร์"
+  },
+  "landscapeTap": {
+    "full": false,
+    "fsPressed": "false",
+    "fsLabel": "เต็มจอ",
+    "landPressed": null,
+    "fsShown": true,
+    "landShown": false,
+    "tip": "iPhone เต็มจอจากหน้าเว็บไม่ได้: กดปุ่มแชร์ ⬆ แล้วเลือก \"เพิ่มไปยังหน้าจอโฮม\" จากนั้นเปิดแอปจากไอคอน จะเต็มจอไม่มีแถบเบราว์เซอร์"
+  },
+  "pageErrors": []
+}

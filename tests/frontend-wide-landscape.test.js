@@ -2,7 +2,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { DEFAULT_CONFIG } from '../src/core/contract/index.js';
 import { createCameraEngine, isUltraWideLabel } from '../src/camera/index.js';
-import { canFullscreen, canLockLandscape, createFullscreenToggle, createLandscapeToggle } from '../src/ui/landscape.js';
+import { FULLSCREEN_TIP, canFullscreen, canLockLandscape, createFullscreenToggle, createLandscapeToggle } from '../src/ui/landscape.js';
 import { orientationToLook } from '../src/ui/look-control.js';
 import * as THREE from 'three';
 
@@ -189,6 +189,33 @@ describe('landscape full-screen button', () => {
     createFullscreenToggle({ button: /** @type {any} */ (iphone.button), win: iphone.win });
     expect(iphone.button.hidden).toBe(true);
     expect(canFullscreen(iphone.win)).toBe(false);
+  });
+
+  it('⛶ on every phone: iPhone Safari / in-app browser get a how-to tip instead of nothing', async () => {
+    const IPHONE_UA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1';
+    const tips = [];
+    const ip = page({ fs: false, lock: false });
+    const t = createFullscreenToggle({ button: /** @type {any} */ (ip.button), isPhone: true, showTip: (s) => tips.push(s),
+      win: { ...ip.win, navigator: { userAgent: IPHONE_UA, maxTouchPoints: 5 } } });
+    expect(ip.button.hidden).toBe(false);
+    await ip.button.onclick();
+    await new Promise((r) => setTimeout(r, 0));
+    expect(tips).toEqual([FULLSCREEN_TIP.ios]);
+    expect(t.canFullscreen).toBe(false);
+
+    // Android in-app browser: API present but refused
+    const lineApp = page();
+    lineApp.doc.documentElement.requestFullscreen = vi.fn(async () => { throw new Error('not allowed'); });
+    const t2 = createFullscreenToggle({ button: /** @type {any} */ (lineApp.button), isPhone: true, showTip: (s) => tips.push(s),
+      win: { ...lineApp.win, navigator: { userAgent: 'Mozilla/5.0 (Linux; Android 14) Line/14.0' } } });
+    expect(await t2.enter()).toBe('tip');
+    expect(tips.at(-1)).toBe(FULLSCREEN_TIP.other);
+
+    // opened from the home-screen icon: already no browser bars, no button
+    const home = page({ fs: false, lock: false });
+    createFullscreenToggle({ button: /** @type {any} */ (home.button), isPhone: true, showTip: () => {},
+      win: { ...home.win, navigator: { userAgent: IPHONE_UA, standalone: true } } });
+    expect(home.button.hidden).toBe(true);
   });
 
   it('hidden on iPhone (no page full screen / no lock) and on a PC', () => {

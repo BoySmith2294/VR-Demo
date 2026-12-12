@@ -101,7 +101,7 @@ for (const [id, fn] of /** @type {const} */ ([
   ['look-right', () => look.turn(-SNAP_TURN)],
   ['look-center', () => look.recenter()],
 ])) document.getElementById(id)?.addEventListener('click', fn);
-const fullscreen = createFullscreenToggle({ button: /** @type {HTMLButtonElement} */ (document.getElementById('fullscreen')) });
+const fullscreen = createFullscreenToggle({ button: /** @type {HTMLButtonElement} */ (document.getElementById('fullscreen')), isPhone: IS_PHONE });
 const landscape = createLandscapeToggle({
   button: /** @type {HTMLButtonElement} */ (document.getElementById('landscape')),
   isPhone: IS_PHONE,

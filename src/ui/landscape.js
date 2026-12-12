@@ -1,12 +1,12 @@
 // Full screen and landscape buttons (ขั้น 16-17). The page works in both orientations (nothing locks
 // portrait).
-// ⛶ full screen: hides the browser bars; shown wherever the page can go full screen (Android Chrome,
-//   iPad Safari via the webkit prefix, PCs). iPhone Safari cannot make a page full screen: the button stays
-//   hidden there and "Add to Home Screen" opens the app without browser bars instead (meta tags in index.html).
+// ⛶ full screen: hides the browser bars. Always shown on a phone (unless the app already runs from the home
+//   screen), and on a PC that can go full screen. Where the browser cannot make a page full screen
+//   (iPhone Safari, in-app browsers such as LINE/Facebook) a tap shows how to get there instead:
+//   iPhone = "Add to Home Screen" (meta tags in index.html), others = open the link in Chrome.
 // ⇆ landscape: full screen + lock to landscape in one tap, for a phone whose auto-rotate is off. Phones only,
 //   where the browser can do both (Android Chrome and friends).
-
-/** @typedef {{screen?: any, document: Document}} Win */
+/** @typedef {{screen?: any, document: Document, navigator?: any, matchMedia?: (q: string) => {matches: boolean}, setTimeout?: typeof setTimeout}} Win */
 
 /** Standard or webkit-prefixed full screen of the page, or null when the browser has none. */
 function fullscreenApi(/** @type {Win} */ win) {
@@ -41,15 +41,35 @@ export function canLockLandscape(win) {
   return typeof win.screen?.orientation?.lock === 'function' && typeof win.document?.documentElement?.requestFullscreen === 'function';
 }
 
+export const FULLSCREEN_TIP = {
+  ios: 'iPhone เต็มจอจากหน้าเว็บไม่ได้: กดปุ่มแชร์ ⬆ แล้วเลือก "เพิ่มไปยังหน้าจอโฮม" จากนั้นเปิดแอปจากไอคอน จะเต็มจอไม่มีแถบเบราว์เซอร์',
+  other: 'เบราว์เซอร์นี้เต็มจอไม่ได้ (เช่น เปิดจากในแอป LINE/Facebook) ให้เปิดลิงก์นี้ใน Chrome แล้วกดปุ่มนี้อีกครั้ง',
+};
+
+/** @param {Win} win */
+function isIOS(win) {
+  const nav = win.navigator;
+  const ua = nav?.userAgent ?? '';
+  return /iPhone|iPad|iPod/i.test(ua) || (/Macintosh/.test(ua) && (nav?.maxTouchPoints ?? 0) > 1);
+}
+
+/** Opened from a home-screen icon: there are no browser bars to hide. */
+function isStandalone(/** @type {Win} */ win) {
+  return win.navigator?.standalone === true || !!win.matchMedia?.('(display-mode: standalone)').matches || !!win.matchMedia?.('(display-mode: fullscreen)').matches;
+}
+
 /**
- * ⛶ button: full screen on/off.
- * @param {{button: HTMLButtonElement, win?: Win}} opts
+ * ⛶ button: full screen on/off, or a how-to tip where the browser cannot do it.
+ * @param {{button: HTMLButtonElement, isPhone?: boolean, win?: Win, showTip?: (text: string) => void}} opts
  */
 export function createFullscreenToggle(opts) {
   const win = opts.win ?? window;
   const btn = opts.button;
   const fs = fullscreenApi(win);
-  btn.hidden = !fs;
+  const tipText = isIOS(win) ? FULLSCREEN_TIP.ios : FULLSCREEN_TIP.other;
+  const showTip = opts.showTip ?? ((text) => tipBubble(win, text));
+  const shown = !isStandalone(win) && (!!fs || !!opts.isPhone);
+  btn.hidden = !shown;
 
   const isOn = () => !!fs?.element();
   const sync = () => {
@@ -58,28 +78,49 @@ export function createFullscreenToggle(opts) {
     btn.setAttribute('aria-label', on ? 'ออกจากเต็มจอ' : 'เต็มจอ');
     btn.title = on ? 'ออกจากเต็มจอ' : 'เต็มจอ';
   };
+  /** @returns {Promise<'on' | 'tip'>} */
   async function enter() {
-    if (!fs) return 'no-fullscreen';
-    try {
-      await fs.request();
-      return 'on';
-    } catch {
-      return 'no-fullscreen';
+    if (fs) {
+      try {
+        await fs.request();
+        return 'on';
+      } catch {
+        /* refused (some in-app browsers have the API but say no): explain instead */
+      }
     }
+    showTip(tipText);
+    return 'tip';
   }
   async function leave() {
     if (fs?.element()) await Promise.resolve(fs.exit()).catch(() => {});
     return 'off';
   }
 
-  if (fs) {
+  if (shown) {
     btn.addEventListener('click', () => void (isOn() ? leave() : enter()).then(sync));
-    win.document.addEventListener(fs.change, sync); // the back gesture or Esc also leaves full screen
+    if (fs) win.document.addEventListener(fs.change, sync); // the back gesture or Esc also leaves full screen
     sync();
   }
-  return { usable: !!fs, enter, leave, isOn };
+  return { usable: shown, canFullscreen: !!fs, enter, leave, isOn };
 }
 
+/** A small note above the bottom-right buttons; tap or 8 s closes it. */
+function tipBubble(/** @type {Win} */ win, /** @type {string} */ text) {
+  const doc = win.document;
+  let tip = /** @type {HTMLElement | null} */ (doc.getElementById('fs-tip'));
+  if (!tip) {
+    tip = doc.createElement('div');
+    tip.id = 'fs-tip';
+    tip.className = 'fs-tip';
+    tip.setAttribute('role', 'status');
+    tip.addEventListener('click', () => { /** @type {HTMLElement} */ (tip).hidden = true; });
+    doc.body.append(tip);
+  }
+  tip.textContent = text;
+  tip.hidden = false;
+  clearTimeout(Number(tip.dataset.timer));
+  tip.dataset.timer = String((win.setTimeout ?? setTimeout)(() => { /** @type {HTMLElement} */ (tip).hidden = true; }, 8000));
+}
 /**
  * ⇆ button: full screen + landscape lock on/off.
  * @param {{button: HTMLButtonElement, isPhone: boolean, win?: Win}} opts

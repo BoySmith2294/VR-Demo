@@ -47,6 +47,13 @@ button, select, input { font: inherit; }
   display: flex; gap: 6px;
 }
 .btn.look-btn { min-width: 44px; min-height: 44px; padding: 0; font-size: 20px; line-height: 1; background: var(--glass); cursor: pointer; }
+/* how-to note from the ⛶ button where the browser cannot go full screen (iPhone, in-app browsers) */
+.fs-tip {
+  position: fixed; z-index: 6; right: max(12px, env(safe-area-inset-right)); bottom: calc(max(12px, env(safe-area-inset-bottom)) + 56px);
+  max-width: min(340px, calc(100vw - 24px)); padding: 12px 14px; border-radius: 12px; font-size: 15px; line-height: 1.5;
+  background: rgba(7, 10, 18, 0.92); color: #fff; border: 1px solid var(--line); box-shadow: 0 6px 24px rgba(0, 0, 0, 0.35);
+}
+.fs-tip[hidden] { display: none; }
 
 .topbar {
   position: absolute; top: 0; left: 0; right: 0; z-index: 3;
