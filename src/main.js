@@ -10,6 +10,7 @@ import { resolveConfig } from './core/contract/index.js';
 import { createLandmarkFilter } from './core/filter/index.js';
 import { checkPlausibility } from './core/validation/index.js';
 import { createHandTracker } from './core/tracking/index.js';
+import { createOwnerGate } from './core/owner/owner-gate.js';
 import { createMetricsCollector } from './core/metrics/index.js';
 import { createFrameScheduler } from './core/scheduler/index.js';
 import { createCameraEngine, isMobileDevice, listCameras } from './camera/index.js';
@@ -68,6 +69,7 @@ pipEl.classList.toggle('show', DEBUG);
 // ---------- modules ----------
 const output = createOutputApi();
 const tracker = createHandTracker(cfg, { createLandmarkFilter, checkPlausibility });
+const ownerGate = createOwnerGate();
 const collector = createMetricsCollector(cfg.metrics);
 const skeleton = createSkeleton2D(debugCanvas);
 let debugOn = false;
@@ -406,7 +408,19 @@ async function onFrame(tick) {
     }
   }
   if (!isRunning()) return; // camera stopped while detecting
-  const tr = tracker.update(out ? out.detections : [], tick);
+  processDetections(out, tick);
+}
+
+/**
+ * Detections -> owner gate -> tracker -> publish. Split from onFrame so DEV can push detections
+ * through the same path (__ht.feedDetections).
+ * @param {any} out  inference result or null
+ * @param {import('./core/contract/types.js').FrameTick} tick
+ */
+function processDetections(out, tick) {
+  // ขั้น 21: other people's hands (small / coming in from the top) never reach the tracker
+  const dets = ownerGate.filter(out ? out.detections : [], tick);
+  const tr = tracker.update(dets, tick);
   lastTrackerTs = tick.timestampMs;
   scheduler.setIdle(tr.left.state === 'LOST' && tr.right.state === 'LOST');
   const metrics = collector.record({
@@ -442,6 +456,7 @@ function resetTracking(reason) {
   // What a hand holds is let go on purpose here, not lost. The engine is NOT reset (CONTRACT §11):
   // it sees the LOST frame below and ends its gestures itself.
   vr.releaseAll();
+  ownerGate.reset();
   const ts = Math.max(performance.now(), lastTrackerTs);
   const tr = tracker.reset(reason, ts);
   const latest = output.getLatest();
@@ -647,6 +662,14 @@ if (DEV) {
       devPublish(frame);
       return output.getLatest();
     },
+    // ขั้น 21 evidence: raw detections (as MediaPipe gives them) through owner gate -> tracker -> publish
+    feedDetections(detections, tick) {
+      if (isRunning()) throw new Error('__ht.feedDetections: stop the camera first');
+      processDetections({ detections, inferenceMs: 0, rejected: [] }, tick);
+      return output.getLatest();
+    },
+    getOwnerGate: () => ownerGate.getState(),
+    resetOwnerGate: () => ownerGate.reset(),
     newEngine: () => installGestureEngine(),
     getActiveGestures: () => (gesture ? gesture.getActive() : null),
     getGestureMetrics: () => gesture?.getMetrics() ?? null,

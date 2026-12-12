@@ -1,0 +1,53 @@
+{
+  "chromePid": 27180,
+  "shots": [
+    "o1-strangers-ignored.png",
+    "o2-own-two-hands.png"
+  ],
+  "checks": {
+    "alone": {
+      "right": true,
+      "left": false,
+      "leftState": "LOST",
+      "gate": {
+        "ownerSizeFh": 0.12002453749129807,
+        "passed": 20,
+        "droppedSmall": 0,
+        "droppedHigh": 0
+      },
+      "visible": [
+        "Right"
+      ]
+    },
+    "withStrangers": {
+      "right": true,
+      "left": false,
+      "leftState": "LOST",
+      "gate": {
+        "ownerSizeFh": 0.12002453749129807,
+        "passed": 50,
+        "droppedSmall": 30,
+        "droppedHigh": 30
+      },
+      "visible": [
+        "Right"
+      ]
+    },
+    "ownOtherHand": {
+      "right": true,
+      "left": true,
+      "leftState": "TRACKED",
+      "gate": {
+        "ownerSizeFh": 0.1173253432462844,
+        "passed": 90,
+        "droppedSmall": 50,
+        "droppedHigh": 30
+      },
+      "visible": [
+        "Left",
+        "Right"
+      ]
+    }
+  },
+  "pageErrors": []
+}
