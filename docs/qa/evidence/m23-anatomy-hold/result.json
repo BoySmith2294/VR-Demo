@@ -1,0 +1,359 @@
+{
+  "chromePid": 29788,
+  "shots": [
+    "b1-entered.png",
+    "b2-card-and-turn.png",
+    "b3-slide.png",
+    "b4-closer.png",
+    "b5-two-hands-bigger.png",
+    "b6-split.png",
+    "b7-piece-in-hand.png",
+    "b8-piece-turned.png",
+    "b9-two-pieces.png",
+    "c1-portrait-split.png",
+    "c2-portrait-piece.png",
+    "c3-portrait-closer.png"
+  ],
+  "checks": {
+    "menu": [
+      "recenter",
+      "anat_group",
+      "anat_split",
+      "anat_reset",
+      "anat_quiz",
+      "anat_exit",
+      "close"
+    ],
+    "hint": [
+      "ด่านกายวิภาค: โครงกระดูก",
+      "แสดง: ทั้งหมด",
+      "กำที่โครง = จับเลื่อน   แบมือ = ปล่อย",
+      "กำแล้วลากลง = เข้าใกล้   ลากขึ้น = ออกห่าง",
+      "กำสองมือแล้วแยกมือ = ขยาย",
+      "หยิก = รายละเอียด   หยิกค้างแล้วลาก = หมุน"
+    ],
+    "pointFemur": {
+      "kind": "bone",
+      "id": "femur_l"
+    },
+    "card": [
+      "Femur.l",
+      "Os femoris",
+      "กลุ่ม: เชิงกรานและขา   ข้าง: ซ้ายของร่าง",
+      "ชนิด: กระดูก   ยาวสุดราว 45 ซม. (ร่างสูง 1.70 ม.)",
+      "หมวด: Bones of free part of lower limb (8 ชิ้น)"
+    ],
+    "turnedByPinchDrag": 0.6830450747959239,
+    "resetPressed": true,
+    "pointChest": {
+      "kind": "bone",
+      "id": "body_of_sternum"
+    },
+    "holdOne": {
+      "Left": null,
+      "Right": "move"
+    },
+    "slid": {
+      "holds": {
+        "Left": null,
+        "Right": "move"
+      },
+      "turning": null,
+      "split": false,
+      "pulled": [],
+      "position": [
+        -0.714,
+        0,
+        0
+      ],
+      "scale": 1,
+      "distance": 2.408
+    },
+    "closer": {
+      "holds": {
+        "Left": null,
+        "Right": "move"
+      },
+      "turning": null,
+      "split": false,
+      "pulled": [],
+      "position": [
+        -0.103,
+        0,
+        1.307
+      ],
+      "scale": 1,
+      "distance": 0.998
+    },
+    "afterOpen": {
+      "holds": {
+        "Left": null,
+        "Right": null
+      },
+      "turning": null,
+      "split": false,
+      "pulled": [],
+      "position": [
+        -0.103,
+        0,
+        1.307
+      ],
+      "scale": 1,
+      "distance": 0.998
+    },
+    "menuOpenStill": true,
+    "pinchWhenNear": {
+      "kind": "bone",
+      "id": "humerus_l"
+    },
+    "resetPressedWhenNear": true,
+    "afterReset": {
+      "holds": {
+        "Left": null,
+        "Right": null
+      },
+      "turning": null,
+      "split": false,
+      "pulled": [],
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "scale": 1,
+      "distance": 2.3
+    },
+    "twoHands": {
+      "Left": "zoom",
+      "Right": "zoom"
+    },
+    "zoomed": {
+      "holds": {
+        "Left": "zoom",
+        "Right": "zoom"
+      },
+      "turning": null,
+      "split": false,
+      "pulled": [],
+      "position": [
+        0,
+        -1.733,
+        0
+      ],
+      "scale": 2.333,
+      "distance": 2.3
+    },
+    "afterTwoOpen": {
+      "holds": {
+        "Left": null,
+        "Right": null
+      },
+      "turning": null,
+      "split": false,
+      "pulled": [],
+      "position": [
+        0,
+        -1.733,
+        0
+      ],
+      "scale": 2.333,
+      "distance": 2.3
+    },
+    "splitPressed": true,
+    "pointFemurSplit": {
+      "kind": "bone",
+      "id": "femur_l"
+    },
+    "pieceHeld": {
+      "handling": {
+        "holds": {
+          "Left": null,
+          "Right": "femur_l"
+        },
+        "turning": null,
+        "split": true,
+        "pulled": [
+          "femur_l"
+        ],
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "scale": 1,
+        "distance": 2.3
+      },
+      "panel": [
+        "Femur.l",
+        "Os femoris",
+        "กลุ่ม: เชิงกรานและขา   ข้าง: ซ้ายของร่าง",
+        "ชนิด: กระดูก   ยาวสุดราว 45 ซม. (ร่างสูง 1.70 ม.)",
+        "หมวด: Bones of free part of lower limb (8 ชิ้น)"
+      ]
+    },
+    "pieceLeft": {
+      "holds": {
+        "Left": null,
+        "Right": null
+      },
+      "turning": null,
+      "split": true,
+      "pulled": [
+        "femur_l"
+      ],
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "scale": 1,
+      "distance": 2.3
+    },
+    "pointPiece": {
+      "kind": "bone",
+      "id": "femur_l"
+    },
+    "pieceTurning": "femur_l",
+    "pointSkull": {
+      "kind": "bone",
+      "id": "frontal_bone"
+    },
+    "twoPieces": [
+      "frontal_bone",
+      "femur_l"
+    ],
+    "joinPressed": true,
+    "joined": {
+      "holds": {
+        "Left": null,
+        "Right": null
+      },
+      "turning": null,
+      "split": false,
+      "pulled": [],
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "scale": 1,
+      "distance": 2.3
+    },
+    "quizPressed": true,
+    "quiz": {
+      "asked": "Atlas (C1)",
+      "number": 1,
+      "total": 5,
+      "score": 0,
+      "answered": 0,
+      "done": false,
+      "last": null
+    },
+    "exitPressed": true,
+    "afterExit": {
+      "active": false,
+      "menu": [
+        "recenter",
+        "relayout",
+        "sound",
+        "anatomy",
+        "close"
+      ]
+    },
+    "portraitMenu": [
+      {
+        "id": "recenter",
+        "x": 121,
+        "y": 662
+      },
+      {
+        "id": "anat_group",
+        "x": 159,
+        "y": 662
+      },
+      {
+        "id": "anat_split",
+        "x": 196,
+        "y": 662
+      },
+      {
+        "id": "anat_reset",
+        "x": 234,
+        "y": 662
+      },
+      {
+        "id": "anat_quiz",
+        "x": 271,
+        "y": 662
+      },
+      {
+        "id": "anat_exit",
+        "x": 308,
+        "y": 662
+      },
+      {
+        "id": "close",
+        "x": 352,
+        "y": 662
+      }
+    ],
+    "portraitSplitPressed": true,
+    "portraitPoint": {
+      "kind": "bone",
+      "id": "femur_l"
+    },
+    "portraitPiece": {
+      "holds": {
+        "Left": null,
+        "Right": "femur_l"
+      },
+      "turning": null,
+      "split": true,
+      "pulled": [
+        "femur_l"
+      ],
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "scale": 1,
+      "distance": 2.3
+    },
+    "portraitCloser": {
+      "holds": {
+        "Left": null,
+        "Right": null
+      },
+      "turning": null,
+      "split": false,
+      "pulled": [],
+      "position": [
+        0,
+        0,
+        1.038
+      ],
+      "scale": 1,
+      "distance": 1.262
+    },
+    "portraitResetPressed": true,
+    "portraitAfterReset": {
+      "holds": {
+        "Left": null,
+        "Right": null
+      },
+      "turning": null,
+      "split": false,
+      "pulled": [],
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "scale": 1,
+      "distance": 2.3
+    }
+  },
+  "offOrigin": [],
+  "pageErrors": []
+}

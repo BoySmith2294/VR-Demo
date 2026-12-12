@@ -1,0 +1,181 @@
+{
+  "chromePid": 24756,
+  "shots": [
+    "e1-pinch-shoots.png",
+    "e2-fist-holds-through-misses.png",
+    "e3-skeleton-held-after-gap.png"
+  ],
+  "checks": {
+    "pinch": {
+      "tries": 20,
+      "hovered": 20,
+      "pinchStarts": 20,
+      "shots": 20,
+      "menuHandle": 0,
+      "perTry": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    "grab": {
+      "tries": 10,
+      "perTry": [
+        {
+          "hover": true,
+          "grab": 1,
+          "release": 1,
+          "held": true,
+          "lost": 0
+        },
+        {
+          "hover": true,
+          "grab": 1,
+          "release": 1,
+          "held": true,
+          "lost": 0
+        },
+        {
+          "hover": true,
+          "grab": 1,
+          "release": 1,
+          "held": true,
+          "lost": 0
+        },
+        {
+          "hover": true,
+          "grab": 1,
+          "release": 1,
+          "held": true,
+          "lost": 0
+        },
+        {
+          "hover": true,
+          "grab": 1,
+          "release": 1,
+          "held": true,
+          "lost": 0
+        },
+        {
+          "hover": true,
+          "grab": 1,
+          "release": 1,
+          "held": true,
+          "lost": 0
+        },
+        {
+          "hover": true,
+          "grab": 1,
+          "release": 1,
+          "held": true,
+          "lost": 0
+        },
+        {
+          "hover": true,
+          "grab": 1,
+          "release": 1,
+          "held": true,
+          "lost": 0
+        },
+        {
+          "hover": true,
+          "grab": 1,
+          "release": 1,
+          "held": true,
+          "lost": 0
+        },
+        {
+          "hover": true,
+          "grab": 1,
+          "release": 1,
+          "held": true,
+          "lost": 0
+        }
+      ]
+    },
+    "menu": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "anatomyGap": {
+      "before": {
+        "holds": {
+          "Left": null,
+          "Right": "move"
+        },
+        "position": [
+          -0.473,
+          0,
+          0.004
+        ]
+      },
+      "during": {
+        "holds": {
+          "Left": null,
+          "Right": "move"
+        },
+        "position": [
+          -0.473,
+          0,
+          0.004
+        ]
+      },
+      "after": {
+        "holds": {
+          "Left": null,
+          "Right": "move"
+        },
+        "position": [
+          -0.473,
+          0,
+          0.003
+        ]
+      }
+    },
+    "anatomyReleased": {
+      "holds": {
+        "Left": null,
+        "Right": null
+      },
+      "position": [
+        -0.473,
+        0,
+        0.006
+      ]
+    },
+    "gestureErrors": 0,
+    "calibrating": {
+      "phase": "waiting",
+      "active": {
+        "Left": null,
+        "Right": null
+      },
+      "errors": 0
+    }
+  },
+  "offOrigin": [
+    "https://odml.pa.googleapis.com"
+  ],
+  "pageErrors": []
+}

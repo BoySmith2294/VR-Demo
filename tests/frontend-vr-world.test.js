@@ -149,7 +149,7 @@ describe('VR world: virtual hands from 21 landmarks', () => {
 
     expect(w.scene.grab(tg.id, 'Right')).toBe(true);
     const before = new THREE.Vector3(...w.scene.getTargets()[2].world);
-    w.scene.updateHands(frameOf(handAt('fist', 'Right', { x: aim.x - 0.15, y: aim.y })), { Left: null, Right: { name: 'fist', fistHold: false } });
+    w.scene.updateHands(frameOf(handAt('pinch', 'Right', { x: aim.x - 0.15, y: aim.y })), { Left: null, Right: { name: 'pinch', fistHold: false } });
     const moved = new THREE.Vector3(...w.scene.getTargets()[2].world);
     expect(w.scene.getTargets()[2].heldBy).toBe('Right');
     expect(moved.x).toBeLessThan(before.x - 0.05); // hand went left in the frame: box follows to the left

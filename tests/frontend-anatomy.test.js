@@ -1,4 +1,4 @@
-// ขั้น 22: ด่านกายวิภาค (โครงกระดูก). The real model (public/models/anatomy/skeleton.glb) parsed in node with
+// ขั้น 22-23: ด่านกายวิภาค (โครงกระดูก). The real model (public/models/anatomy/skeleton.glb) parsed in node with
 // three's GLTFLoader (no WebGL), the real VR scene and stage, the level rules and the controller, and a check
 // that the model and the loader stay out of the main bundle (lazy: loaded only when the level opens).
 import { beforeAll, describe, expect, it } from 'vitest';
@@ -8,10 +8,10 @@ import { fileURLToPath } from 'node:url';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { createVrScene, rayAnchorOf, LEVEL_DIST } from '../src/adapters/vr-scene.js';
-import { createAnatomyStage, STAGE } from '../src/adapters/anatomy-stage.js';
+import { createAnatomyStage, DRAG_DEADZONE, STAGE } from '../src/adapters/anatomy-stage.js';
 import { createAnatomyGame, GROUPS, MAX_TRIES, QUIZ_LEN, QUIZ_MIN_SIZE, MODEL_CREDIT } from '../src/ui/anatomy-game.js';
 import { createAnatomyLevel } from '../src/ui/anatomy-level.js';
-import { createVrController } from '../src/ui/vr-controller.js';
+import { createVrController, PINCH_HOLD_MS } from '../src/ui/vr-controller.js';
 import { createGestureEngine, deriveConfig, DEFAULT_GESTURE_CONFIG } from '../src/core/gesture/index.js';
 import { makeFrame, makeHand, makeHandOutput } from './fixtures/synthetic-hand.js';
 
@@ -43,16 +43,23 @@ function handAt(pose, hand, to, size = 0.16) {
 async function world(view = VIEW) {
   const s = createVrScene({ now: () => 1000, setTimer: () => 0 });
   s.setViewport(view);
-  const stage = createAnatomyStage(await parseModel(), { document: null });
+  const clock = { t: 0 }; // the stage's own clock: flights of bones, pulling
+  const stage = createAnatomyStage(await parseModel(), { document: null, meta: META, now: () => clock.t });
   let t = 1000;
   let pose = 'open';
   /** @type {{x: number, y: number}} */
   let at = { x: 0.5, y: 0.6 };
-  const put = (/** @type {{x: number, y: number}} */ to, p = pose) => {
+  /** The left hand, when a test puts one in. @type {{x: number, y: number} | null} */
+  let left = null;
+  const put = (/** @type {{x: number, y: number}} */ to, p = pose, /** @type {{x: number, y: number} | null} */ l = left) => {
     at = to;
     pose = p;
+    left = l;
     t += 33;
-    const f = makeFrame(t, { right: makeHandOutput('Right', 'TRACKED', handAt(p, 'Right', to), { trackId: 1, timestampMs: t }) });
+    const f = makeFrame(t, {
+      right: makeHandOutput('Right', 'TRACKED', handAt(p, 'Right', to), { trackId: 1, timestampMs: t }),
+      ...(l ? { left: makeHandOutput('Left', 'TRACKED', handAt(p, 'Left', l), { trackId: 2, timestampMs: t }) } : {}),
+    });
     s.updateHands(f, NONE);
     return f;
   };
@@ -64,7 +71,12 @@ async function world(view = VIEW) {
     return s.hoverOf('Right');
   };
   put(at);
-  return { s, stage, aim, put, at: () => at };
+  /** Let time pass for the stage and draw a frame's worth of it. */
+  const wait = (/** @type {number} */ ms) => {
+    clock.t += ms;
+    stage.tick(s.camera);
+  };
+  return { s, stage, aim, put, wait, at: () => at };
 }
 
 describe('model from Platform (skeleton.glb + skeleton.json)', () => {
@@ -87,7 +99,7 @@ describe('model from Platform (skeleton.glb + skeleton.json)', () => {
     const box = new THREE.Box3();
     for (const b of stage.bones) box.expandByPoint(new THREE.Vector3(.../** @type {number[]} */ (stage.boneWorld(b.id))));
     const all = new THREE.Box3();
-    stage.root.children.forEach((c) => c.name !== 'stand' && c.type === 'Group' && all.expandByObject(c));
+    stage.root.children.forEach((c) => c.type === 'Group' && c.children.forEach((x) => x.type === 'Group' && all.expandByObject(x)));
     expect(all.min.y).toBeCloseTo(STAGE.standH, 2);
     expect(all.max.y - all.min.y).toBeCloseTo(STAGE.height, 2);
     expect(Math.abs((all.min.x + all.max.x) / 2)).toBeLessThan(0.05);
@@ -172,9 +184,9 @@ describe('scene + stage (real three.js, no WebGL)', () => {
     expect(back.length).toBeGreaterThan(0);
   });
 
-  it('a hidden group cannot be hit; the bar (moved low) is still pressable and wins where it is nearer', async () => {
+  it('a hidden group cannot be hit; the bar (moved low) is still pressable and always wins', async () => {
     const { s, stage, aim } = await world();
-    s.setMenu(true, [{ id: 'recenter', label: 'a' }, { id: 'anat_group', label: 'b' }, { id: 'anat_reset', label: 'c' }, { id: 'anat_quiz', label: 'd' }, { id: 'anat_exit', label: 'e' }, { id: 'close', label: 'f' }]);
+    s.setMenu(true, [{ id: 'recenter', label: 'a' }, { id: 'anat_near', label: '+' }, { id: 'anat_far', label: '-' }, { id: 'anat_group', label: 'b' }, { id: 'anat_split', label: 'c2' }, { id: 'anat_reset', label: 'c' }, { id: 'anat_quiz', label: 'd' }, { id: 'anat_exit', label: 'e' }, { id: 'close', label: 'f' }]);
     const before = s.getMenu().bar.world[1];
     s.setLevel(/** @type {any} */ (stage));
     expect(s.getMenu().bar.world[1]).toBeLessThan(before - 0.2);
@@ -184,28 +196,167 @@ describe('scene + stage (real three.js, no WebGL)', () => {
     expect(aim(/** @type {any} */ (stage.boneWorld('femur_l')))).toEqual({ kind: 'bone', id: 'femur_l' });
   });
 
-  it('turning follows the hand across the screen (x only), from where the fist began; reset puts it back', async () => {
+  it('pinch and drag turns the skeleton (x only) once the hand left the dead zone; reset puts it back', async () => {
     const { s, stage, aim, put, at } = await world();
     s.setLevel(/** @type {any} */ (stage));
     aim(stage.standWorld());
     const x0 = at().x;
-    expect(stage.beginTurn('Right')).toBe(true);
+    expect(stage.beginDrag('Right')).toBe(true);
+    put({ x: x0 + DRAG_DEADZONE * 0.8, y: at().y }); // a hand that shakes a little: nothing turns
     expect(stage.getYaw()).toBe(0);
-    put({ x: x0 + 0.125, y: at().y });
+    put({ x: x0 + 0.05, y: at().y }); // past it: the turn starts here, with no jump
+    expect(stage.getYaw()).toBe(0);
+    put({ x: x0 + 0.05 + 0.125, y: at().y });
     // frame 1280 px wide, cover: 0.125 of the frame = 160 px = 1/8 of the view = 1/8 turn
     expect(stage.getYaw()).toBeCloseTo(Math.PI / 4, 2);
-    put({ x: x0 - 0.125, y: at().y });
+    put({ x: x0 + 0.05 - 0.125, y: at().y });
     expect(stage.getYaw()).toBeCloseTo(-Math.PI / 4, 2);
-    expect(stage.endTurn('Right')).toBe(true);
+    expect(stage.endDrag('Right')).toBe(true);
     put({ x: x0 + 0.3, y: at().y });
     expect(stage.getYaw()).toBeCloseTo(-Math.PI / 4, 2); // let go: stays
-    stage.resetAngle();
+    stage.resetModel();
     expect(stage.getYaw()).toBe(0);
+    stage.beginDrag('Right');
+    expect(stage.endDrag('Right')).toBe(false); // a plain pinch turned nothing
+  });
+
+  it('one closed hand slides the model: it stays under the hand sideways, down = closer, up = farther, within limits', async () => {
+    const { s, stage, aim, put, at } = await world();
+    s.setLevel(/** @type {any} */ (stage));
+    expect([STAGE.eye.dist, STAGE.eye.h]).toEqual([LEVEL_DIST, s.camera.position.y]); // the stage's idea of where the eye is
+    const screenX = () => {
+      const v = new THREE.Vector3(.../** @type {number[]} */ (stage.standWorld())).project(s.camera);
+      return ((v.x + 1) / 2) * 1280;
+    };
+    aim(/** @type {any} */ (stage.boneWorld('body_of_sternum')));
+    const p = at();
+    const sx = screenX();
+    expect(stage.beginHold('Right', 'body_of_sternum')).toBe('move');
+    put(p, 'fist');
+    expect(stage.getHandling().distance).toBeCloseTo(LEVEL_DIST, 5); // taking hold moves nothing
+    put({ x: p.x + 0.1, y: p.y }, 'fist');
+    expect(screenX() - sx).toBeGreaterThan(110); // hand moved 128 px
+    expect(screenX() - sx).toBeLessThan(170);
+    put({ x: p.x, y: p.y + 0.2 }, 'fist');
+    const near = stage.getHandling().distance;
+    expect(near).toBeLessThan(LEVEL_DIST * 0.6);
+    put({ x: p.x, y: p.y - 0.15 }, 'fist');
+    expect(stage.getHandling().distance).toBeGreaterThan(LEVEL_DIST * 1.4);
+    put({ x: p.x, y: p.y + 3 }, 'fist');
+    expect(stage.getHandling().distance).toBeCloseTo(STAGE.near, 5);
+    put({ x: p.x, y: p.y - 3 }, 'fist');
+    expect(stage.getHandling().distance).toBeCloseTo(STAGE.far, 5);
+    put({ x: p.x, y: p.y + 0.2 }, 'fist');
+    stage.endHold('Right');
+    put({ x: p.x + 0.2, y: p.y });
+    expect(stage.getHandling().distance).toBeCloseTo(near, 5); // let go: stays
+    // pulled close, the bar can still be pressed and the info panel is still in view
+    s.setMenu(true, ['recenter', 'anat_near', 'anat_far', 'anat_group', 'anat_split', 'anat_reset', 'anat_quiz', 'anat_exit', 'close'].map((id) => ({ id, label: id })));
+    for (const it of s.getMenu().items) expect(aim(it.world)).toEqual({ kind: 'menu', id: it.id });
+    const panel = /** @type {THREE.Mesh} */ (stage.root.children.find((c) => /** @type {any} */ (c).geometry?.parameters?.width === STAGE.panel.widthM));
+    const pb = new THREE.Box3().setFromObject(panel);
+    for (const x of [pb.min.x, pb.max.x]) expect(Math.abs(new THREE.Vector3(x, 1.2, pb.min.z).project(s.camera).x)).toBeLessThanOrEqual(1);
+    stage.resetModel();
+    expect(stage.getHandling()).toMatchObject({ position: [0, 0, 0], scale: 1 });
+  });
+
+  it('two closed hands: apart = bigger, the place between the hands stays; opening one goes on with the other', async () => {
+    const { s, stage, put } = await world();
+    s.setLevel(/** @type {any} */ (stage));
+    put({ x: 0.6, y: 0.5 }, 'fist', { x: 0.4, y: 0.5 });
+    expect(stage.beginHold('Right', null)).toBe('move');
+    const y = /** @type {number[]} */ (stage.boneWorld('body_of_sternum'))[1];
+    expect(stage.beginHold('Left', null, new THREE.Vector3(0, y, -2))).toBe('zoom');
+    put({ x: 0.7, y: 0.5 }, 'fist', { x: 0.3, y: 0.5 });
+    expect(stage.getHandling().scale).toBeCloseTo(2, 2);
+    expect(/** @type {number[]} */ (stage.boneWorld('body_of_sternum'))[1]).toBeCloseTo(y, 2);
+    put({ x: 0.7, y: 0.3 }, 'fist', { x: 0.3, y: 0.3 }); // both up: the model goes up
+    expect(/** @type {number[]} */ (stage.boneWorld('body_of_sternum'))[1]).toBeGreaterThan(y + 0.2);
+    put({ x: 0.99, y: 0.5 }, 'fist', { x: 0.01, y: 0.5 });
+    expect(stage.getHandling().scale).toBeLessThanOrEqual(STAGE.maxScale);
+    const big = stage.getHandling().scale;
+    const d = stage.getHandling().distance;
+    stage.endHold('Left');
+    put({ x: 0.99, y: 0.5 }, 'fist', { x: 0.2, y: 0.5 });
+    expect(stage.getHandling()).toMatchObject({ scale: big, holds: { Left: null, Right: 'move' } });
+    expect(stage.getHandling().distance).toBeCloseTo(d, 5);
+  });
+
+  it('exploded view: same height on the stand, every bone moved apart, put together again exactly', async () => {
+    const { s, stage, wait } = await world();
+    s.setLevel(/** @type {any} */ (stage));
+    const all = () => new Map(stage.bones.map((b) => [b.id, new THREE.Vector3(.../** @type {number[]} */ (stage.boneWorld(b.id)))]));
+    const before = all();
+    stage.setSplit(true);
+    wait(STAGE.splitMs / 2);
+    const mid = all();
+    wait(STAGE.splitMs);
+    const after = all();
+    expect(after.get('frontal_bone')?.distanceTo(/** @type {any} */ (mid.get('frontal_bone')))).toBeGreaterThan(0.005); // they travel, not jump
+    const gap = (/** @type {typeof before} */ m, /** @type {string} */ a, /** @type {string} */ b) => /** @type {any} */ (m.get(a)).distanceTo(m.get(b));
+    // the exploded skeleton is drawn smaller to keep its height, so compare distances at bone size
+    let shrink = 1;
+    stage.root.traverse((o) => o.name === 'femur_l' && (shrink = o.getWorldScale(new THREE.Vector3()).x / (STAGE.height / stage.modelHeight)));
+    expect(shrink).toBeLessThan(1);
+    for (const [a, b] of [['frontal_bone', 'mandible'], ['femur_l', 'femur_r'], ['femur_l', 'tibia_l'], ['frontal_bone', 'occipital_bone']]) expect(gap(after, a, b) / shrink, `${a} ${b}`).toBeGreaterThan(gap(before, a, b) * 1.15);
+    const box = new THREE.Box3();
+    stage.root.traverse((o) => o.userData.boneId && box.expandByObject(o));
+    expect(box.min.y).toBeCloseTo(STAGE.standH, 2);
+    expect(box.max.y - box.min.y).toBeCloseTo(STAGE.height, 2);
+    stage.setSplit(false);
+    wait(STAGE.splitMs + 1);
+    for (const [id, p] of all()) expect(p.distanceTo(/** @type {any} */ (before.get(id))), id).toBeLessThan(1e-6);
+  });
+
+  it('exploded view: a hold pulls out just that bone, it comes to the hand and stays there; the other hand turns it; reset puts it back', async () => {
+    const { s, stage, aim, put, wait, at } = await world();
+    s.setLevel(/** @type {any} */ (stage));
+    stage.setSplit(true);
+    wait(STAGE.splitMs + 1);
+    const home = new THREE.Vector3(.../** @type {number[]} */ (stage.boneWorld('femur_l')));
+    const other = stage.boneWorld('femur_r');
+    expect(aim(/** @type {any} */ (home.toArray()))).toEqual({ kind: 'bone', id: 'femur_l' });
+    expect(stage.beginHold('Right', 'femur_l')).toBe('piece');
+    put(at(), 'fist');
+    expect(home.distanceTo(new THREE.Vector3(.../** @type {number[]} */ (stage.boneWorld('femur_l'))))).toBeLessThan(0.01); // no jump
+    wait(STAGE.pullMs);
+    put({ x: at().x + 0.1, y: at().y - 0.1 }, 'fist');
+    const c = /** @type {any} */ (s.getCursors()).Right.ray;
+    const ray = new THREE.Ray(new THREE.Vector3(...c.origin), new THREE.Vector3(...c.direction));
+    const held = new THREE.Vector3(.../** @type {number[]} */ (stage.boneWorld('femur_l')));
+    expect(ray.distanceToPoint(held)).toBeLessThan(0.01);
+    expect(held.distanceTo(ray.origin)).toBeLessThan(1.11);
+    expect(stage.boneWorld('femur_r')).toEqual(other); // nothing else moved
+    stage.endHold('Right');
+    put({ x: 0.5, y: 0.9 }, 'open');
+    expect(new THREE.Vector3(.../** @type {number[]} */ (stage.boneWorld('femur_l'))).distanceTo(held)).toBeLessThan(1e-6);
+    expect(stage.getHandling().pulled).toEqual(['femur_l']);
+    // while the left hand holds it, the right one turns it about its own middle, not the skeleton
+    put({ x: 0.5, y: 0.9 }, 'pinch', { x: 0.3, y: 0.7 });
+    stage.beginHold('Left', 'femur_l');
+    wait(STAGE.pullMs);
+    put({ x: 0.5, y: 0.9 });
+    held.fromArray(/** @type {number[]} */ (stage.boneWorld('femur_l')));
+    expect(stage.beginDrag('Right')).toBe(true);
+    put({ x: 0.6, y: 0.9 });
+    put({ x: 0.7, y: 0.8 });
+    expect(stage.getHandling().turning).toBe('femur_l');
+    expect(stage.getYaw()).toBe(0);
+    stage.endDrag('Right');
+    stage.endHold('Left');
+    let q = new THREE.Quaternion();
+    stage.root.traverse((o) => o.name === 'femur_l' && (q = o.quaternion.clone()));
+    expect(2 * Math.acos(Math.min(1, Math.abs(q.w)))).toBeGreaterThan(0.5);
+    expect(new THREE.Vector3(.../** @type {number[]} */ (stage.boneWorld('femur_l'))).distanceTo(held)).toBeLessThan(1e-6);
+    stage.resetModel();
+    wait(STAGE.splitMs + 1);
+    expect(new THREE.Vector3(.../** @type {number[]} */ (stage.boneWorld('femur_l'))).distanceTo(home)).toBeLessThan(1e-6);
+    expect(stage.getHandling()).toMatchObject({ split: true, pulled: [] });
   });
 
   it('portrait phone: the skeleton, the panel above it and the whole (wider) level bar are in view', async () => {
     const { s, stage } = await world(PORTRAIT);
-    s.setMenu(true, ['recenter', 'anat_group', 'anat_reset', 'anat_quiz', 'anat_exit', 'close'].map((id) => ({ id, label: id })));
+    s.setMenu(true, ['recenter', 'anat_near', 'anat_far', 'anat_group', 'anat_split', 'anat_reset', 'anat_quiz', 'anat_exit', 'close'].map((id) => ({ id, label: id })));
     s.setLevel(/** @type {any} */ (stage));
     s.scene.updateMatrixWorld(true);
     const inView = (/** @type {number[]} */ p) => {
@@ -218,6 +369,11 @@ describe('scene + stage (real three.js, no WebGL)', () => {
     for (const x of [pb.min.x, pb.max.x]) for (const y of [pb.min.y, pb.max.y]) expect(inView([x, y, pb.max.z]), `panel ${x},${y}`).toBe(true);
     const m = s.getMenu();
     for (const it of m.items) expect(inView(it.world), it.id).toBe(true);
+    // the exploded skeleton fits a phone too
+    stage.setSplit(true, false);
+    const box = new THREE.Box3();
+    stage.root.traverse((o) => o.userData.boneId && box.expandByObject(o));
+    for (const x of [box.min.x, box.max.x]) expect(inView([x, 1, (box.min.z + box.max.z) / 2]), `exploded ${x}`).toBe(true);
     const half = m.bar.widthM / 2;
     for (const dx of [-half, half]) expect(inView([m.bar.world[0] + dx, m.bar.world[1], m.bar.world[2]])).toBe(true);
   });
@@ -240,14 +396,20 @@ describe('level + controller', () => {
     const c = createVrController({ scene: w.s, startOpen: true, onRecenter: () => {}, level, onCue: (x) => cues.push(x) });
     let ts = 5000;
     const ev = (name, phase) => ({ name, phase, hand: 'Right', trackId: 1 });
-    const fire = (...events) => c.handle({ timestampMs: (ts += 33), left: { isObserved: false }, right: { isObserved: true, trackId: 1 } }, events);
+    const step = (ms, events) => c.handle({ timestampMs: (ts += ms), left: { isObserved: true, trackId: 2 }, right: { isObserved: true, trackId: 1 } }, events);
+    const fire = (...events) => step(33, events);
+    const end = (/** @type {'Left'|'Right'} */ hand = 'Right') => fire({ name: 'pinch', phase: 'end', hand, trackId: hand === 'Left' ? 2 : 1 });
+    /** Close the fingers and open them at once. */
+    const tap = () => [...fire(ev('pinch', 'start')), ...end()];
+    /** Close the fingers and keep them closed until end(). */
+    const hold = (/** @type {'Left'|'Right'} */ hand = 'Right') => [...fire({ name: 'pinch', phase: 'start', hand, trackId: hand === 'Left' ? 2 : 1 }), ...step(PINCH_HOLD_MS, [])];
     const menuAim = (id) => w.aim(/** @type {any} */ (w.s.getMenu().items.find((i) => i.id === id)).world);
     const enter = async () => {
       menuAim('anatomy');
       fire(ev('pinch', 'start'));
       await new Promise((r) => setTimeout(r, 0));
     };
-    return { ...w, level, c, cues, fire, ev, menuAim, enter, loads: () => loads };
+    return { ...w, level, c, cues, fire, ev, tap, hold, end, menuAim, enter, loads: () => loads };
   }
 
   it('the menu gets an "anatomy" button only with a level; entering loads once and shows the level buttons', async () => {
@@ -259,38 +421,184 @@ describe('level + controller', () => {
     await Promise.resolve();
     expect(t.level.isActive()).toBe(true);
     expect(t.loads()).toBe(1);
-    expect(t.s.getMenu().items.map((i) => i.id)).toEqual(['recenter', 'anat_group', 'anat_reset', 'anat_quiz', 'anat_exit', 'close']);
+    expect(t.s.getMenu().items.map((i) => i.id)).toEqual(['recenter', 'anat_near', 'anat_far', 'anat_group', 'anat_split', 'anat_reset', 'anat_quiz', 'anat_exit', 'close']);
     expect(t.cues.map((x) => x.kind)).toEqual(['menu_pick', 'menu_open']);
     expect(t.stage.getPanelText()[0]).toBe('ด่านกายวิภาค: โครงกระดูก');
   });
 
-  it('point = name tag, pinch = card with name/latin/group, fist on the stand + move = turn, open palm = stop', async () => {
+  it('point = name tag, short pinch = card with name/latin/group, held pinch + hand down = closer, open = let go; a fist only closes the bar', async () => {
     const t = await setup();
     await t.level.enter();
-    t.s.setMenu(true, [{ id: 'close', label: 'x' }]);
     expect(t.aim(/** @type {any} */ (t.stage.boneWorld('femur_l')))).toEqual({ kind: 'bone', id: 'femur_l' });
     t.stage.tick(t.s.camera);
     expect(t.stage.getTag()).toBe('femur_l');
-    const [cue] = t.fire(t.ev('pinch', 'start'));
-    expect(cue).toMatchObject({ kind: 'menu_pick', text: 'เลือก Femur.l' });
-    expect(t.stage.getPanelText()).toEqual(['Femur.l', 'Os femoris', 'กลุ่ม: เชิงกรานและขา   ข้าง: ซ้ายของร่าง']);
+    expect(t.tap()).toMatchObject([{ kind: 'menu_pick', text: 'เลือก Femur.l' }]);
+    expect(t.stage.getPanelText()).toEqual(['Femur.l', 'Os femoris', 'กลุ่ม: เชิงกรานและขา   ข้าง: ซ้ายของร่าง', expect.stringMatching(/^ชนิด: กระดูก   ยาวสุดราว \d+ ซม\. \(ร่างสูง 1\.70 ม\.\)$/), 'หมวด: Bones of free part of lower limb (8 ชิ้น)']);
     expect(t.c.getState().level).toMatchObject({ selected: 'femur_l' });
-    // fist on the stand, move the hand right: the skeleton turns; open palm stops it
-    t.aim(t.stage.standWorld(), 'fist');
-    t.fire(t.ev('fist', 'start'));
-    expect(t.level.isTurning()).toBe(true);
-    t.fire(t.ev('fist_hold', 'start')); // a long fist while turning is not a menu toggle
+    expect(t.stage.getHandling()).toMatchObject({ position: [0, 0, 0], scale: 1 });
+    // held on a bone, hand down: the whole model comes closer and the card stays; opening lets go
+    t.aim(/** @type {any} */ (t.stage.boneWorld('body_of_sternum')));
+    expect(t.hold()).toMatchObject([{ kind: 'grab' }]);
+    expect(t.level.getState()).toMatchObject({ selected: 'femur_l', holding: { Right: 'move' } });
+    t.fire({ ...t.ev('fist_hold', 'start'), hand: 'Left', trackId: 2 }); // the other hand's fist leaves the bar alone meanwhile
     expect(t.c.getState().menuOpen).toBe(true);
-    t.put({ x: t.at().x + 0.1, y: t.at().y }, 'fist');
-    const yaw = t.stage.getYaw();
-    expect(yaw).toBeGreaterThan(0.5);
-    t.fire(t.ev('open_palm', 'start'));
-    expect(t.level.isTurning()).toBe(false);
-    t.put({ x: t.at().x + 0.1, y: t.at().y }, 'open');
-    expect(t.stage.getYaw()).toBe(yaw);
+    t.put({ x: t.at().x, y: t.at().y + 0.1 }, 'pinch');
+    const d = t.stage.getHandling().distance;
+    expect(d).toBeLessThan(LEVEL_DIST * 0.85);
+    expect(t.stage.getYaw()).toBe(0);
+    expect(t.end()).toMatchObject([{ kind: 'release', text: 'ปล่อยแล้ว' }]);
+    expect(t.level.isBusy()).toBe(false);
+    t.put({ x: t.at().x, y: t.at().y - 0.2 }, 'open');
+    expect(t.stage.getHandling().distance).toBe(d);
+    // a fist on the model does not hold it: it closes the bar
+    t.aim(/** @type {any} */ (t.stage.boneWorld('body_of_sternum')), 'fist');
+    t.fire(t.ev('fist', 'start'));
+    expect(t.level.isBusy()).toBe(false);
+    t.fire(t.ev('fist_hold', 'start'));
+    expect(t.c.getState().menuOpen).toBe(false);
   });
 
-  it('quiz: pinch the asked bone = right, score shows on the panel; group / reset / exit buttons', async () => {
+  it('a pinch held beside the model turns it; when the other hand pinches too, both hands hold it (zoom)', async () => {
+    const t = await setup();
+    await t.level.enter();
+    t.put({ x: 0.85, y: 0.5 }, 'pinch', { x: 0.15, y: 0.5 });
+    expect(t.s.hoverOf('Right')).toBe(null);
+    expect(t.hold()).toMatchObject([{ kind: 'grab', text: 'ลากซ้าย-ขวาเพื่อหมุนโครง' }]);
+    t.put({ x: 0.8, y: 0.5 });
+    t.put({ x: 0.7, y: 0.5 });
+    const yaw = t.stage.getYaw();
+    expect(yaw).toBeLessThan(-0.5);
+    expect(t.stage.getHandling().position).toEqual([0, 0, 0]);
+    expect(t.hold('Left')).toMatchObject([{ kind: 'grab', text: expect.stringContaining('จับสองมือ') }]);
+    expect(t.level.getState().holding).toEqual({ Left: 'zoom', Right: 'zoom' });
+    t.put({ x: 0.8, y: 0.5 }, 'pinch', { x: 0.1, y: 0.5 });
+    expect(t.stage.getHandling().scale).toBeGreaterThan(1.2);
+    expect(t.stage.getYaw()).toBe(yaw);
+    t.end('Left');
+    expect(t.level.getState().holding).toEqual({ Left: null, Right: 'move' });
+    t.end();
+    expect(t.level.isBusy()).toBe(false);
+  });
+
+  it('ขั้น 26: "เข้าใกล้" / "ถอยออก" glide the model one step per press, with no hold, down to the nearest and out to the farthest', async () => {
+    const t = await setup();
+    await t.level.enter();
+    t.s.setMenu(true, t.level.menuItems());
+    const press = (/** @type {string} */ id) => {
+      expect(t.menuAim(id)).toEqual({ kind: 'menu', id });
+      const cue = t.tap()[0].text;
+      t.wait(1000);
+      return cue;
+    };
+    const dist = () => t.stage.getHandling().distance;
+    t.menuAim('anat_near');
+    t.tap();
+    expect(dist()).toBe(LEVEL_DIST); // it glides, it does not jump
+    t.wait(200);
+    expect(dist()).toBeLessThan(LEVEL_DIST);
+    expect(dist()).toBeGreaterThan(LEVEL_DIST * 0.7);
+    t.wait(1000);
+    expect(dist()).toBeCloseTo(LEVEL_DIST * 0.7, 5);
+    expect(t.stage.tick(t.s.camera)).toBe(false); // standing still again: no more drawing for it
+    const cues = [];
+    for (let k = 0; k < 4; k++) cues.push(press('anat_near'));
+    expect(cues).toEqual(['เข้าใกล้อีกขั้น', 'เข้าใกล้อีกขั้น', 'เข้าใกล้อีกขั้น', 'ใกล้สุดแล้ว']);
+    expect(dist()).toBeCloseTo(STAGE.near, 5);
+    expect(t.stage.getHandling().position[0]).toBeCloseTo(0, 5);
+    let last = '';
+    for (let k = 0; k < 9 && last !== 'ไกลสุดแล้ว'; k++) last = press('anat_far');
+    expect(last).toBe('ไกลสุดแล้ว');
+    expect(dist()).toBeCloseTo(STAGE.far, 5);
+    // two quick presses add up; reset on the way wins
+    press('anat_reset');
+    t.menuAim('anat_near');
+    t.tap();
+    t.wait(100);
+    t.tap();
+    t.wait(1000);
+    expect(dist()).toBeCloseTo(LEVEL_DIST * 0.49, 5);
+    t.tap();
+    t.wait(100);
+    press('anat_reset');
+    expect(t.stage.getHandling().position).toEqual([0, 0, 0]);
+  });
+
+  it('ขั้น 26: a pinch held in a gap between the bones (or just beside them) holds the model; a short one there selects nothing', async () => {
+    const t = await setup();
+    await t.level.enter();
+    t.s.setMenu(false); // the bar hangs in front of the knees
+    const [lx, ly, lz] = /** @type {number[]} */ (t.stage.boneWorld('femur_l'));
+    const [rx] = /** @type {number[]} */ (t.stage.boneWorld('femur_r'));
+    const gap = [(lx + rx) / 2, ly - 0.1, lz]; // between the legs
+    expect(t.aim(gap)).toEqual({ kind: 'model', id: 'model' });
+    expect(t.tap()).toMatchObject([{ kind: 'miss' }]);
+    t.aim(gap);
+    expect(t.hold()).toMatchObject([{ kind: 'grab', text: expect.stringContaining('จับโมเดลแล้ว') }]);
+    t.put({ x: t.at().x, y: t.at().y + 0.1 }, 'pinch');
+    expect(t.stage.getHandling().distance).toBeLessThan(LEVEL_DIST * 0.85);
+    expect(t.stage.getYaw()).toBe(0);
+    t.end();
+    t.stage.resetModel();
+    // the sides stay free for turning
+    expect(t.aim([1, 1.2, -LEVEL_DIST])).toBe(null);
+    // closing the fingers pushed the ray off a thin bone into the gap: the bone still counts
+    t.aim(/** @type {any} */ (t.stage.boneWorld('femur_l')));
+    t.c.watchAim(50000);
+    t.aim(gap);
+    t.c.watchAim(50033);
+    const seen = { isObserved: true, trackId: 1 };
+    t.c.handle({ timestampMs: 50066, left: seen, right: seen }, [t.ev('pinch', 'start')]);
+    t.c.handle({ timestampMs: 50099, left: seen, right: seen }, [t.ev('pinch', 'end')]);
+    expect(t.level.getState().selected).toBe('femur_l');
+  });
+
+  it('split button: pulls bones apart, a pinch held on a bone takes that bone and shows its card, the other hand turns it; the button puts it back', async () => {
+    const t = await setup();
+    await t.enter();
+    t.menuAim('anat_split');
+    expect(t.fire(t.ev('pinch', 'start'))[0].text).toContain('แยกส่วนแล้ว');
+    expect(t.s.getMenu().items.find((i) => i.id === 'anat_split')?.label).toBe('ประกอบกลับ');
+    t.fire(t.ev('pinch', 'end'));
+    t.wait(STAGE.splitMs + 1);
+    expect(t.aim(/** @type {any} */ (t.stage.boneWorld('femur_r')))).toEqual({ kind: 'bone', id: 'femur_r' });
+    expect(t.hold()).toMatchObject([{ kind: 'grab', text: 'ดึงออกมา: Femur.r' }]);
+    expect(t.stage.getPanelText()[0]).toBe('Femur.r');
+    expect(t.level.getState()).toMatchObject({ split: true, selected: 'femur_r', holding: { Right: 'piece' } });
+    expect(t.stage.getHandling().distance).toBeCloseTo(LEVEL_DIST, 5); // the rest stays
+    t.put(t.at(), 'pinch', { x: 0.1, y: 0.4 });
+    expect(t.hold('Left')).toMatchObject([{ kind: 'grab', text: 'ลากเพื่อหมุนชิ้นที่ถืออยู่' }]);
+    t.put(t.at(), 'pinch', { x: 0.2, y: 0.4 });
+    expect(t.stage.getHandling().turning).toBe('femur_r');
+    t.end('Left');
+    t.end();
+    t.put(t.at(), 'open', null);
+    expect(t.stage.getHandling()).toMatchObject({ pulled: ['femur_r'], holds: { Right: null } });
+    t.menuAim('anat_split');
+    t.fire(t.ev('pinch', 'start'));
+    t.wait(STAGE.splitMs + 1);
+    expect(t.stage.getHandling()).toMatchObject({ split: false, pulled: [] });
+    // leaving and coming back starts whole
+    t.fire(t.ev('pinch', 'end'));
+    t.menuAim('anat_split');
+    t.fire(t.ev('pinch', 'start'));
+    t.level.exit();
+    await t.level.enter();
+    expect(t.stage.getHandling()).toMatchObject({ split: false, pulled: [], position: [0, 0, 0], scale: 1 });
+  });
+
+  it('camera stopped or engine replaced while holding: everything is let go', async () => {
+    const t = await setup();
+    await t.enter();
+    t.end();
+    t.aim(t.stage.standWorld(), 'pinch');
+    t.hold();
+    expect(t.stage.getHandling().holds.Right).toBe('move');
+    t.c.releaseAll();
+    expect(t.level.isBusy()).toBe(false);
+    expect(t.stage.getHandling().holds).toEqual({ Left: null, Right: null });
+  });
+
+  it('quiz: a held pinch is no answer; a short one on the asked bone = right, score shows on the panel; group / reset / exit buttons', async () => {
     const t = await setup();
     await t.enter();
     expect(t.menuAim('anat_quiz')).toEqual({ kind: 'menu', id: 'anat_quiz' });
@@ -305,14 +613,17 @@ describe('level + controller', () => {
     let id = reach();
     for (let k = 0; !id && k < 4; k++) {
       t.put({ x: 0.4, y: 0.6 });
-      t.stage.beginTurn('Right');
-      t.put({ x: 0.4 + 0.25, y: 0.6 });
-      t.stage.endTurn('Right');
+      t.stage.beginDrag('Right');
+      t.put({ x: 0.45, y: 0.6 });
+      t.put({ x: 0.45 + 0.25, y: 0.6 });
+      t.stage.endDrag('Right');
       id = reach();
     }
     expect(id, asked).toBeTruthy();
-    const [cue] = t.fire(t.ev('pinch', 'start'));
-    expect(cue.kind).toBe('shoot');
+    t.hold();
+    t.end();
+    expect(t.level.getState().quiz).toMatchObject({ score: 0, number: 1 });
+    expect(t.tap()).toMatchObject([{ kind: 'shoot' }]);
     expect(t.level.getState().quiz).toMatchObject({ score: 1, number: 2 });
     expect(t.stage.getPanelText()[0]).toBe(`หาให้เจอ  ข้อ 2/${QUIZ_LEN}   คะแนน 1`);
     // group button: shows one group, stops the round
@@ -320,9 +631,11 @@ describe('level + controller', () => {
     t.fire(t.ev('pinch', 'start'));
     expect(t.level.getState()).toMatchObject({ group: 'skull', quiz: null });
     // reset angle
-    t.stage.beginTurn('Right');
+    t.stage.beginDrag('Right');
     t.put({ x: t.at().x + 0.1, y: t.at().y });
-    t.stage.endTurn('Right');
+    t.put({ x: t.at().x + 0.1, y: t.at().y });
+    t.stage.endDrag('Right');
+    expect(t.stage.getYaw()).not.toBe(0);
     t.menuAim('anat_reset');
     t.fire(t.ev('pinch', 'start'));
     expect(t.stage.getYaw()).toBe(0);
@@ -338,7 +651,7 @@ describe('level + controller', () => {
     const s = createVrScene({ now: () => 1000, setTimer: () => 0 });
     const cues = [];
     let n = 0;
-    const level = createAnatomyLevel({ scene: s, load: () => (++n === 1 ? Promise.reject(new Error('net')) : Promise.resolve(/** @type {any} */ ({ bones: [], setShown() {}, setSelected() {}, setPanel() {}, resetAngle() {}, root: new THREE.Group(), setPortrait() {}, pick: () => null, update() {}, tick: () => false }))) });
+    const level = createAnatomyLevel({ scene: s, load: () => (++n === 1 ? Promise.reject(new Error('net')) : Promise.resolve(/** @type {any} */ ({ bones: [], setShown() {}, setSelected() {}, setPanel() {}, resetModel() {}, setSplit() {}, root: new THREE.Group(), setPortrait() {}, pick: () => null, update() {}, tick: () => false }))) });
     const c = createVrController({ scene: /** @type {any} */ ({ hoverOf: () => ({ kind: 'menu', id: 'anatomy' }), setMenu() {}, shoot: () => false, grab: () => false, release: () => false, relayout() {} }), startOpen: true, level, onCue: (x) => cues.push(x) });
     const orig = console.error;
     console.error = () => {};
@@ -351,7 +664,7 @@ describe('level + controller', () => {
     expect(level.isActive()).toBe(true);
   });
 
-  it('real gesture engine: fist on the stand turns the skeleton with the hand, open palm lets go', async () => {
+  it('real gesture engine: a held pinch on the stand pulls the model closer, opening lets go; beside it, it turns', async () => {
     const t = await setup();
     await t.level.enter();
     t.s.setMenu(false);
@@ -359,10 +672,11 @@ describe('level + controller', () => {
     const start = t.at();
     const engine = createGestureEngine(deriveConfig(DEFAULT_GESTURE_CONFIG, null));
     let ts = 20000;
-    const hold = (pose, ms, dx = 0) => {
+    const hold = (pose, ms, dx = 0, dy = 0) => {
       for (let k = 0; k * 33 < ms; k++) {
         ts += 33;
-        const to = { x: start.x + dx * Math.min(1, (k * 33) / ms), y: start.y };
+        const u = Math.min(1, (k * 33) / ms);
+        const to = { x: start.x + dx * u, y: start.y + dy * u };
         const f = makeFrame(ts, { right: makeHandOutput('Right', 'TRACKED', handAt(pose, 'Right', to), { trackId: 1, timestampMs: ts }) });
         t.s.updateHands(f, engine.getActive());
         const evs = engine.update(f);
@@ -372,12 +686,25 @@ describe('level + controller', () => {
     };
     hold('open', 400);
     expect(t.s.hoverOf('Right')).toEqual({ kind: 'stand', id: 'stand' });
-    hold('fist', 300);
-    expect(t.level.isTurning()).toBe(true);
-    hold('fist', 600, 0.1);
+    hold('pinch', 600);
+    expect(t.level.getState().holding.Right).toBe('move');
+    hold('pinch', 600, 0, 0.12);
+    const d = t.stage.getHandling().distance;
+    expect(d).toBeLessThan(LEVEL_DIST * 0.8);
+    start.y += 0.12;
+    hold('open', 400);
+    expect(t.level.isBusy()).toBe(false);
+    expect(t.stage.getHandling().distance).toBeCloseTo(d, 1);
+    expect(t.stage.getYaw()).toBe(0);
+    Object.assign(start, { x: 0.75, y: 0.5 });
+    hold('open', 200);
+    hold('pinch', 600);
+    expect(t.level.getState().holding.Right).toBe('turn');
+    hold('pinch', 600, 0.15);
     expect(t.stage.getYaw()).toBeGreaterThan(0.5);
-    hold('open', 400, 0.1);
-    expect(t.level.isTurning()).toBe(false);
+    start.x += 0.15;
+    hold('open', 400);
+    expect(t.level.isBusy()).toBe(false);
   });
 });
 

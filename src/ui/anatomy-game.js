@@ -5,7 +5,7 @@
 // Bone names come from the model file only (skeleton.json / glb userData). Nothing is translated here:
 // the Thai words below are our own UI labels for the five groups and the menu, not bone names.
 
-/** @typedef {{id: string, name: string, nameBase: string, latin: string, side: string | null, group: string, kind: string, size: number}} Bone */
+/** @typedef {{id: string, name: string, nameBase: string, latin: string, side: string | null, group: string, kind: string, size: number, part?: string}} Bone */
 /** @typedef {'skull'|'spine'|'ribcage'|'arm'|'pelvis_leg'} GroupId */
 
 /** Shown in the app while the level is open (license terms of the model, see public/models/anatomy/CREDITS.md). */
@@ -22,6 +22,8 @@ export const GROUP_LABELS = Object.freeze({
   pelvis_leg: 'เชิงกรานและขา',
   other: 'อื่น ๆ',
 });
+/** What a piece is made of (our UI labels for `kind` in skeleton.json). */
+export const KIND_LABELS = Object.freeze({ bone: 'กระดูก', cartilage: 'กระดูกอ่อน', tooth: 'ฟัน' });
 export const QUIZ_LEN = 5;
 /** A quiz bone must be at least this big (metres, longest side of its box at model scale): no tiny phalanges. */
 export const QUIZ_MIN_SIZE = 0.035;
@@ -75,6 +77,8 @@ export function createAnatomyGame(bones, opts = {}) {
       return group;
     },
     getGroup: () => group,
+    /** How many pieces the file has under the same Z-Anatomy group (`part`). @param {string} part */
+    countPart: (part) => bones.filter((b) => b.part === part).length,
     groupLabel: () => GROUP_LABELS[group],
     /** @param {string} id */
     isVisible: (id) => {

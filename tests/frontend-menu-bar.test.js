@@ -42,12 +42,12 @@ function world(view = VIEW) {
 
 describe('menu bar layout', () => {
   it('buttons sit inside the pill in order, with room between them, and fit the canvas', () => {
-    for (const ids of [['close'], ['relayout', 'sound', 'close'], ITEMS.map((i) => i.id), ['a', 'b', 'c', 'd', 'e', 'close']]) {
+    for (const ids of [['close'], ['relayout', 'sound', 'close'], ITEMS.map((i) => i.id), ['a', 'b', 'c', 'd', 'e', 'close'], ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'close']]) {
       const l = layoutMenuBar(ids);
       expect(l.x).toBeGreaterThanOrEqual(0);
       expect(l.x + l.w).toBeLessThanOrEqual(MENU_BAR.W);
       for (let i = 0; i < ids.length; i++) {
-        expect(l.cx[i] - MENU_BAR.btn / 2).toBeGreaterThan(l.statusX + MENU_BAR.statusW);
+        expect(l.cx[i] - MENU_BAR.btn / 2).toBeGreaterThan(l.statusX === null ? l.x : l.statusX + MENU_BAR.statusW); // many buttons: no clock
         expect(l.cx[i] + MENU_BAR.btn / 2).toBeLessThan(l.x + l.w);
         if (i) expect(l.cx[i] - l.cx[i - 1]).toBeGreaterThanOrEqual(MENU_BAR.btn + MENU_BAR.gap);
       }
@@ -203,25 +203,24 @@ describe('menu bar: controller rules', () => {
     expect(c.getStats()).toMatchObject({ menuMoves: 1, menuPicks: 0 });
   });
 
-  it('a fist on the bar carries it, open palm or fist:end puts it down; a pinch on the bar body is not a pick', () => {
+  it('a short pinch on the bar body is not a pick; held, it carries the bar; a fist never does', () => {
     const sc = fakeScene();
-    const c = createVrController({ scene: sc });
-    c.handle(frame(0), [ev('fist_hold', 'start')]);
+    const c = createVrController({ scene: sc, startOpen: true });
     sc.hover.Right = { kind: 'menu', id: 'bar' };
     c.handle(frame(5), [ev('pinch', 'start')]);
-    expect(c.getState().menuOpen).toBe(true);
-    expect(c.getStats().menuPicks).toBe(0);
-    c.handle(frame(10), [ev('pinch', 'end'), ev('fist', 'start')]);
+    expect(c.handle(frame(100), [ev('pinch', 'end')]).map((x) => x.kind)).toEqual(['miss']);
+    expect(c.getStats()).toMatchObject({ menuPicks: 0, menuMoves: 0 });
+    c.handle(frame(200), [ev('pinch', 'start')]);
+    c.handle(frame(600), []);
     expect(c.getState().menuMovedBy).toBe('Right');
-    c.handle(frame(900), [ev('fist_hold', 'start')]); // a long carry is not a menu toggle
-    expect(c.getState().menuOpen).toBe(true);
-    c.handle(frame(1000), [ev('fist_hold', 'end'), ev('fist', 'end')]);
-    expect(c.getState().menuMovedBy).toBeUndefined();
-    sc.hover.Right = { kind: 'menu', id: 'sound' };
+    c.handle(frame(1000), [ev('pinch', 'end')]);
+    expect(c.getState()).toEqual({ held: { Left: null, Right: null }, menuOpen: true });
     c.handle(frame(1100), [ev('fist', 'start')]);
-    c.handle(frame(1200), [ev('open_palm', 'start')]);
+    c.handle(frame(1500), []);
     expect(c.getState().menuMovedBy).toBeUndefined();
-    expect(c.getStats().menuMoves).toBe(2);
+    c.handle(frame(1600), [ev('fist_hold', 'start')]); // on the bar too, a long fist closes it
+    expect(c.getState().menuOpen).toBe(false);
+    expect(c.getStats().menuMoves).toBe(1);
   });
 
   it('closing the menu while carrying puts the bar down first', () => {

@@ -1,26 +1,26 @@
 // Gesture events -> scene commands (PLAN-VR M4). Pure logic over a small scene interface, so it is
 // tested in node with a fake scene and with the real gesture engine on synthetic frames.
 //
-//   pinch:start      shoot the hovered target, or pick the hovered menu item (acts at start, once)
-//   fist:start       grab the hovered target; it follows that hand's cursor while the fist is active
-//   open_palm:start  release what that hand holds
-//   fist:end         release what that hand holds (a hand that is gone = "dropped because the hand was lost")
-//   fist_hold:start  open/close the menu, only when no hand holds anything (or carries the menu bar)
-//   menu bar (ขั้น 19): pinch the handle, or fist the bar, to carry it; pinch:end / fist:end /
-//                    open_palm:start of that hand puts it down where it is
-//   ขั้น 20: the bar can stay open (startOpen) next to the scene. Pinch/fist on the bar act on the bar,
-//            off the bar they shoot/grab as usual; picks do not close it (only the close button or fist_hold).
+//   short pinch      tap: shoot the target the hand pointed at (runs when the fingers open)
+//   pinch held       PINCH_HOLD_MS or longer: grab that target; it follows the hand until the fingers open
+//                    (a hand that is gone = "dropped because the hand was lost")
+//   fist_hold:start  open/close the menu, wherever the hand points, only while no hand holds anything. A fist does
+//                    nothing else (ขั้น 25: it used to grab, so one gesture had two meanings)
+//   menu bar (ขั้น 19-20): the bar can stay open (startOpen) next to the scene. A pinch on a button picks at once and
+//                    keeps the bar open (only the close button or fist_hold closes it). A pinch on the handle, or a
+//                    held pinch on the bar between the buttons, carries the bar until the fingers open.
 //   ขั้น 22: option `level` (src/ui/anatomy-level.js) adds the 'anatomy' button. In the level the bar shows the
-//            level buttons, a pinch selects/answers on a bone, a fist on a bone or the stand turns the skeleton
-//            (open palm / opening the fist stops), and fist_hold does not toggle the bar while turning.
+//            level buttons, a short pinch is level.tap, a held one level.holdStart/holdEnd.
+//   ขั้น 24: closing the fingers can push the ray off a small target. A pinch that starts on nothing uses what that
+//            hand pointed at a moment before (watchAim, AIM_MEMORY_MS).
 //
 // Latency per command = now() when the command ran - the frame time the engine used
-// (+ engine lastConfirmDelayMs for starts: the time the pose waited to be confirmed).
+// (+ engine lastConfirmDelayMs for what runs at pinch:start: the time the pose waited to be confirmed).
 
 import { quantile } from '../core/metrics/index.js';
 
 /** @typedef {'Left'|'Right'} Slot */
-/** @typedef {{kind: 'target'|'menu'|'bone'|'stand', id: string} | null} Hover */
+/** @typedef {{kind: 'target'|'menu'|'bone'|'stand'|'model', id: string} | null} Hover */
 /**
  * @typedef {Object} VrSceneApi
  * @property {(slot: Slot) => Hover} hoverOf
@@ -38,6 +38,12 @@ import { quantile } from '../core/metrics/index.js';
  */
 
 const LATENCY_WINDOW = 200;
+/** How long before the fingers began to close an aim still counts. */
+export const AIM_MEMORY_MS = 200;
+/** A pinch closed this long is a hold (grab), shorter is a tap (shoot, details, answer). */
+export const PINCH_HOLD_MS = 350;
+/** A box that was just shot moves away: do not remember it for a second shot. */
+const SHOT_FORGET_MS = 800;
 export const MENU_IDS = Object.freeze(['recenter', 'relayout', 'sound', 'close']);
 
 /**
@@ -54,8 +60,14 @@ export function createVrController({ scene, onCue = () => {}, sound, onRecenter,
   /** @type {Record<Slot, string | null>} what each hand holds */
   const held = { Left: null, Right: null };
   let menuOpen = false;
-  /** @type {{slot: Slot, by: 'pinch'|'fist'} | null} the hand carrying the menu bar */
+  /** @type {Slot | null} the hand carrying the menu bar */
   let menuMove = null;
+  /** @type {Record<Slot, {hover: Hover, ts: number} | null>} a closed pinch that is not yet a tap or a hold */
+  const pressed = { Left: null, Right: null };
+  /** @type {Record<Slot, {hover: NonNullable<Hover>, ts: number} | null>} last thing each hand pointed at */
+  const aimed = { Left: null, Right: null };
+  /** @type {{id: string, ts: number} | null} */
+  let lastShot = null;
   /** @type {number[]} */ const latencies = [];
   const counts = { shoot: 0, miss: 0, grab: 0, release: 0, dropsByLoss: 0, menuToggles: 0, menuPicks: 0, menuMoves: 0, ignoredHoldWhileHolding: 0, commands: 0 };
   let lastLatencyMs = null;
@@ -80,11 +92,12 @@ export function createVrController({ scene, onCue = () => {}, sound, onRecenter,
       return;
     }
     for (const s of /** @type {Slot[]} */ (['Left', 'Right'])) releaseHand(s, false); // the boxes go away in the level
+    pressed.Left = pressed.Right = null;
     onCue({ kind: 'menu_pick', text: 'กำลังเปิดด่านกายวิภาค…', hand: slot });
     level.enter().then(
       () => {
         if (menuOpen) scene.setMenu(true, menuItems());
-        onCue({ kind: 'menu_open', text: 'ด่านกายวิภาค: ชี้ดูชื่อ หยิกเลือก กำที่แท่นแล้วขยับมือเพื่อหมุน', hand: slot });
+        onCue({ kind: 'menu_open', text: 'ด่านกายวิภาค: หยิกสั้น = ดูรายละเอียด หยิกค้าง = จับเลื่อน', hand: slot });
       },
       (e) => {
         console.error('[vr] anatomy level failed to load', e);
@@ -99,6 +112,25 @@ export function createVrController({ scene, onCue = () => {}, sound, onRecenter,
     latencies.push(ms);
     if (latencies.length > LATENCY_WINDOW) latencies.shift();
     counts.commands += 1;
+  }
+
+  /**
+   * What a pinch that starts now acts on: what the hand points at, or just pointed at if that is nothing.
+   * @param {Slot} slot @param {number} ts @param {number} confirmMs time since the pose was first seen
+   * @returns {Hover}
+   */
+  function aimOf(slot, ts, confirmMs) {
+    const h = scene.hoverOf(slot);
+    const last = aimed[slot];
+    aimed[slot] = null;
+    // between two buttons, or between the bones of the level's model: what it pointed at just before is the better guess
+    if (h && !(h.kind === 'menu' && h.id === 'bar') && h.kind !== 'model') return h;
+    if (!last || ts - last.ts > AIM_MEMORY_MS + confirmMs) return h;
+    if (last.hover.kind === 'menu' && !menuOpen) return h;
+    if (h?.kind === 'menu' && last.hover.kind !== 'menu') return h; // on the bar now: never act on something behind it
+    if (last.hover.kind === 'target' && lastShot?.id === last.hover.id && ts - lastShot.ts < SHOT_FORGET_MS) return h;
+    if ((last.hover.kind === 'bone' || last.hover.kind === 'stand') !== !!level?.isActive() && last.hover.kind !== 'menu') return h;
+    return last.hover;
   }
 
   /** @param {Slot} slot @param {boolean} lost */
@@ -119,12 +151,35 @@ export function createVrController({ scene, onCue = () => {}, sound, onRecenter,
     scene.releaseMenu?.();
     return true;
   }
-  /** @param {Slot} slot @param {'pinch'|'fist'} by */
-  function carryMenu(slot, by) {
-    if (menuMove || !scene.grabMenu?.(slot)) return false;
-    menuMove = { slot, by };
+  /** @param {Slot} slot @returns {{kind: CueKind, text: string} | null} */
+  function carryMenu(slot) {
+    if (menuMove || !scene.grabMenu?.(slot)) return null;
+    menuMove = slot;
     counts.menuMoves += 1;
-    return true;
+    return { kind: 'grab', text: 'จับเมนูแล้ว ขยับมือเพื่อย้าย ปล่อยนิ้วเพื่อวาง' };
+  }
+
+  /** The fingers opened before PINCH_HOLD_MS. @param {Hover} h @param {number} ts @returns {{kind: CueKind, text: string}} */
+  function tap(h, ts) {
+    if (h?.kind === 'menu') return { kind: 'miss', text: 'ชี้ที่ปุ่มแล้วหยิก (หยิกแถบใต้เมนูเพื่อย้าย)' };
+    if (level?.isActive()) return level.tap(h);
+    if (h?.kind === 'target' && held.Left !== h.id && held.Right !== h.id && scene.shoot(h.id)) {
+      lastShot = { id: h.id, ts };
+      counts.shoot += 1;
+      return { kind: 'shoot', text: 'ยิงโดน!' };
+    }
+    counts.miss += 1;
+    return { kind: 'miss', text: 'พลาด' };
+  }
+
+  /** The fingers stayed closed for PINCH_HOLD_MS. @param {Slot} slot @param {Hover} h @returns {{kind: CueKind, text: string} | null} */
+  function holdStart(slot, h) {
+    if (h?.kind === 'menu') return menuOpen ? carryMenu(slot) : null;
+    if (level?.isActive()) return level.holdStart(slot, h);
+    if (h?.kind !== 'target' || held.Left === h.id || held.Right === h.id || !scene.grab(h.id, slot)) return null;
+    held[slot] = h.id;
+    counts.grab += 1;
+    return { kind: 'grab', text: 'หยิบแล้ว' };
   }
 
   function setMenu(open, count = true) {
@@ -136,7 +191,8 @@ export function createVrController({ scene, onCue = () => {}, sound, onRecenter,
   if (startOpen) setMenu(true, false);
 
   /**
-   * One frame of gesture events. Call after the scene updated its cursors/hover for this frame.
+   * One frame. Call for every frame, also without events (a held pinch becomes a grab by time), after the scene
+   * updated its cursors/hover for this frame.
    * @param {{timestampMs: number, left: any, right: any}} frame
    * @param {ReadonlyArray<{name: string, hand: Slot, phase: 'start'|'end', trackId: number}>} events
    * @param {{confirmDelayMs?: number | null}} [extra]
@@ -155,18 +211,15 @@ export function createVrController({ scene, onCue = () => {}, sound, onRecenter,
       const slot = ev.hand;
       const key = `${ev.name}:${ev.phase}`;
       if (key === 'pinch:start') {
-        const h = scene.hoverOf(slot);
-        // the bar stays open next to the scene: a pinch off the bar shoots as usual
-        if (menuOpen && h?.kind === 'menu') {
+        const h = aimOf(slot, frame.timestampMs, confirm);
+        // the handle and the buttons act at once; everything else waits: tap or hold?
+        if (menuOpen && h?.kind === 'menu' && h.id !== 'bar' && !menuMove) {
           if (h.id === 'move') {
-            if (carryMenu(slot, 'pinch')) {
+            const c = carryMenu(slot);
+            if (c) {
               measure(frame.timestampMs, confirm);
-              cue('grab', 'จับเมนูแล้ว ขยับมือเพื่อย้าย ปล่อยนิ้วเพื่อวาง', slot);
+              cue(c.kind, c.text, slot);
             }
-            continue;
-          }
-          if (h.id === 'bar' || menuMove) {
-            cue('miss', 'ชี้ที่ปุ่มแล้วหยิก (หยิกแถบใต้เมนูเพื่อย้าย)', slot);
             continue;
           }
           counts.menuPicks += 1;
@@ -203,78 +256,44 @@ export function createVrController({ scene, onCue = () => {}, sound, onRecenter,
           }
           continue;
         }
-        if (level?.isActive()) {
-          const c = level.pinch(h);
-          measure(frame.timestampMs, confirm);
-          cue(c.kind, c.text, slot);
-          continue;
-        }
-        if (h?.kind === 'target' && held.Left !== h.id && held.Right !== h.id && scene.shoot(h.id)) {
-          counts.shoot += 1;
-          measure(frame.timestampMs, confirm);
-          cue('shoot', 'ยิงโดน!', slot);
-        } else {
-          counts.miss += 1;
-          measure(frame.timestampMs, confirm);
-          cue('miss', 'พลาด', slot);
-        }
+        pressed[slot] = { hover: h, ts: frame.timestampMs };
       } else if (key === 'pinch:end') {
-        if (menuMove?.slot === slot && menuMove.by === 'pinch') {
-          dropMenu();
-          measure(frame.timestampMs, 0);
-          cue('release', 'วางเมนูแล้ว', slot);
-        }
-      } else if (key === 'fist:start') {
-        if (held[slot]) continue;
-        const h = scene.hoverOf(slot);
-        if (menuOpen && h?.kind === 'menu') {
-          // a fist on the bar (or its handle) carries it; a fist off the bar grabs as usual
-          if (carryMenu(slot, 'fist')) {
-            measure(frame.timestampMs, confirm);
-            cue('grab', 'จับเมนูแล้ว ขยับมือเพื่อย้าย แบมือเพื่อวาง', slot);
-          }
-          continue;
-        }
-        if (level?.isActive()) {
-          if (level.turnStart(slot, h)) {
-            measure(frame.timestampMs, confirm);
-            cue('grab', 'หมุนโครง: ขยับมือไปซ้าย-ขวา แบมือเพื่อปล่อย', slot);
-          }
-          continue;
-        }
-        if (h?.kind === 'target' && held.Left !== h.id && held.Right !== h.id && scene.grab(h.id, slot)) {
-          held[slot] = h.id;
-          counts.grab += 1;
-          measure(frame.timestampMs, confirm);
-          cue('grab', 'หยิบแล้ว', slot);
-        }
-      } else if (key === 'open_palm:start' || key === 'fist:end') {
-        if (menuMove?.slot === slot && (key === 'open_palm:start' || menuMove.by === 'fist')) {
-          dropMenu();
-          measure(frame.timestampMs, key === 'open_palm:start' ? confirm : 0);
-          cue('release', 'วางเมนูแล้ว', slot);
-          continue;
-        }
-        if (level?.turnEnd(slot)) {
-          measure(frame.timestampMs, key === 'open_palm:start' ? confirm : 0);
-          cue('release', 'หยุดหมุนแล้ว', slot);
-          continue;
-        }
+        const p = pressed[slot];
+        pressed[slot] = null;
         const hand = slot === 'Left' ? frame.left : frame.right;
         // engine ends a gesture with no pose change only when the hand is not observed (endsLost)
-        const lost = key === 'fist:end' && (!hand?.isObserved || hand.trackId !== ev.trackId);
-        if (releaseHand(slot, lost)) {
-          measure(frame.timestampMs, key === 'open_palm:start' ? confirm : 0);
-          cue(lost ? 'drop' : 'release', lost ? 'มือหาย ของหลุดมือ' : 'ปล่อยแล้ว', slot);
+        const lost = !hand?.isObserved || hand.trackId !== ev.trackId;
+        /** @type {{kind: CueKind, text: string} | null} */
+        let c = null;
+        if (p) c = tap(p.hover, frame.timestampMs);
+        else if (menuMove === slot) {
+          dropMenu();
+          c = { kind: 'release', text: 'วางเมนูแล้ว' };
+        } else if (level?.holdEnd(slot)) c = { kind: 'release', text: 'ปล่อยแล้ว' };
+        else if (releaseHand(slot, lost)) c = lost ? { kind: 'drop', text: 'มือหาย ของหลุดมือ' } : { kind: 'release', text: 'ปล่อยแล้ว' };
+        if (c) {
+          measure(frame.timestampMs, 0);
+          cue(c.kind, c.text, slot);
         }
       } else if (key === 'fist_hold:start') {
-        if (held.Left || held.Right || menuMove || level?.isTurning()) {
+        if (held.Left || held.Right || menuMove || level?.isBusy()) {
           counts.ignoredHoldWhileHolding += 1;
-          continue; // holding something: the long fist is part of carrying, not a menu request
+          continue; // the other hand holds something
         }
         setMenu(!menuOpen);
         measure(frame.timestampMs, 0);
         cue(menuOpen ? 'menu_open' : 'menu_close', menuOpen ? 'เปิดเมนู' : 'ปิดเมนู', slot);
+      }
+    }
+    for (const slot of /** @type {Slot[]} */ (['Left', 'Right'])) {
+      const p = pressed[slot];
+      if (!p || frame.timestampMs - p.ts < PINCH_HOLD_MS) continue;
+      if (!(slot === 'Left' ? frame.left : frame.right)?.isObserved) continue; // missed for a moment: no ray to hold with
+      pressed[slot] = null;
+      const c = holdStart(slot, p.hover);
+      if (c) {
+        measure(frame.timestampMs, 0);
+        cue(c.kind, c.text, slot);
       }
     }
     return cues;
@@ -282,10 +301,18 @@ export function createVrController({ scene, onCue = () => {}, sound, onRecenter,
 
   return {
     handle,
+    /** Call once per frame, after handle(): remembers what each hand points at. @param {number} ts */
+    watchAim(ts) {
+      for (const s of /** @type {Slot[]} */ (['Left', 'Right'])) {
+        const h = scene.hoverOf(s);
+        if (h && h.kind !== 'model' && !(h.kind === 'menu' && (h.id === 'bar' || h.id === 'move'))) aimed[s] = { hover: h, ts };
+      }
+    },
     /** Drop everything without counting it as a loss (engine replaced, tracking reset, camera stopped). */
     releaseAll() {
       dropMenu();
-      level?.stopTurn();
+      level?.stopAll();
+      pressed.Left = pressed.Right = null;
       for (const s of /** @type {Slot[]} */ (['Left', 'Right'])) {
         const id = held[s];
         if (id) scene.release(id);
@@ -295,7 +322,7 @@ export function createVrController({ scene, onCue = () => {}, sound, onRecenter,
     closeMenu() {
       if (menuOpen) setMenu(false);
     },
-    getState: () => ({ held: { ...held }, menuOpen, ...(menuMove ? { menuMovedBy: menuMove.slot } : {}), ...(level ? { level: level.getState() } : {}) }),
+    getState: () => ({ held: { ...held }, menuOpen, ...(menuMove ? { menuMovedBy: menuMove } : {}), ...(level ? { level: level.getState() } : {}) }),
     getStats() {
       return {
         ...counts,

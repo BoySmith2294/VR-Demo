@@ -1,0 +1,196 @@
+{
+  "chromePid": 21328,
+  "shots": [
+    "g1-start-landscape.png",
+    "g2-nearest.png",
+    "g3-away-again.png",
+    "g4-gap-held-closer.png",
+    "g5-portrait.png",
+    "g6-portrait-near.png"
+  ],
+  "checks": {
+    "enter": true,
+    "near": [
+      {
+        "hit": true,
+        "distance": 1.61
+      },
+      {
+        "hit": true,
+        "distance": 1.13
+      },
+      {
+        "hit": true,
+        "distance": 0.79
+      },
+      {
+        "hit": true,
+        "distance": 0.75
+      },
+      {
+        "hit": true,
+        "distance": 0.75
+      }
+    ],
+    "far": [
+      {
+        "hit": true,
+        "distance": 1.07
+      },
+      {
+        "hit": true,
+        "distance": 1.53
+      },
+      {
+        "hit": true,
+        "distance": 2.19
+      }
+    ],
+    "reset": true,
+    "pull": [
+      {
+        "x": 0.47,
+        "y": 0.5,
+        "hover": {
+          "kind": "model",
+          "id": "model"
+        },
+        "holding": "move",
+        "distance": 1.63
+      },
+      {
+        "x": 0.5,
+        "y": 0.5,
+        "hover": {
+          "kind": "bone",
+          "id": "body_of_sternum"
+        },
+        "holding": "move",
+        "distance": 1.64
+      },
+      {
+        "x": 0.53,
+        "y": 0.5,
+        "hover": {
+          "kind": "model",
+          "id": "model"
+        },
+        "holding": "move",
+        "distance": 1.64
+      },
+      {
+        "x": 0.46,
+        "y": 0.42,
+        "hover": {
+          "kind": "model",
+          "id": "model"
+        },
+        "holding": "move",
+        "distance": 1.64
+      },
+      {
+        "x": 0.54,
+        "y": 0.42,
+        "hover": {
+          "kind": "model",
+          "id": "model"
+        },
+        "holding": "move",
+        "distance": 1.64
+      },
+      {
+        "x": 0.45,
+        "y": 0.55,
+        "hover": {
+          "kind": "model",
+          "id": "model"
+        },
+        "holding": "move",
+        "distance": 1.64
+      },
+      {
+        "x": 0.55,
+        "y": 0.55,
+        "hover": {
+          "kind": "model",
+          "id": "model"
+        },
+        "holding": "move",
+        "distance": 1.64
+      },
+      {
+        "x": 0.48,
+        "y": 0.46,
+        "hover": {
+          "kind": "model",
+          "id": "model"
+        },
+        "holding": "move",
+        "distance": 1.64
+      },
+      {
+        "x": 0.52,
+        "y": 0.46,
+        "hover": {
+          "kind": "model",
+          "id": "model"
+        },
+        "holding": "move",
+        "distance": 1.64
+      },
+      {
+        "x": 0.5,
+        "y": 0.38,
+        "hover": {
+          "kind": "bone",
+          "id": "frontal_bone"
+        },
+        "holding": "move",
+        "distance": 1.64
+      }
+    ],
+    "beside": {
+      "holding": "turn",
+      "holds": {
+        "Left": null,
+        "Right": null
+      },
+      "turning": "model",
+      "pulled": [],
+      "scale": 1,
+      "distance": 2.3,
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "yaw": -0.56
+    },
+    "portraitEnter": true,
+    "portraitNear": [
+      {
+        "hit": true,
+        "distance": 1.61
+      },
+      {
+        "hit": true,
+        "distance": 1.13
+      }
+    ],
+    "portraitFar": [
+      {
+        "hit": true,
+        "distance": 1.61
+      },
+      {
+        "hit": true,
+        "distance": 2.3
+      }
+    ],
+    "gestureErrors": 0
+  },
+  "offOrigin": [
+    "https://odml.pa.googleapis.com"
+  ],
+  "pageErrors": []
+}

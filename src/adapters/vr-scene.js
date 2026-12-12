@@ -13,13 +13,13 @@ import { createVirtualHand } from './virtual-hand.js';
 
 /** @typedef {import('../core/contract/types.js').TrackingFrame} TrackingFrame */
 /** @typedef {'Left'|'Right'} Slot */
-/** @typedef {{kind: 'target'|'menu'|'bone'|'stand', id: string} | null} Hover */
+/** @typedef {{kind: 'target'|'menu'|'bone'|'stand'|'model', id: string} | null} Hover */
 /**
  * A level shown instead of the targets (ขั้น 22, src/adapters/anatomy-stage.js).
  * @typedef {{root: THREE.Object3D,
- *   pick: (r: THREE.Raycaster) => {kind: 'bone'|'stand', id: string, point: THREE.Vector3, distance: number} | null,
- *   update: (hands: Record<Slot, {hover: Hover, screen: [number, number] | null}>, viewWidth: number) => void,
- *   setPortrait: (v: boolean) => void, tick: (camera: THREE.Camera) => boolean,
+ *   pick: (r: THREE.Raycaster) => {kind: 'bone'|'stand'|'model', id: string, point: THREE.Vector3, distance: number} | null,
+ *   update: (hands: Record<Slot, {hover: Hover, screen: [number, number] | null, ray: THREE.Ray | null}>, viewWidth: number, viewHeight: number, camera: THREE.PerspectiveCamera) => void,
+ *   setPortrait: (v: boolean, halfAngle: number) => void, tick: (camera: THREE.Camera) => boolean,
  *   boneWorld: (id: string) => number[] | null, standWorld: () => number[]}} SceneLevel
  */
 /** The level stands this far in front of where the user looks (metres, on the floor). */
@@ -38,7 +38,7 @@ const RAY_LEN = 6;
 /**
  * Where the pointer ray leaves the hand, as landmark weights: the thumb web, next to the index knuckle,
  * like a headset's hand ray. Palm points only (index knuckle + wrist): they do not move when the fingers
- * pinch or curl, so pinching to shoot or closing a fist to grab does not move the aim. (The old anchor
+ * pinch or curl, so pinching to shoot or grab does not move the aim. (The old anchor
  * used the thumb base, which slides toward the index on every pinch: the ray jumped as you shot.)
  */
 /** Virtual shoulder, metres from the eye (see shoulderFor). */
@@ -282,21 +282,24 @@ export const MENU_BAR = Object.freeze({
 /** Our own icon colours (no app logos): one per action. */
 const MENU_ICON_COLORS = {
   recenter: '#3b82f6', relayout: '#f97316', sound: '#8b5cf6', close: '#475569',
-  anatomy: '#0d9488', anat_group: '#0ea5e9', anat_reset: '#f59e0b', anat_quiz: '#16a34a', anat_exit: '#e11d48',
+  anatomy: '#0d9488', anat_near: '#2563eb', anat_far: '#2563eb', anat_group: '#0ea5e9', anat_split: '#7c3aed', anat_reset: '#f59e0b', anat_quiz: '#16a34a', anat_exit: '#e11d48',
 };
+/** More buttons than this leave no room for the clock and hand dots: buttons that are big enough to hit come first. */
+const MENU_STATUS_MAX = 7;
 /** Width of the 4-button bar: wider bars (the level has more buttons) get smaller so a portrait phone sees them all. */
 const MENU_FIT_W = layoutMenuBar(['recenter', 'relayout', 'sound', 'close']).w;
 
-/** Where the pill and each button go for these ids (canvas px). 'close' gets a divider before it. */
+/** Where the pill and each button go for these ids (canvas px). 'close' gets a divider before it. statusX null = no status pill. */
 export function layoutMenuBar(/** @type {string[]} */ ids) {
   const B = MENU_BAR;
   const n = ids.length;
   const closeAt = ids.indexOf('close');
-  const w = B.pad * 2 + B.statusW + B.divider + n * B.btn + Math.max(0, n - 1) * B.gap + (closeAt > 0 ? B.divider - B.gap : 0);
+  const status = n <= MENU_STATUS_MAX ? B.statusW + B.divider : 0;
+  const w = B.pad * 2 + status + n * B.btn + Math.max(0, n - 1) * B.gap + (closeAt > 0 ? B.divider - B.gap : 0);
   const x = (B.W - w) / 2;
-  const statusX = x + B.pad;
-  let cur = statusX + B.statusW + B.divider;
-  const dividers = [statusX + B.statusW + B.divider / 2];
+  const statusX = status ? x + B.pad : null;
+  let cur = x + B.pad + status;
+  const dividers = status ? [cur - B.divider / 2] : [];
   const cx = ids.map((id, i) => {
     if (i === closeAt && i > 0) {
       dividers.push(cur - B.gap + B.divider / 2);
@@ -378,6 +381,16 @@ function drawMenuGlyph(/** @type {CanvasRenderingContext2D} */ g, /** @type {str
       g.arc(x, y, 7, 0, Math.PI * 2);
       g.fill();
     }
+  } else if (id === 'anat_near' || id === 'anat_far') {
+    // plus / minus: closer / away
+    g.lineWidth = 8;
+    g.moveTo(-19, 0);
+    g.lineTo(19, 0);
+    if (id === 'anat_near') {
+      g.moveTo(0, -19);
+      g.lineTo(0, 19);
+    }
+    g.stroke();
   } else if (id === 'anat_group') {
     // three stacked layers: "show one group"
     for (const dy of [10, 0, -10]) {
@@ -389,6 +402,14 @@ function drawMenuGlyph(/** @type {CanvasRenderingContext2D} */ g, /** @type {str
       g.closePath();
       if (dy === -10) g.fill();
       else g.stroke();
+    }
+  } else if (id === 'anat_split') {
+    // four pieces: apart, or back together while the exploded view is on
+    const d = off ? 8 : 14;
+    for (const [sx, sy] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) {
+      g.beginPath();
+      g.roundRect(sx * d - 6.5, sy * d - 6.5, 13, 13, 3);
+      g.fill();
     }
   } else if (id === 'anat_reset') {
     // one arrow going round: "back to the first angle"
@@ -437,7 +458,7 @@ function drawMenuGlyph(/** @type {CanvasRenderingContext2D} */ g, /** @type {str
 /**
  * Draw the bar: tooltip, pill, status (clock + seen hands), buttons, handle.
  * @param {HTMLCanvasElement} c
- * @param {{items: {id: string, label: string, off: boolean, cx: number}[], box: {x: number, w: number, statusX: number, dividers: number[]},
+ * @param {{items: {id: string, label: string, off: boolean, cx: number}[], box: {x: number, w: number, statusX: number | null, dividers: number[]},
  *   hover: Set<string>, moving: boolean, clock: string, seen: boolean[]}} s
  */
 function drawMenuBar(c, s) {
@@ -468,21 +489,24 @@ function drawMenuBar(c, s) {
   g.roundRect(s.box.x + 1.5, B.barY + 1.5, s.box.w - 3, B.barH - 3, B.barH / 2);
   g.stroke();
   // status pill: clock + one dot per hand (lit when the camera sees it)
-  g.fillStyle = 'rgba(255, 255, 255, 0.08)';
-  g.beginPath();
-  g.roundRect(s.box.statusX, cy - 34, B.statusW, 68, 34);
-  g.fill();
-  g.fillStyle = '#f8fafc';
-  g.font = font(34, 650);
-  g.textAlign = 'left';
+  const { statusX } = s.box;
   g.textBaseline = 'middle';
-  g.fillText(s.clock, s.box.statusX + 22, cy + 1);
-  s.seen.forEach((on, i) => {
-    g.fillStyle = on ? '#34d399' : 'rgba(255, 255, 255, 0.25)';
+  if (statusX !== null) {
+    g.fillStyle = 'rgba(255, 255, 255, 0.08)';
     g.beginPath();
-    g.arc(s.box.statusX + B.statusW - 44 + i * 22, cy, 7, 0, Math.PI * 2);
+    g.roundRect(statusX, cy - 34, B.statusW, 68, 34);
     g.fill();
-  });
+    g.fillStyle = '#f8fafc';
+    g.font = font(34, 650);
+    g.textAlign = 'left';
+    g.fillText(s.clock, statusX + 22, cy + 1);
+    s.seen.forEach((on, i) => {
+      g.fillStyle = on ? '#34d399' : 'rgba(255, 255, 255, 0.25)';
+      g.beginPath();
+      g.arc(statusX + B.statusW - 44 + i * 22, cy, 7, 0, Math.PI * 2);
+      g.fill();
+    });
+  }
   // dividers
   g.strokeStyle = 'rgba(255, 255, 255, 0.16)';
   g.lineWidth = 3;
@@ -503,7 +527,7 @@ function drawMenuBar(c, s) {
     const bg = g.createLinearGradient(0, -size / 2, 0, size / 2);
     bg.addColorStop(0, col);
     bg.addColorStop(1, shade(col, -0.25));
-    g.fillStyle = it.id === 'sound' && it.off ? '#4b5563' : it.id === 'anat_quiz' && it.off ? '#dc2626' : bg;
+    g.fillStyle = it.id === 'sound' && it.off ? '#4b5563' : (it.id === 'anat_quiz' || it.id === 'anat_split') && it.off ? '#dc2626' : bg;
     g.beginPath();
     g.roundRect(-size / 2, -size / 2, size, size, 24);
     g.fill();
@@ -542,7 +566,7 @@ function drawMenuBar(c, s) {
     g.roundRect(B.W / 2 - 130, B.handleY + 14, 260, 44, 22);
     g.fill();
     g.fillStyle = '#f8fafc';
-    g.fillText(s.moving ? 'กำลังย้าย…' : 'หยิก/กำ เพื่อย้าย', B.W / 2, B.handleY + 37);
+    g.fillText(s.moving ? 'กำลังย้าย…' : 'หยิกเพื่อย้าย', B.W / 2, B.handleY + 37);
   }
 }
 /** #rrggbb lighter (+) or darker (-). */
@@ -731,6 +755,9 @@ export function createVrScene(opts = {}) {
   /** @type {SceneLevel | null} level shown instead of the targets */
   let level = null;
 
+  const halfView = () => Math.atan(Math.tan((FOV * Math.PI) / 360) * camera.aspect);
+  const levelHand = (/** @type {Slot} */ s) => ({ hover: hands[s].hover, screen: hands[s].screen, ray: hands[s].ray });
+
   // ── menu ──
   const menuGroup = new THREE.Group();
   menuGroup.visible = false;
@@ -747,8 +774,7 @@ export function createVrScene(opts = {}) {
   placeMenu();
   // Menu bar (ขั้น 19): one dark pill floating in 3D, drawn on one canvas (our own icons, drawn in code):
   // a status pill (clock + which hands are seen), a row of round-cornered icon buttons, and a grab handle
-  // under it. The ray picks a part by where it hits the canvas (uv). Pinch or fist the handle (fist also
-  // works on the bar) to carry the bar; it stays world-locked where it is let go.
+  // under it. The ray picks a part by where it hits the canvas (uv). Pinch the handle to carry the bar; it stays world-locked where it is let go.
   const MB = MENU_BAR;
   const menuGeo = new THREE.PlaneGeometry(MB.widthM, (MB.widthM * MB.H) / MB.W);
   const menuCanvas = typeof document !== 'undefined' ? document.createElement('canvas') : null;
@@ -763,7 +789,7 @@ export function createVrScene(opts = {}) {
   menuGroup.add(menuMesh);
   /** @type {{id: string, label: string, off: boolean, cx: number}[]} buttons, cx = centre x in canvas px */
   let menuItems = [];
-  let menuBox = { x: 0, w: 0, statusX: 0, dividers: /** @type {number[]} */ ([]) };
+  let menuBox = { x: 0, w: 0, statusX: /** @type {number | null} */ (0), dividers: /** @type {number[]} */ ([]) };
   /** @param {{id: string, label: string, off?: boolean}[]} items */
   function buildMenu(items) {
     const lay = layoutMenuBar(items.map((i) => i.id));
@@ -863,9 +889,10 @@ export function createVrScene(opts = {}) {
       menuId = menuHit?.uv ? menuPartAt(menuHit.uv) : null;
     }
     if (level) {
-      // the level replaces the targets: nearer of bar and bone/stand wins
+      // the level replaces the targets. The bar always wins there: the model can be pulled in front of it,
+      // and the bar is drawn over the model then (setLevel), so what you see is what you press
       const lh = level.pick(raycaster);
-      if (menuId && (!lh || menuHit.distance <= lh.distance)) {
+      if (menuId) {
         h.hitPoint = menuHit.point.clone();
         return { kind: 'menu', id: menuId };
       }
@@ -950,7 +977,7 @@ export function createVrScene(opts = {}) {
       camera.aspect = vw / vh;
       camera.updateProjectionMatrix();
       fitMenu();
-      level?.setPortrait(camera.aspect < 1);
+      level?.setPortrait(camera.aspect < 1, halfView());
       for (const tg of targets) if (!tg.heldBy) place(tg);
       requestRender();
     },
@@ -1039,12 +1066,14 @@ export function createVrScene(opts = {}) {
           h.spark.visible = true;
         } else h.spark.visible = false;
       }
-      level?.update({ Left: { hover: hands.Left.hover, screen: hands.Left.screen }, Right: { hover: hands.Right.hover, screen: hands.Right.screen } }, vw);
+      level?.update({ Left: levelHand('Left'), Right: levelHand('Right') }, vw, vh, camera);
       refreshLooks(now());
       requestRender();
     },
     /** @param {Slot} slot */
     hoverOf: (slot) => hands[slot].hover,
+    /** Where that hand's ray hits (world), or null. @param {Slot} slot */
+    hitPointOf: (slot) => hands[slot].hitPoint?.clone() ?? null,
     /**
      * Show a level instead of the targets (null = back to the targets). It stands LEVEL_DIST in front of
      * where the user looks now, on the floor, facing the user, and stays there (world-locked). The menu bar
@@ -1055,10 +1084,11 @@ export function createVrScene(opts = {}) {
       if (lv === level) return;
       if (level) scene.remove(level.root);
       level = lv;
+      menuMat.depthTest = !lv; // in a level the bar is drawn over a model pulled close
       if (lv) {
         lv.root.position.set(-Math.sin(lookYaw) * LEVEL_DIST, 0, -Math.cos(lookYaw) * LEVEL_DIST);
         lv.root.rotation.set(0, lookYaw, 0);
-        lv.setPortrait(camera.aspect < 1);
+        lv.setPortrait(camera.aspect < 1, halfView());
         scene.add(lv.root);
       }
       for (const tg of targets) {

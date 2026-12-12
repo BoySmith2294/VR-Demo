@@ -21,7 +21,8 @@ import { createStage } from './adapters/stage.js';
 import { createSkeleton2D } from './ui/skeleton2d.js';
 import { createDashboard, isDebugMode } from './ui/dashboard.js';
 import { createCalibrationFlow } from './ui/calibration-flow.js';
-import { createCalibrator, createGestureEngine, deriveConfig, DEFAULT_GESTURE_CONFIG } from './core/gesture/index.js';
+import { createCalibrator } from './core/gesture/index.js';
+import { createCommandGestures, COMMAND_TRACKING } from './ui/gesture-profile.js';
 import { createVrScene, BASE_PITCH } from './adapters/vr-scene.js';
 import { createLookControl, SNAP_TURN } from './ui/look-control.js';
 import { createVrController } from './ui/vr-controller.js';
@@ -55,7 +56,7 @@ function buildConfig() {
   return resolveConfig({
     camera: cameraOverride,
     filter: uiOverrides.filter,
-    tracking: uiOverrides.tracking,
+    tracking: { ...COMMAND_TRACKING, ...uiOverrides.tracking },
   });
 }
 
@@ -144,40 +145,36 @@ const vr = createVrController({
     ui.notify(c.text, c.kind);
   },
 });
-/** Gesture engine of the current calibration. null while calibrating: no commands then. */
-/** @type {ReturnType<typeof createGestureEngine> | null} */
-let gesture = null;
+/** Gesture engine of the commands (ขั้น 24). It runs during calibration too, on the default limits. */
+let gesture = createCommandGestures();
 let gestureErrors = 0;
-const NO_ACTIVE = Object.freeze({ Left: null, Right: null });
 let lastStatsUi = -Infinity;
 
-/** New engine from the calibration result; no result (timeout, never calibrated) = default thresholds. */
+/** Start over with a new engine on the default limits. */
 function installGestureEngine() {
   vr.releaseAll(); // the old engine's gestures die with it; not a hand loss
-  gesture = createGestureEngine(deriveConfig(DEFAULT_GESTURE_CONFIG, calibration.getResult() ?? null));
+  gesture = createCommandGestures();
 }
 
 /** @param {TrackingFrame} frame */
 function runGestures(frame) {
   /** @type {ReadonlyArray<any>} */ let events = [];
-  if (gesture) {
-    try {
-      events = gesture.update(frame);
-    } catch (e) {
-      // Same rule as publish: one bad frame must not stop the pipeline. Counted, shown in ?debug=1.
-      gestureErrors += 1;
-      console.error('[main] gesture engine failed on a frame', e);
-      events = [];
-    }
+  try {
+    events = gesture.update(frame);
+  } catch (e) {
+    // Same rule as publish: one bad frame must not stop the pipeline. Counted, shown in ?debug=1.
+    gestureErrors += 1;
+    console.error('[main] gesture engine failed on a frame', e);
   }
-  vrScene.updateHands(frame, gesture ? gesture.getActive() : NO_ACTIVE);
+  vrScene.updateHands(frame, gesture.getActive());
   showVisibleHands();
-  if (events.length) vr.handle(frame, events, { confirmDelayMs: gesture?.getMetrics().lastConfirmDelayMs ?? 0 });
+  vr.handle(frame, events, { confirmDelayMs: gesture.getMetrics().lastConfirmDelayMs ?? 0 });
+  vr.watchAim(frame.timestampMs);
   if (DEBUG) {
     const now = performance.now();
     if (events.length || now - lastStatsUi > 250) {
       lastStatsUi = now;
-      ui.setGestureStats({ ...vr.getStats(), active: gesture ? gesture.getActive() : NO_ACTIVE, gestureErrors });
+      ui.setGestureStats({ ...vr.getStats(), active: gesture.getActive(), gestureErrors });
     }
   }
 }
@@ -230,7 +227,7 @@ const ui = createDashboard(/** @type {HTMLElement} */ (document.getElementById('
   // Reset = clear tracker + calibration, then calibrate again. The camera stays on.
   onReset() {
     resetTracking('USER');
-    if (isRunning()) calibration.restart();
+    if (isRunning()) startCalibration();
   },
   onConfig(overrides) {
     uiOverrides = { filter: { ...overrides.filter }, tracking: { ...overrides.tracking } };
@@ -266,16 +263,18 @@ const calibration = createCalibrationFlow({
   timeoutMs: CALIBRATION_TIMEOUT_MS,
   onChange(s) {
     ui.setCalibration(s);
-    if (s.phase === 'waiting' && s.progress === 0) {
-      // (re)calibration: commands pause until it ends
-      vr.releaseAll(); // also puts a carried menu bar down; the bar itself stays open
-      gesture = null;
-    } else if (s.phase === 'done' || s.phase === 'timeout' || (s.phase === 'off' && !gesture)) {
-      installGestureEngine();
-    }
+    if (s.phase === 'done') gesture.setCalibration(s.result); // keeps what a hand is doing right now
   },
 });
-installGestureEngine(); // defaults until the first calibration
+
+/**
+ * Calibrate (again): default limits meanwhile, and commands work. Not done from onChange: a pinch or fist
+ * interrupts the open hand and sends the flow back to "waiting", and that must not cut the gesture off.
+ */
+function startCalibration() {
+  installGestureEngine();
+  calibration.restart();
+}
 
 function readSavedCamera() {
   try {
@@ -512,7 +511,7 @@ const session = createCameraSession({
     ui.setStatus(`กำลังติดตาม (${inference.delegate})`, 'ok');
     ui.setRunning(true, true);
     updateViewport();
-    calibration.restart();
+    startCalibration();
   },
   onStopped() {
     calibration.stop();
@@ -684,8 +683,8 @@ if (DEV) {
     getOwnerGate: () => ownerGate.getState(),
     resetOwnerGate: () => ownerGate.reset(),
     newEngine: () => installGestureEngine(),
-    getActiveGestures: () => (gesture ? gesture.getActive() : null),
-    getGestureMetrics: () => gesture?.getMetrics() ?? null,
+    getActiveGestures: () => gesture.getActive(),
+    getGestureMetrics: () => gesture.getMetrics(),
     getGestureErrors: () => gestureErrors,
     unlockSound: () => sound.unlock(),
     getSound: () => sound.getState(),
@@ -727,6 +726,7 @@ if (DEV) {
         tag: () => /** @type {any} */ (anatomy.getStage())?.getTag() ?? null,
         yaw: () => /** @type {any} */ (anatomy.getStage())?.getYaw() ?? null,
         question: () => anatomy.getState().quiz?.asked ?? null,
+        handling: () => /** @type {any} */ (anatomy.getStage())?.getHandling() ?? null,
       },
     },
     get delegate() {

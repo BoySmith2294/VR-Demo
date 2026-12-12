@@ -1,0 +1,345 @@
+{
+  "chromePid": 3680,
+  "shots": [
+    "f1-pinch-hold-carries-box.png",
+    "f2-fist-on-box-closes-menu.png",
+    "f3-anatomy-help.png",
+    "f4-skeleton-held-closer.png",
+    "f5-turn-beside.png",
+    "f6-two-hands-bigger.png",
+    "f7-bone-held-and-turned.png"
+  ],
+  "checks": {
+    "tap": {
+      "shots": 19,
+      "grabs": 0,
+      "menuHandle": 1,
+      "perTry": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0,
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    "hold": [
+      {
+        "grab": 1,
+        "release": 1,
+        "shot": 0,
+        "heldAtEnd": true,
+        "movedM": 0.56,
+        "lost": 0,
+        "menuToggles": 0
+      },
+      {
+        "grab": 1,
+        "release": 1,
+        "shot": 0,
+        "heldAtEnd": true,
+        "movedM": 0.59,
+        "lost": 0,
+        "menuToggles": 0
+      },
+      {
+        "grab": 1,
+        "release": 1,
+        "shot": 0,
+        "heldAtEnd": true,
+        "movedM": 0.55,
+        "lost": 0,
+        "menuToggles": 0
+      },
+      {
+        "grab": 1,
+        "release": 1,
+        "shot": 0,
+        "heldAtEnd": true,
+        "movedM": 0.53,
+        "lost": 0,
+        "menuToggles": 0
+      },
+      {
+        "grab": 1,
+        "release": 1,
+        "shot": 0,
+        "heldAtEnd": true,
+        "movedM": 0.57,
+        "lost": 0,
+        "menuToggles": 0
+      },
+      {
+        "grab": 1,
+        "release": 1,
+        "shot": 0,
+        "heldAtEnd": true,
+        "movedM": 0.61,
+        "lost": 0,
+        "menuToggles": 0
+      },
+      {
+        "grab": 1,
+        "release": 1,
+        "shot": 0,
+        "heldAtEnd": true,
+        "movedM": 0.69,
+        "lost": 0,
+        "menuToggles": 0
+      },
+      {
+        "grab": 1,
+        "release": 1,
+        "shot": 0,
+        "heldAtEnd": true,
+        "movedM": 0.67,
+        "lost": 0,
+        "menuToggles": 0
+      },
+      {
+        "grab": 1,
+        "release": 1,
+        "shot": 0,
+        "heldAtEnd": true,
+        "movedM": 0.65,
+        "lost": 0,
+        "menuToggles": 0
+      },
+      {
+        "grab": 1,
+        "release": 1,
+        "shot": 0,
+        "heldAtEnd": true,
+        "movedM": 0.65,
+        "lost": 0,
+        "menuToggles": 0
+      }
+    ],
+    "fist": [
+      {
+        "menuBefore": true,
+        "menuAfter": false,
+        "grab": 0,
+        "shot": 0
+      },
+      {
+        "menuBefore": false,
+        "menuAfter": true,
+        "grab": 0,
+        "shot": 0
+      },
+      {
+        "menuBefore": true,
+        "menuAfter": false,
+        "grab": 0,
+        "shot": 0
+      },
+      {
+        "menuBefore": false,
+        "menuAfter": true,
+        "grab": 0,
+        "shot": 0
+      }
+    ],
+    "enter": true,
+    "anatomy": {
+      "tapSelects": {
+        "selected": "femur_l",
+        "holding": {
+          "Left": null,
+          "Right": null
+        },
+        "quiz": null,
+        "holds": {
+          "Left": null,
+          "Right": null
+        },
+        "turning": null,
+        "pulled": [],
+        "scale": 1,
+        "distance": 2.3,
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "yaw": 0
+      },
+      "heldCloser": {
+        "selected": "femur_l",
+        "holding": {
+          "Left": null,
+          "Right": "move"
+        },
+        "quiz": null,
+        "holds": {
+          "Left": null,
+          "Right": "move"
+        },
+        "turning": null,
+        "pulled": [],
+        "scale": 1,
+        "distance": 1.4,
+        "position": [
+          -0.32,
+          0,
+          0.93
+        ],
+        "yaw": 0
+      },
+      "released": {
+        "holds": {
+          "Left": null,
+          "Right": null
+        },
+        "turning": null,
+        "pulled": [],
+        "scale": 1,
+        "distance": 1.39,
+        "position": [
+          -0.33,
+          0,
+          0.96
+        ],
+        "yaw": 0
+      },
+      "reset": true,
+      "besideHover": null,
+      "turned": {
+        "selected": "femur_l",
+        "holding": {
+          "Left": null,
+          "Right": "turn"
+        },
+        "quiz": null,
+        "holds": {
+          "Left": null,
+          "Right": null
+        },
+        "turning": "model",
+        "pulled": [],
+        "scale": 1,
+        "distance": 2.3,
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "yaw": -0.62
+      },
+      "twoHands": {
+        "Left": "zoom",
+        "Right": "zoom"
+      },
+      "zoomed": {
+        "holds": {
+          "Left": "zoom",
+          "Right": "zoom"
+        },
+        "turning": null,
+        "pulled": [],
+        "scale": 1.38,
+        "distance": 2.3,
+        "position": [
+          0,
+          -0.5,
+          0
+        ],
+        "yaw": -0.66
+      },
+      "bothOpen": {
+        "Left": null,
+        "Right": null
+      },
+      "split": true,
+      "piece": {
+        "selected": "femur_l",
+        "holding": {
+          "Left": null,
+          "Right": "piece"
+        },
+        "quiz": null,
+        "holds": {
+          "Left": null,
+          "Right": "femur_l"
+        },
+        "turning": null,
+        "pulled": [
+          "femur_l"
+        ],
+        "scale": 1,
+        "distance": 2.3,
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "yaw": 0
+      },
+      "pieceTurning": {
+        "selected": "femur_l",
+        "holding": {
+          "Left": "turn",
+          "Right": "piece"
+        },
+        "quiz": null,
+        "holds": {
+          "Left": null,
+          "Right": "femur_l"
+        },
+        "turning": "femur_l",
+        "pulled": [
+          "femur_l"
+        ],
+        "scale": 1,
+        "distance": 2.3,
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "yaw": 0
+      },
+      "quizPressed": true,
+      "quizHeld": {
+        "before": {
+          "number": 1,
+          "score": 0,
+          "answered": 0
+        },
+        "after": {
+          "number": 1,
+          "score": 0,
+          "answered": 0
+        }
+      },
+      "fistOnModel": {
+        "menuBefore": true,
+        "menuAfter": false,
+        "holding": {
+          "Left": null,
+          "Right": null
+        }
+      }
+    },
+    "gestureErrors": 0
+  },
+  "offOrigin": [
+    "https://odml.pa.googleapis.com"
+  ],
+  "pageErrors": []
+}

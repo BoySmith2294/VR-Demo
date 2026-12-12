@@ -1,7 +1,7 @@
 // M4: gesture events -> scene commands. Controller rules with hand-made events, then the real
 // gesture engine on synthetic frames (tests/fixtures/synthetic-hand.js) through the same controller.
 import { describe, it, expect } from 'vitest';
-import { createVrController } from '../src/ui/vr-controller.js';
+import { createVrController, PINCH_HOLD_MS } from '../src/ui/vr-controller.js';
 import { createGestureEngine, deriveConfig, DEFAULT_GESTURE_CONFIG } from '../src/core/gesture/index.js';
 import { computeTransform, toScreen, fromScreen } from '../src/adapters/mapping.js';
 import { makeHand, makeHandOutput, makeFrame } from './fixtures/synthetic-hand.js';
@@ -26,99 +26,127 @@ const hand = (observed, trackId = 1) => ({ isObserved: observed, trackId });
 const frame = (ts, right = hand(true), left = hand(false, null)) => ({ timestampMs: ts, left, right });
 
 describe('vr controller: command rules', () => {
-  it('pinch:start shoots the hovered target, a pinch on nothing is a miss', () => {
+  it('a short pinch shoots the target when the fingers open, once; a short pinch on nothing is a miss', () => {
     const sc = fakeScene();
     const c = createVrController({ scene: sc, now: () => 0 });
     sc.hover.Right = { kind: 'target', id: 't2' };
     c.handle(frame(0), [ev('pinch', 'start')]);
-    c.handle(frame(10), [ev('pinch', 'end')]);
-    sc.hover.Right = null;
-    c.handle(frame(20), [ev('pinch', 'start')]);
+    expect(sc.log).toEqual([]);
+    sc.hover.Right = null; // opening the fingers moved the ray: the box it was closed on counts
+    c.handle(frame(PINCH_HOLD_MS - 1), [ev('pinch', 'end')]);
     expect(sc.log).toEqual([['shoot', 't2']]);
-    expect(c.getStats()).toMatchObject({ shoot: 1, miss: 1 });
+    c.handle(frame(1000), [ev('pinch', 'start')]);
+    c.handle(frame(1100), [ev('pinch', 'end')]);
+    expect(sc.log).toHaveLength(1);
+    expect(c.getStats()).toMatchObject({ shoot: 1, miss: 1, grab: 0 });
   });
 
-  it('fist grabs, fist:end and open_palm:start release; only the holding hand', () => {
+  it('a held pinch grabs (by time, no event needed), opening the fingers releases and does not shoot', () => {
     const sc = fakeScene();
     const c = createVrController({ scene: sc });
     sc.hover.Right = { kind: 'target', id: 't1' };
-    c.handle(frame(0), [ev('fist', 'start')]);
-    expect(c.getState().held).toEqual({ Left: null, Right: 't1' });
-    c.handle(frame(5), [ev('open_palm', 'start', 'Left', 2)]); // the other hand opens: nothing to drop
-    expect(c.getState().held.Right).toBe('t1');
-    c.handle(frame(10), [ev('fist', 'end')]);
+    c.handle(frame(0), [ev('pinch', 'start')]);
+    c.handle(frame(PINCH_HOLD_MS - 1), []);
     expect(c.getState().held.Right).toBe(null);
-    sc.hover.Right = { kind: 'target', id: 't3' };
-    c.handle(frame(20), [ev('fist', 'start')]);
-    c.handle(frame(30), [ev('open_palm', 'start')]);
-    expect(sc.log).toEqual([['grab', 't1', 'Right'], ['release', 't1'], ['grab', 't3', 'Right'], ['release', 't3']]);
-    expect(c.getStats()).toMatchObject({ grab: 2, release: 2, dropsByLoss: 0 });
+    expect(c.handle(frame(PINCH_HOLD_MS), []).map((x) => x.text)).toEqual(['หยิบแล้ว']);
+    c.handle(frame(500), [ev('pinch', 'end', 'Left', 2)]); // the other hand opens: nothing to drop
+    expect(c.getState().held).toEqual({ Left: null, Right: 't1' });
+    expect(c.handle(frame(3000), [ev('pinch', 'end')]).map((x) => x.text)).toEqual(['ปล่อยแล้ว']);
+    expect(sc.log).toEqual([['grab', 't1', 'Right'], ['release', 't1']]);
+    expect(c.getStats()).toMatchObject({ grab: 1, release: 1, shoot: 0, dropsByLoss: 0 });
   });
 
-  it('two hands cannot hold the same target', () => {
+  it('a hold waits for a frame that sees the hand; a held pinch on nothing does nothing', () => {
     const sc = fakeScene();
     const c = createVrController({ scene: sc });
-    sc.hover.Right = sc.hover.Left = { kind: 'target', id: 't0' };
-    c.handle(frame(0, hand(true), hand(true, 2)), [ev('fist', 'start', 'Left', 2), ev('fist', 'start', 'Right', 1)]);
-    expect(c.getState().held).toEqual({ Left: 't0', Right: null });
+    sc.hover.Right = { kind: 'target', id: 't1' };
+    c.handle(frame(0), [ev('pinch', 'start')]);
+    c.handle(frame(400, hand(false)), []);
+    expect(sc.log).toEqual([]);
+    c.handle(frame(433), []);
+    expect(c.getState().held.Right).toBe('t1');
+    c.handle(frame(500), [ev('pinch', 'end')]);
+    sc.hover.Right = null;
+    c.handle(frame(1000), [ev('pinch', 'start')]);
+    c.handle(frame(2000), []);
+    expect(c.handle(frame(2100), [ev('pinch', 'end')])).toEqual([]);
   });
 
-  it('fist:end on a hand that is not observed counts as dropped because the hand was lost', () => {
+  it('two hands cannot hold the same target, and a held one cannot be shot', () => {
+    const sc = fakeScene();
+    const c = createVrController({ scene: sc });
+    const both = (ts) => frame(ts, hand(true), hand(true, 2));
+    sc.hover.Right = sc.hover.Left = { kind: 'target', id: 't0' };
+    c.handle(both(0), [ev('pinch', 'start', 'Left', 2), ev('pinch', 'start', 'Right', 1)]);
+    c.handle(both(400), []);
+    expect(c.getState().held).toEqual({ Left: 't0', Right: null });
+    c.handle(both(500), [ev('pinch', 'end')]);
+    c.handle(both(600), [ev('pinch', 'start')]);
+    c.handle(both(700), [ev('pinch', 'end')]);
+    expect(sc.log).toEqual([['grab', 't0', 'Left']]);
+  });
+
+  it('pinch:end on a hand that is not observed counts as dropped because the hand was lost', () => {
     const sc = fakeScene();
     const c = createVrController({ scene: sc });
     sc.hover.Right = { kind: 'target', id: 't0' };
-    c.handle(frame(0), [ev('fist', 'start')]);
-    const cues = c.handle(frame(33, hand(false)), [ev('fist', 'end')]);
-    expect(cues.map((x) => x.kind)).toEqual(['drop']);
+    c.handle(frame(0), [ev('pinch', 'start')]);
+    c.handle(frame(400), []);
+    expect(c.handle(frame(433, hand(false)), [ev('pinch', 'end')]).map((x) => x.kind)).toEqual(['drop']);
     expect(c.getStats()).toMatchObject({ dropsByLoss: 1, release: 0 });
     // a new track in the slot (old hand gone) is a loss too
-    c.handle(frame(40), [ev('fist', 'start')]);
-    c.handle(frame(50, hand(true, 9)), [ev('fist', 'end')]);
+    c.handle(frame(500), [ev('pinch', 'start')]);
+    c.handle(frame(900), []);
+    c.handle(frame(950, hand(true, 9)), [ev('pinch', 'end')]);
     expect(c.getStats().dropsByLoss).toBe(2);
   });
 
-  it('fist_hold toggles the menu only when nothing is held', () => {
+  it('a fist only toggles the menu, also when it points at a box; not while the other hand holds something', () => {
     const sc = fakeScene();
     const c = createVrController({ scene: sc });
-    sc.hover.Right = { kind: 'target', id: 't0' };
-    c.handle(frame(0), [ev('fist', 'start')]);
-    c.handle(frame(500), [ev('fist_hold', 'start')]);
-    expect(c.getState().menuOpen).toBe(false);
-    expect(c.getStats().ignoredHoldWhileHolding).toBe(1);
-    c.handle(frame(600), [ev('fist_hold', 'end'), ev('fist', 'end')]);
-    sc.hover.Right = null;
-    c.handle(frame(900), [ev('fist', 'start')]);
-    c.handle(frame(1400), [ev('fist_hold', 'start')]);
+    sc.hover.Right = sc.hover.Left = { kind: 'target', id: 't0' };
+    const fistHold = (ts, h = 'Right', id = 1) => {
+      c.handle(frame(ts), [ev('fist', 'start', h, id)]);
+      c.handle(frame(ts + 500), [ev('fist_hold', 'start', h, id)]);
+      c.handle(frame(ts + 600), [ev('fist_hold', 'end', h, id), ev('fist', 'end', h, id)]);
+    };
+    fistHold(0);
     expect(c.getState()).toEqual({ held: { Left: null, Right: null }, menuOpen: true });
-    c.handle(frame(1500), [ev('fist_hold', 'end'), ev('fist', 'end')]);
-    c.handle(frame(1900), [ev('fist', 'start')]);
-    c.handle(frame(2400), [ev('fist_hold', 'start')]);
+    fistHold(1000);
     expect(c.getState().menuOpen).toBe(false);
+    expect(sc.log.map((l) => l[0])).toEqual(['menu', 'menu']);
+    c.handle(frame(2000), [ev('pinch', 'start')]);
+    c.handle(frame(2400), []);
+    fistHold(2500, 'Left', 2);
+    expect(c.getState()).toEqual({ held: { Left: null, Right: 't0' }, menuOpen: false });
+    expect(c.getStats().ignoredHoldWhileHolding).toBe(1);
   });
 
-  it('menu: open next to the scene; off the menu fist grabs and pinch shoots; picks keep it open; close closes', () => {
+  it('menu: open next to the scene; off the menu a held pinch grabs and a short one shoots; picks keep it open; close closes', () => {
     const sc = fakeScene();
     let soundOn = true;
     const c = createVrController({ scene: sc, sound: { isOn: () => soundOn, setOn: (v) => (soundOn = v) } });
     c.handle(frame(0), [ev('fist_hold', 'start')]);
     expect(sc.log.at(-1)).toEqual(['menu', true, ['จัดฉากใหม่', 'ปิดเสียง', 'ปิดเมนู']]);
     sc.hover.Right = { kind: 'target', id: 't0' };
-    c.handle(frame(10), [ev('fist', 'start')]);
+    c.handle(frame(10), [ev('pinch', 'start')]);
+    c.handle(frame(400), []);
     expect(c.getState().held.Right).toBe('t0');
-    c.handle(frame(15), [ev('fist', 'end')]);
+    c.handle(frame(415), [ev('pinch', 'end')]);
     sc.hover.Right = { kind: 'target', id: 't1' };
-    c.handle(frame(20), [ev('pinch', 'start')]); // not on the menu: shoots as usual
+    c.handle(frame(420), [ev('pinch', 'start')]); // not on the menu: shoots as usual
+    c.handle(frame(500), [ev('pinch', 'end')]);
     expect(sc.log.filter((l) => l[0] === 'shoot')).toEqual([['shoot', 't1']]);
     sc.hover.Right = { kind: 'menu', id: 'sound' };
-    c.handle(frame(30), [ev('pinch', 'start')]);
+    c.handle(frame(530), [ev('pinch', 'start')]);
     expect(soundOn).toBe(false);
     expect(sc.log.at(-1)).toEqual(['menu', true, ['จัดฉากใหม่', 'เปิดเสียง', 'ปิดเมนู']]);
     sc.hover.Right = { kind: 'menu', id: 'relayout' };
-    c.handle(frame(40), [ev('pinch', 'start')]);
+    c.handle(frame(540), [ev('pinch', 'start')]);
     expect(sc.log.at(-1)).toEqual(['relayout']);
     expect(c.getState().menuOpen).toBe(true);
     sc.hover.Right = { kind: 'menu', id: 'close' };
-    c.handle(frame(60), [ev('pinch', 'start')]);
+    c.handle(frame(560), [ev('pinch', 'start')]);
     expect(c.getState().menuOpen).toBe(false);
     expect(c.getStats().menuPicks).toBe(3);
   });
@@ -127,26 +155,32 @@ describe('vr controller: command rules', () => {
     const sc = fakeScene();
     const c = createVrController({ scene: sc });
     sc.hover.Right = { kind: 'target', id: 't0' };
-    c.handle(frame(0), [ev('fist', 'start')]);
+    c.handle(frame(0), [ev('pinch', 'start')]);
+    c.handle(frame(400), []);
     c.releaseAll();
     expect(c.getState().held.Right).toBe(null);
     expect(c.getStats()).toMatchObject({ dropsByLoss: 0, release: 0 });
-    c.handle(frame(10, hand(false)), [ev('fist', 'end')]); // engine ends it later: nothing held, nothing counted
+    c.handle(frame(410, hand(false)), [ev('pinch', 'end')]); // engine ends it later: nothing held, nothing counted
     expect(c.getStats().dropsByLoss).toBe(0);
+    c.handle(frame(500), [ev('pinch', 'start')]); // a pinch that was still waiting is forgotten too
+    c.releaseAll();
+    c.handle(frame(600), [ev('pinch', 'end')]);
+    expect(c.getStats().shoot).toBe(0);
   });
 
   it('latency = now - frame time (+ confirm delay for starts), p50/p95 over commands', () => {
     const sc = fakeScene();
     let t = 0;
     const c = createVrController({ scene: sc, now: () => t });
-    sc.hover.Right = { kind: 'target', id: 't0' };
+    sc.hover.Right = { kind: 'menu', id: 'relayout' };
+    c.handle(frame(0), [ev('fist_hold', 'start')]);
     t = 1012;
     c.handle(frame(1000), [ev('pinch', 'start')], { confirmDelayMs: 66 });
     expect(c.getStats().lastLatencyMs).toBe(78);
     t = 2005;
     c.handle(frame(2000), [ev('fist_hold', 'start')], { confirmDelayMs: 66 }); // a hold is not confirmed by frames
     expect(c.getStats().lastLatencyMs).toBe(5);
-    expect(c.getStats()).toMatchObject({ latencyCount: 2, latencyP50: 5, latencyP95: 78 });
+    expect(c.getStats()).toMatchObject({ latencyCount: 3, latencyP50: 5, latencyP95: 78 });
   });
 });
 
@@ -171,31 +205,30 @@ describe('vr controller on the real gesture engine (synthetic frames)', () => {
     return { sc, c, hold };
   }
 
-  it('a pinch held for 5 s is exactly one command', () => {
+  it('a short pinch shoots once', () => {
     const { sc, c, hold } = rig();
     hold('open', 400);
-    hold('pinch', 5000);
+    hold('pinch', 250);
     hold('open', 400);
-    expect(sc.log.filter((l) => l[0] === 'shoot')).toHaveLength(1);
+    expect(sc.log).toEqual([['shoot', 't0']]);
     expect(c.getStats().commands).toBe(1);
   });
 
-  it('grab, carry past fist_hold (no menu), release with open palm', () => {
+  it('hold a pinch for 5 s: grabbed the whole time, no menu, no shot; open to let go', () => {
     const { sc, c, hold } = rig();
     hold('open', 400);
-    hold('fist', 1500); // long enough for fist_hold:start
+    hold('pinch', 5000);
     expect(c.getState()).toEqual({ held: { Left: null, Right: 't0' }, menuOpen: false });
-    expect(c.getStats().ignoredHoldWhileHolding).toBe(1);
     hold('open', 400);
     expect(c.getState().held.Right).toBe(null);
     expect(sc.log.map((l) => l[0])).toEqual(['grab', 'release']);
   });
 
-  it('fist_hold with nothing hovered opens the menu, a pinch on an item picks it', () => {
-    const { sc, c, hold } = rig(null);
+  it('a held fist opens the menu and leaves the box alone, a pinch on an item picks it', () => {
+    const { sc, c, hold } = rig();
     hold('open', 400);
     hold('fist', 1000);
-    expect(c.getState().menuOpen).toBe(true);
+    expect(c.getState()).toEqual({ held: { Left: null, Right: null }, menuOpen: true });
     hold('open', 400);
     sc.hover.Right = { kind: 'menu', id: 'close' };
     hold('pinch', 400);
@@ -206,7 +239,7 @@ describe('vr controller on the real gesture engine (synthetic frames)', () => {
   it('hand disappears while holding: dropped and counted as a loss', () => {
     const { c, hold } = rig();
     hold('open', 400);
-    hold('fist', 300);
+    hold('pinch', 600);
     expect(c.getState().held.Right).toBe('t0');
     hold(null, 100);
     expect(c.getState().held.Right).toBe(null);

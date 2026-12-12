@@ -95,10 +95,10 @@ describe('world-locked: turning the view does not move the objects', () => {
     s.updateHands(fr(handAt('open', 'Right', { x: 0.5, y: 0.5 })), NONE);
     const [px, py] = s.aimScreen(/** @type {any} */ (tg.world), 'Right');
     const aim = /** @type {{x: number, y: number}} */ (s.screenToFrame(px, py));
-    s.updateHands(fr(handAt('fist', 'Right', aim)), NONE);
+    s.updateHands(fr(handAt('pinch', 'Right', aim)), NONE);
     expect(s.grab(tg.id, 'Right')).toBe(true);
-    const held = { Left: null, Right: { name: 'fist', fistHold: false } };
-    s.updateHands(fr(handAt('fist', 'Right', aim)), held);
+    const held = { Left: null, Right: { name: 'pinch', fistHold: false } };
+    s.updateHands(fr(handAt('pinch', 'Right', aim)), held);
     const screenBefore = s.getTargets()[0].screen;
     s.setLook(deg(60), BASE_PITCH);
     const carried = s.getTargets()[0];
