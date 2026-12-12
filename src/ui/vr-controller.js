@@ -8,6 +8,8 @@
 //   fist_hold:start  open/close the menu, only when no hand holds anything (or carries the menu bar)
 //   menu bar (ขั้น 19): pinch the handle, or fist the bar, to carry it; pinch:end / fist:end /
 //                    open_palm:start of that hand puts it down where it is
+//   ขั้น 20: the bar can stay open (startOpen) next to the scene. Pinch/fist on the bar act on the bar,
+//            off the bar they shoot/grab as usual; picks do not close it (only the close button or fist_hold).
 //
 // Latency per command = now() when the command ran - the frame time the engine used
 // (+ engine lastConfirmDelayMs for starts: the time the pose waited to be confirmed).
@@ -41,9 +43,10 @@ export const MENU_IDS = Object.freeze(['recenter', 'relayout', 'sound', 'close']
  * @param {(cue: Cue) => void} [o.onCue]
  * @param {{isOn: () => boolean, setOn: (v: boolean) => void}} [o.sound]
  * @param {() => void} [o.onRecenter]  "face forward" button on the menu bar (left out when not given)
+ * @param {boolean} [o.startOpen]  the bar is open from the start; picks keep it open (ปุ่มปิด / กำค้าง ยังปิดได้)
  * @param {() => number} [o.now]
  */
-export function createVrController({ scene, onCue = () => {}, sound, onRecenter, now = () => performance.now() }) {
+export function createVrController({ scene, onCue = () => {}, sound, onRecenter, startOpen = false, now = () => performance.now() }) {
   /** @type {Record<Slot, string | null>} what each hand holds */
   const held = { Left: null, Right: null };
   let menuOpen = false;
@@ -94,12 +97,13 @@ export function createVrController({ scene, onCue = () => {}, sound, onRecenter,
     return true;
   }
 
-  function setMenu(open) {
+  function setMenu(open, count = true) {
     if (!open) dropMenu();
     menuOpen = open;
     scene.setMenu(open, open ? menuItems() : undefined);
-    counts.menuToggles += 1;
+    if (count) counts.menuToggles += 1;
   }
+  if (startOpen) setMenu(true, false);
 
   /**
    * One frame of gesture events. Call after the scene updated its cursors/hover for this frame.
@@ -122,11 +126,8 @@ export function createVrController({ scene, onCue = () => {}, sound, onRecenter,
       const key = `${ev.name}:${ev.phase}`;
       if (key === 'pinch:start') {
         const h = scene.hoverOf(slot);
-        if (menuOpen) {
-          if (h?.kind !== 'menu') {
-            cue('miss', 'ชี้ที่เมนูก่อนแล้วหยิก', slot);
-            continue;
-          }
+        // the bar stays open next to the scene: a pinch off the bar shoots as usual
+        if (menuOpen && h?.kind === 'menu') {
           if (h.id === 'move') {
             if (carryMenu(slot, 'pinch')) {
               measure(frame.timestampMs, confirm);
@@ -141,12 +142,10 @@ export function createVrController({ scene, onCue = () => {}, sound, onRecenter,
           counts.menuPicks += 1;
           if (h.id === 'recenter' && onRecenter) {
             onRecenter();
-            setMenu(false);
             measure(frame.timestampMs, confirm);
             cue('menu_pick', 'หันกลับด้านหน้าแล้ว', slot);
           } else if (h.id === 'relayout') {
             scene.relayout();
-            setMenu(false);
             measure(frame.timestampMs, confirm);
             cue('menu_pick', 'จัดฉากใหม่แล้ว', slot);
           } else if (h.id === 'sound') {
@@ -178,17 +177,16 @@ export function createVrController({ scene, onCue = () => {}, sound, onRecenter,
           cue('release', 'วางเมนูแล้ว', slot);
         }
       } else if (key === 'fist:start') {
-        if (menuOpen) {
-          // a fist on the bar (or its handle) carries it
-          const h = scene.hoverOf(slot);
-          if (h?.kind === 'menu' && !held[slot] && carryMenu(slot, 'fist')) {
+        if (held[slot]) continue;
+        const h = scene.hoverOf(slot);
+        if (menuOpen && h?.kind === 'menu') {
+          // a fist on the bar (or its handle) carries it; a fist off the bar grabs as usual
+          if (carryMenu(slot, 'fist')) {
             measure(frame.timestampMs, confirm);
             cue('grab', 'จับเมนูแล้ว ขยับมือเพื่อย้าย แบมือเพื่อวาง', slot);
           }
           continue;
         }
-        if (held[slot]) continue;
-        const h = scene.hoverOf(slot);
         if (h?.kind === 'target' && held.Left !== h.id && held.Right !== h.id && scene.grab(h.id, slot)) {
           held[slot] = h.id;
           counts.grab += 1;

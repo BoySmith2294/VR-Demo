@@ -123,6 +123,7 @@ const vr = createVrController({
   scene: vrScene,
   sound,
   onRecenter: () => look.recenter(),
+  startOpen: true, // the menu bar is there from the start and stays open
   onCue(c) {
     sound.play(c.kind);
     ui.notify(c.text, c.kind);
@@ -252,8 +253,7 @@ const calibration = createCalibrationFlow({
     ui.setCalibration(s);
     if (s.phase === 'waiting' && s.progress === 0) {
       // (re)calibration: commands pause until it ends
-      vr.releaseAll();
-      vr.closeMenu();
+      vr.releaseAll(); // also puts a carried menu bar down; the bar itself stays open
       gesture = null;
     } else if (s.phase === 'done' || s.phase === 'timeout' || (s.phase === 'off' && !gesture)) {
       installGestureEngine();
@@ -490,7 +490,7 @@ const session = createCameraSession({
     calibration.stop();
     resetTracking('CAMERA_STOPPED'); // publishes LOST/LOST: the dashboard never throttles a state change away
     stage.clear();
-    vr.closeMenu();
+    vr.releaseAll();
     vrScene.clearHands();
     skeleton.clear();
     emptyEl.hidden = false;

@@ -766,16 +766,24 @@ export function createVrScene(opts = {}) {
     if (!h.ray) return null;
     raycaster.ray.copy(h.ray);
     raycaster.far = 30;
+    // the menu bar stays open next to the scene: the nearer of bar and target wins
+    let menuHit = null;
+    let menuId = null;
     if (menuGroup.visible) {
-      const hit = raycaster.intersectObject(menuMesh, false)[0];
-      const part = hit?.uv ? menuPartAt(hit.uv) : null;
+      menuHit = raycaster.intersectObject(menuMesh, false)[0] ?? null;
       // the hand carrying the bar keeps the handle, wherever the ray sits on it
-      const id = menuGrip?.slot === slot ? 'move' : part;
-      if (hit && id) h.hitPoint = hit.point.clone();
-      return id ? { kind: 'menu', id } : null;
+      if (menuGrip?.slot === slot) {
+        if (menuHit) h.hitPoint = menuHit.point.clone();
+        return { kind: 'menu', id: 'move' };
+      }
+      menuId = menuHit?.uv ? menuPartAt(menuHit.uv) : null;
     }
     const free = targets.filter((t) => !t.heldBy || t.heldBy === slot);
     const hit = raycaster.intersectObjects(free.map((t) => t.mesh), false)[0];
+    if (menuId && (!hit || menuHit.distance <= hit.distance)) {
+      h.hitPoint = menuHit.point.clone();
+      return { kind: 'menu', id: menuId };
+    }
     if (hit) h.hitPoint = hit.point.clone();
     return hit ? { kind: 'target', id: hit.object.userData.id } : null;
   }

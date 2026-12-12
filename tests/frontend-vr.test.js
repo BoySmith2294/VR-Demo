@@ -96,7 +96,7 @@ describe('vr controller: command rules', () => {
     expect(c.getState().menuOpen).toBe(false);
   });
 
-  it('menu: fist does not grab while open; pinch picks the hovered item; pinch off the menu does nothing', () => {
+  it('menu: open next to the scene; off the menu fist grabs and pinch shoots; picks keep it open; close closes', () => {
     const sc = fakeScene();
     let soundOn = true;
     const c = createVrController({ scene: sc, sound: { isOn: () => soundOn, setOn: (v) => (soundOn = v) } });
@@ -104,18 +104,19 @@ describe('vr controller: command rules', () => {
     expect(sc.log.at(-1)).toEqual(['menu', true, ['จัดฉากใหม่', 'ปิดเสียง', 'ปิดเมนู']]);
     sc.hover.Right = { kind: 'target', id: 't0' };
     c.handle(frame(10), [ev('fist', 'start')]);
-    expect(c.getState().held.Right).toBe(null);
-    c.handle(frame(20), [ev('pinch', 'start')]); // not on the menu
-    expect(sc.log.filter((l) => l[0] === 'shoot')).toEqual([]);
+    expect(c.getState().held.Right).toBe('t0');
+    c.handle(frame(15), [ev('fist', 'end')]);
+    sc.hover.Right = { kind: 'target', id: 't1' };
+    c.handle(frame(20), [ev('pinch', 'start')]); // not on the menu: shoots as usual
+    expect(sc.log.filter((l) => l[0] === 'shoot')).toEqual([['shoot', 't1']]);
     sc.hover.Right = { kind: 'menu', id: 'sound' };
     c.handle(frame(30), [ev('pinch', 'start')]);
     expect(soundOn).toBe(false);
     expect(sc.log.at(-1)).toEqual(['menu', true, ['จัดฉากใหม่', 'เปิดเสียง', 'ปิดเมนู']]);
     sc.hover.Right = { kind: 'menu', id: 'relayout' };
     c.handle(frame(40), [ev('pinch', 'start')]);
-    expect(sc.log.slice(-2)).toEqual([['relayout'], ['menu', false, null]]);
-    expect(c.getState().menuOpen).toBe(false);
-    c.handle(frame(50), [ev('fist_hold', 'start')]);
+    expect(sc.log.at(-1)).toEqual(['relayout']);
+    expect(c.getState().menuOpen).toBe(true);
     sc.hover.Right = { kind: 'menu', id: 'close' };
     c.handle(frame(60), [ev('pinch', 'start')]);
     expect(c.getState().menuOpen).toBe(false);

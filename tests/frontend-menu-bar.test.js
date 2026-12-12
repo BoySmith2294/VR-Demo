@@ -71,6 +71,14 @@ describe('menu bar in 3D: press and move with the ray', () => {
     expect(aim(above.toArray())).toBe(null);
   });
 
+  it('ขั้น 20: with the bar open, the ray still reaches the boxes off the bar; the bar wins where it is nearer', () => {
+    const { s, aim } = world();
+    s.setMenu(true, ITEMS);
+    const reached = s.getTargets().filter((t) => t.inFront).map((t) => aim(t.world)).filter((h) => h?.kind === 'target');
+    expect(reached.length).toBeGreaterThan(0);
+    for (const it of s.getMenu().items) expect(aim(it.world)).toEqual({ kind: 'menu', id: it.id });
+  });
+
   it('grabMenu: the bar follows the ray, faces the eye, and stays where it is let go (world-locked)', () => {
     const { s, aim } = world();
     s.setMenu(true, ITEMS);
@@ -152,7 +160,7 @@ const ev = (name, phase, hand = 'Right', trackId = 1) => ({ name, phase, hand, t
 const frame = (ts) => ({ timestampMs: ts, left: { isObserved: false, trackId: null }, right: { isObserved: true, trackId: 1 } });
 
 describe('menu bar: controller rules', () => {
-  it('has a face-forward button when the app gives one; picking it recenters and closes the menu', () => {
+  it('has a face-forward button when the app gives one; picking it recenters and the menu stays open', () => {
     const sc = fakeScene();
     let rec = 0;
     const c = createVrController({ scene: sc, onRecenter: () => (rec += 1) });
@@ -161,6 +169,20 @@ describe('menu bar: controller rules', () => {
     sc.hover.Right = { kind: 'menu', id: 'recenter' };
     c.handle(frame(10), [ev('pinch', 'start')]);
     expect(rec).toBe(1);
+    expect(c.getState().menuOpen).toBe(true);
+  });
+
+  it('startOpen: the bar is open from the start, without a gesture, and fist_hold / close still close it', () => {
+    const sc = fakeScene();
+    const c = createVrController({ scene: sc, startOpen: true });
+    expect(sc.log).toEqual([['menu', true, ['relayout', 'sound', 'close']]]);
+    expect(c.getState().menuOpen).toBe(true);
+    expect(c.getStats().menuToggles).toBe(0);
+    c.handle(frame(0), [ev('fist_hold', 'start')]);
+    expect(c.getState().menuOpen).toBe(false);
+    c.handle(frame(10), [ev('fist_hold', 'start')]);
+    sc.hover.Right = { kind: 'menu', id: 'close' };
+    c.handle(frame(20), [ev('pinch', 'start')]);
     expect(c.getState().menuOpen).toBe(false);
   });
 

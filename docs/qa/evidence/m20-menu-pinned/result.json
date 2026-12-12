@@ -1,0 +1,97 @@
+{
+  "chromePid": 24680,
+  "shots": [
+    "n0-open-at-start.png",
+    "n1-shoot-with-menu-open.png",
+    "n2-grab-with-menu-open.png",
+    "n3-moved-still-open.png",
+    "n4-portrait-open-at-start.png"
+  ],
+  "checks": {
+    "openAtStart": true,
+    "items": [
+      "recenter:หันกลับด้านหน้า",
+      "relayout:จัดฉากใหม่",
+      "sound:ปิดเสียง",
+      "close:ปิดเมนู"
+    ],
+    "aimTried": [
+      {
+        "id": "t0",
+        "a": {
+          "x": 0.5946599928266033,
+          "y": 0.8853881160215953
+        },
+        "hover": {
+          "kind": "target",
+          "id": "t0"
+        }
+      },
+      {
+        "id": "t0",
+        "a": {
+          "x": 0.457665568615082,
+          "y": 0.8194650029856141
+        },
+        "hover": {
+          "kind": "target",
+          "id": "t0"
+        }
+      }
+    ],
+    "targetHover": "t0",
+    "afterShoot": {
+      "shoot": 1,
+      "menuOpen": true
+    },
+    "heldWhileMenuOpen": "t0",
+    "afterGrab": {
+      "held": null,
+      "menuOpen": true
+    },
+    "openAfterRelayout": true,
+    "moved": {
+      "before": [
+        0,
+        1.369722774647349,
+        -1.4819349482158957
+      ],
+      "after": [
+        -0.4038093537748097,
+        1.5653211155875215,
+        -1.470160293295822
+      ],
+      "open": true
+    },
+    "openAfterClose": false,
+    "hoverBeforeHold": null,
+    "openAfterFistHold": true,
+    "stats": {
+      "shoot": 1,
+      "miss": 0,
+      "grab": 1,
+      "release": 1,
+      "dropsByLoss": 0,
+      "menuToggles": 2,
+      "menuPicks": 2,
+      "menuMoves": 1,
+      "ignoredHoldWhileHolding": 0,
+      "commands": 8,
+      "latencyCount": 8,
+      "latencyP50": 67.60000002384186,
+      "latencyP95": 70.30000007152557,
+      "lastLatencyMs": 0.5
+    },
+    "portrait": {
+      "open": true,
+      "xs": [
+        173,
+        220,
+        267,
+        322,
+        195
+      ]
+    }
+  },
+  "pageErrors": []
+}
