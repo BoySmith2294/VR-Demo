@@ -131,7 +131,7 @@ describe('world-locked: turning the view does not move the objects', () => {
     s.setLook(deg(-70), BASE_PITCH);
     s.setMenu(true, [{ id: 'a', label: 'A' }]);
     const m = s.getMenu().items[0];
-    close(m.screen[0], VIEW.viewWidth / 2, 2);
+    close(s.getMenu().bar.screen[0], VIEW.viewWidth / 2, 2); // the bar is centred in the view
     s.setLook(0, BASE_PITCH);
     expect(s.getMenu().items[0].world).toEqual(m.world);
   });

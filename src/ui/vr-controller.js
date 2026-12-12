@@ -5,7 +5,9 @@
 //   fist:start       grab the hovered target; it follows that hand's cursor while the fist is active
 //   open_palm:start  release what that hand holds
 //   fist:end         release what that hand holds (a hand that is gone = "dropped because the hand was lost")
-//   fist_hold:start  open/close the menu, only when no hand holds anything
+//   fist_hold:start  open/close the menu, only when no hand holds anything (or carries the menu bar)
+//   menu bar (ขั้น 19): pinch the handle, or fist the bar, to carry it; pinch:end / fist:end /
+//                    open_palm:start of that hand puts it down where it is
 //
 // Latency per command = now() when the command ran - the frame time the engine used
 // (+ engine lastConfirmDelayMs for starts: the time the pose waited to be confirmed).
@@ -21,7 +23,9 @@ import { quantile } from '../core/metrics/index.js';
  * @property {(id: string, slot: Slot) => boolean} grab
  * @property {(id: string) => boolean} release
  * @property {() => void} relayout
- * @property {(open: boolean, items?: {id: string, label: string}[]) => void} setMenu
+ * @property {(open: boolean, items?: {id: string, label: string, off?: boolean}[]) => void} setMenu
+ * @property {(slot: Slot) => boolean} [grabMenu]  start carrying the menu bar with this hand
+ * @property {() => boolean} [releaseMenu]  put the menu bar down where it is
  */
 /**
  * @typedef {'shoot'|'miss'|'grab'|'release'|'drop'|'menu_open'|'menu_close'|'menu_pick'|'ignored'} CueKind
@@ -29,26 +33,30 @@ import { quantile } from '../core/metrics/index.js';
  */
 
 const LATENCY_WINDOW = 200;
-export const MENU_IDS = Object.freeze(['relayout', 'sound', 'close']);
+export const MENU_IDS = Object.freeze(['recenter', 'relayout', 'sound', 'close']);
 
 /**
  * @param {Object} o
  * @param {VrSceneApi} o.scene
  * @param {(cue: Cue) => void} [o.onCue]
  * @param {{isOn: () => boolean, setOn: (v: boolean) => void}} [o.sound]
+ * @param {() => void} [o.onRecenter]  "face forward" button on the menu bar (left out when not given)
  * @param {() => number} [o.now]
  */
-export function createVrController({ scene, onCue = () => {}, sound, now = () => performance.now() }) {
+export function createVrController({ scene, onCue = () => {}, sound, onRecenter, now = () => performance.now() }) {
   /** @type {Record<Slot, string | null>} what each hand holds */
   const held = { Left: null, Right: null };
   let menuOpen = false;
+  /** @type {{slot: Slot, by: 'pinch'|'fist'} | null} the hand carrying the menu bar */
+  let menuMove = null;
   /** @type {number[]} */ const latencies = [];
-  const counts = { shoot: 0, miss: 0, grab: 0, release: 0, dropsByLoss: 0, menuToggles: 0, menuPicks: 0, ignoredHoldWhileHolding: 0, commands: 0 };
+  const counts = { shoot: 0, miss: 0, grab: 0, release: 0, dropsByLoss: 0, menuToggles: 0, menuPicks: 0, menuMoves: 0, ignoredHoldWhileHolding: 0, commands: 0 };
   let lastLatencyMs = null;
 
   const menuItems = () => [
+    ...(onRecenter ? [{ id: 'recenter', label: 'หันกลับด้านหน้า' }] : []),
     { id: 'relayout', label: 'จัดฉากใหม่' },
-    { id: 'sound', label: sound?.isOn() === false ? 'เปิดเสียง' : 'ปิดเสียง' },
+    { id: 'sound', label: sound?.isOn() === false ? 'เปิดเสียง' : 'ปิดเสียง', off: sound?.isOn() === false },
     { id: 'close', label: 'ปิดเมนู' },
   ];
 
@@ -71,7 +79,23 @@ export function createVrController({ scene, onCue = () => {}, sound, now = () =>
     return true;
   }
 
+  /** Put the menu bar down (it stays where it is). */
+  function dropMenu() {
+    if (!menuMove) return false;
+    menuMove = null;
+    scene.releaseMenu?.();
+    return true;
+  }
+  /** @param {Slot} slot @param {'pinch'|'fist'} by */
+  function carryMenu(slot, by) {
+    if (menuMove || !scene.grabMenu?.(slot)) return false;
+    menuMove = { slot, by };
+    counts.menuMoves += 1;
+    return true;
+  }
+
   function setMenu(open) {
+    if (!open) dropMenu();
     menuOpen = open;
     scene.setMenu(open, open ? menuItems() : undefined);
     counts.menuToggles += 1;
@@ -103,8 +127,24 @@ export function createVrController({ scene, onCue = () => {}, sound, now = () =>
             cue('miss', 'ชี้ที่เมนูก่อนแล้วหยิก', slot);
             continue;
           }
+          if (h.id === 'move') {
+            if (carryMenu(slot, 'pinch')) {
+              measure(frame.timestampMs, confirm);
+              cue('grab', 'จับเมนูแล้ว ขยับมือเพื่อย้าย ปล่อยนิ้วเพื่อวาง', slot);
+            }
+            continue;
+          }
+          if (h.id === 'bar' || menuMove) {
+            cue('miss', 'ชี้ที่ปุ่มแล้วหยิก (หยิกแถบใต้เมนูเพื่อย้าย)', slot);
+            continue;
+          }
           counts.menuPicks += 1;
-          if (h.id === 'relayout') {
+          if (h.id === 'recenter' && onRecenter) {
+            onRecenter();
+            setMenu(false);
+            measure(frame.timestampMs, confirm);
+            cue('menu_pick', 'หันกลับด้านหน้าแล้ว', slot);
+          } else if (h.id === 'relayout') {
             scene.relayout();
             setMenu(false);
             measure(frame.timestampMs, confirm);
@@ -131,8 +171,23 @@ export function createVrController({ scene, onCue = () => {}, sound, now = () =>
           measure(frame.timestampMs, confirm);
           cue('miss', 'พลาด', slot);
         }
+      } else if (key === 'pinch:end') {
+        if (menuMove?.slot === slot && menuMove.by === 'pinch') {
+          dropMenu();
+          measure(frame.timestampMs, 0);
+          cue('release', 'วางเมนูแล้ว', slot);
+        }
       } else if (key === 'fist:start') {
-        if (menuOpen || held[slot]) continue;
+        if (menuOpen) {
+          // a fist on the bar (or its handle) carries it
+          const h = scene.hoverOf(slot);
+          if (h?.kind === 'menu' && !held[slot] && carryMenu(slot, 'fist')) {
+            measure(frame.timestampMs, confirm);
+            cue('grab', 'จับเมนูแล้ว ขยับมือเพื่อย้าย แบมือเพื่อวาง', slot);
+          }
+          continue;
+        }
+        if (held[slot]) continue;
         const h = scene.hoverOf(slot);
         if (h?.kind === 'target' && held.Left !== h.id && held.Right !== h.id && scene.grab(h.id, slot)) {
           held[slot] = h.id;
@@ -141,6 +196,12 @@ export function createVrController({ scene, onCue = () => {}, sound, now = () =>
           cue('grab', 'หยิบแล้ว', slot);
         }
       } else if (key === 'open_palm:start' || key === 'fist:end') {
+        if (menuMove?.slot === slot && (key === 'open_palm:start' || menuMove.by === 'fist')) {
+          dropMenu();
+          measure(frame.timestampMs, key === 'open_palm:start' ? confirm : 0);
+          cue('release', 'วางเมนูแล้ว', slot);
+          continue;
+        }
         const hand = slot === 'Left' ? frame.left : frame.right;
         // engine ends a gesture with no pose change only when the hand is not observed (endsLost)
         const lost = key === 'fist:end' && (!hand?.isObserved || hand.trackId !== ev.trackId);
@@ -149,7 +210,7 @@ export function createVrController({ scene, onCue = () => {}, sound, now = () =>
           cue(lost ? 'drop' : 'release', lost ? 'มือหาย ของหลุดมือ' : 'ปล่อยแล้ว', slot);
         }
       } else if (key === 'fist_hold:start') {
-        if (held.Left || held.Right) {
+        if (held.Left || held.Right || menuMove) {
           counts.ignoredHoldWhileHolding += 1;
           continue; // holding something: the long fist is part of carrying, not a menu request
         }
@@ -165,6 +226,7 @@ export function createVrController({ scene, onCue = () => {}, sound, now = () =>
     handle,
     /** Drop everything without counting it as a loss (engine replaced, tracking reset, camera stopped). */
     releaseAll() {
+      dropMenu();
       for (const s of /** @type {Slot[]} */ (['Left', 'Right'])) {
         const id = held[s];
         if (id) scene.release(id);
@@ -174,7 +236,7 @@ export function createVrController({ scene, onCue = () => {}, sound, now = () =>
     closeMenu() {
       if (menuOpen) setMenu(false);
     },
-    getState: () => ({ held: { ...held }, menuOpen }),
+    getState: () => ({ held: { ...held }, menuOpen, ...(menuMove ? { menuMovedBy: menuMove.slot } : {}) }),
     getStats() {
       return {
         ...counts,

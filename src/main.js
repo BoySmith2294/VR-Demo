@@ -122,6 +122,7 @@ const sound = createFeedbackSound();
 const vr = createVrController({
   scene: vrScene,
   sound,
+  onRecenter: () => look.recenter(),
   onCue(c) {
     sound.play(c.kind);
     ui.notify(c.text, c.kind);
@@ -670,7 +671,8 @@ if (DEV) {
        * @param {'target'|'menu'} kind @param {string} id @param {'Left'|'Right'} slot
        */
       aimFrame(kind, id, slot) {
-        const list = kind === 'menu' ? vrScene.getMenu().items : vrScene.getTargets();
+        const m = vrScene.getMenu();
+        const list = kind === 'menu' ? [...m.items, m.handle, m.bar] : vrScene.getTargets();
         const item = list.find((t) => t.id === id);
         if (!item) return null;
         const [px, py] = vrScene.aimScreen(/** @type {[number, number, number]} */ (item.world), slot);

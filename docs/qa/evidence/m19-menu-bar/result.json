@@ -1,0 +1,103 @@
+{
+  "chromePid": 22296,
+  "shots": [
+    "m0-menu-open.png",
+    "m0z-menu-open-zoom.png",
+    "m1-hover-sound.png",
+    "m2-pressed-sound.png",
+    "m2z-pressed-sound-zoom.png",
+    "m3-hover-handle.png",
+    "m4-carrying.png",
+    "m5-placed.png",
+    "m6-hover-on-moved-bar.png",
+    "m7-portrait.png"
+  ],
+  "checks": {
+    "openedByFistHold": true,
+    "items": [
+      "recenter:หันกลับด้านหน้า",
+      "relayout:จัดฉากใหม่",
+      "sound:ปิดเสียง",
+      "close:ปิดเมนู"
+    ],
+    "hoverSound": {
+      "kind": "menu",
+      "id": "sound"
+    },
+    "soundLabelAfterPress": "เปิดเสียง",
+    "soundStateBefore": true,
+    "hoverHandle": {
+      "kind": "menu",
+      "id": "move"
+    },
+    "carrying": "Right",
+    "stateWhileCarrying": {
+      "held": {
+        "Left": null,
+        "Right": null
+      },
+      "menuOpen": true,
+      "menuMovedBy": "Right"
+    },
+    "movedWorld": {
+      "before": [
+        0,
+        1.369722774647349,
+        -1.4819349482158957
+      ],
+      "after": [
+        -0.4795561002247248,
+        1.6286555644357372,
+        -1.4605483960435084
+      ]
+    },
+    "movedScreen": {
+      "before": [
+        632,
+        381.7626381521674
+      ],
+      "after": [
+        429.9728435187842,
+        275.23440560124914
+      ]
+    },
+    "movingAfterOpen": null,
+    "staysAfterHandMoves": true,
+    "hoverRelayoutOnMovedBar": {
+      "kind": "menu",
+      "id": "relayout"
+    },
+    "menuOpenAfterRelayout": false,
+    "stats": {
+      "shoot": 0,
+      "miss": 0,
+      "grab": 0,
+      "release": 0,
+      "dropsByLoss": 0,
+      "menuToggles": 2,
+      "menuPicks": 3,
+      "menuMoves": 1,
+      "ignoredHoldWhileHolding": 0,
+      "commands": 6,
+      "latencyCount": 6,
+      "latencyP50": 69.39999997615814,
+      "latencyP95": 89.29999995231628,
+      "lastLatencyMs": 70.89999997615814
+    },
+    "portrait": {
+      "open": true,
+      "xs": [
+        173,
+        220,
+        267,
+        322,
+        195
+      ],
+      "hover": {
+        "kind": "menu",
+        "id": "relayout"
+      }
+    }
+  },
+  "pageErrors": []
+}

@@ -261,6 +261,223 @@ function makeGlowMaterial() {
   });
 }
 
+// ── menu bar (canvas px; the plane is widthM metres wide) ──
+export const MENU_BAR = Object.freeze({
+  W: 1024, H: 300, widthM: 1.4,
+  tipY: 6, tipH: 62, // label of the hovered button, above the bar
+  barY: 82, barH: 124, // the dark pill
+  statusW: 196, btn: 88, gap: 14, pad: 20, divider: 30,
+  handleY: 240, handleW: 170, handleHit: 330, // grab handle under the bar
+});
+/** Our own icon colours (no app logos): one per action. */
+const MENU_ICON_COLORS = { recenter: '#3b82f6', relayout: '#f97316', sound: '#8b5cf6', close: '#475569' };
+
+/** Where the pill and each button go for these ids (canvas px). 'close' gets a divider before it. */
+export function layoutMenuBar(/** @type {string[]} */ ids) {
+  const B = MENU_BAR;
+  const n = ids.length;
+  const closeAt = ids.indexOf('close');
+  const w = B.pad * 2 + B.statusW + B.divider + n * B.btn + Math.max(0, n - 1) * B.gap + (closeAt > 0 ? B.divider - B.gap : 0);
+  const x = (B.W - w) / 2;
+  const statusX = x + B.pad;
+  let cur = statusX + B.statusW + B.divider;
+  const dividers = [statusX + B.statusW + B.divider / 2];
+  const cx = ids.map((id, i) => {
+    if (i === closeAt && i > 0) {
+      dividers.push(cur - B.gap + B.divider / 2);
+      cur += B.divider - B.gap;
+    }
+    const c = cur + B.btn / 2;
+    cur += B.btn + B.gap;
+    return c;
+  });
+  return { x, w, statusX, cx, dividers };
+}
+
+/** One glyph, white, centred at (0,0), about 44 px across. */
+function drawMenuGlyph(/** @type {CanvasRenderingContext2D} */ g, /** @type {string} */ id, /** @type {boolean} */ off, /** @type {string} */ label) {
+  g.strokeStyle = g.fillStyle = '#ffffff';
+  g.lineWidth = 5;
+  g.lineCap = g.lineJoin = 'round';
+  g.beginPath();
+  if (id === 'recenter') {
+    g.arc(0, 0, 15, 0, Math.PI * 2);
+    for (const [a, b, c, d] of [[0, -24, 0, -9], [0, 24, 0, 9], [-24, 0, -9, 0], [24, 0, 9, 0]]) {
+      g.moveTo(a, b);
+      g.lineTo(c, d);
+    }
+    g.stroke();
+    g.beginPath();
+    g.arc(0, 0, 4.5, 0, Math.PI * 2);
+    g.fill();
+  } else if (id === 'relayout') {
+    // two arrows going round: "shuffle the scene"
+    for (const s of [0, Math.PI]) {
+      g.beginPath();
+      g.arc(0, 0, 17, s + 0.35, s + Math.PI - 0.35);
+      g.stroke();
+      const a = s + Math.PI - 0.35;
+      const px = Math.cos(a) * 17;
+      const py = Math.sin(a) * 17;
+      g.beginPath();
+      g.moveTo(px - 9 * Math.cos(a - 0.9), py - 9 * Math.sin(a - 0.9));
+      g.lineTo(px, py);
+      g.lineTo(px - 9 * Math.cos(a + 0.9 + Math.PI / 2), py - 9 * Math.sin(a + 0.9 + Math.PI / 2));
+      g.stroke();
+    }
+  } else if (id === 'sound') {
+    g.moveTo(-20, -8);
+    g.lineTo(-11, -8);
+    g.lineTo(0, -18);
+    g.lineTo(0, 18);
+    g.lineTo(-11, 8);
+    g.lineTo(-20, 8);
+    g.closePath();
+    g.fill();
+    g.beginPath();
+    if (off) {
+      g.moveTo(7, -9);
+      g.lineTo(21, 9);
+      g.moveTo(21, -9);
+      g.lineTo(7, 9);
+    } else {
+      g.arc(2, 0, 10, -0.9, 0.9);
+      g.moveTo(2 + Math.cos(-0.9) * 18, Math.sin(-0.9) * 18);
+      g.arc(2, 0, 18, -0.9, 0.9);
+    }
+    g.stroke();
+  } else if (id === 'close') {
+    g.moveTo(-13, -13);
+    g.lineTo(13, 13);
+    g.moveTo(13, -13);
+    g.lineTo(-13, 13);
+    g.stroke();
+  } else {
+    g.font = "700 40px system-ui, 'Segoe UI', 'Noto Sans Thai', sans-serif";
+    g.textAlign = 'center';
+    g.textBaseline = 'middle';
+    g.fillText((label || id).slice(0, 1), 0, 2);
+  }
+}
+
+/**
+ * Draw the bar: tooltip, pill, status (clock + seen hands), buttons, handle.
+ * @param {HTMLCanvasElement} c
+ * @param {{items: {id: string, label: string, off: boolean, cx: number}[], box: {x: number, w: number, statusX: number, dividers: number[]},
+ *   hover: Set<string>, moving: boolean, clock: string, seen: boolean[]}} s
+ */
+function drawMenuBar(c, s) {
+  const B = MENU_BAR;
+  c.width = B.W;
+  c.height = B.H;
+  const g = /** @type {CanvasRenderingContext2D} */ (c.getContext('2d'));
+  g.clearRect(0, 0, B.W, B.H);
+  const font = (/** @type {number} */ px, w = 600) => `${w} ${px}px system-ui, 'Segoe UI', 'Noto Sans Thai', sans-serif`;
+  const cy = B.barY + B.barH / 2;
+  const barHover = s.moving || s.hover.has('bar') || s.hover.has('move');
+  // pill
+  g.save();
+  g.shadowColor = 'rgba(0, 0, 0, 0.35)';
+  g.shadowBlur = 18;
+  g.shadowOffsetY = 6;
+  const grad = g.createLinearGradient(0, B.barY, 0, B.barY + B.barH);
+  grad.addColorStop(0, 'rgba(40, 46, 62, 0.96)');
+  grad.addColorStop(1, 'rgba(20, 24, 34, 0.96)');
+  g.fillStyle = grad;
+  g.beginPath();
+  g.roundRect(s.box.x, B.barY, s.box.w, B.barH, B.barH / 2);
+  g.fill();
+  g.restore();
+  g.lineWidth = 3;
+  g.strokeStyle = barHover ? 'rgba(255, 255, 255, 0.55)' : 'rgba(255, 255, 255, 0.14)';
+  g.beginPath();
+  g.roundRect(s.box.x + 1.5, B.barY + 1.5, s.box.w - 3, B.barH - 3, B.barH / 2);
+  g.stroke();
+  // status pill: clock + one dot per hand (lit when the camera sees it)
+  g.fillStyle = 'rgba(255, 255, 255, 0.08)';
+  g.beginPath();
+  g.roundRect(s.box.statusX, cy - 34, B.statusW, 68, 34);
+  g.fill();
+  g.fillStyle = '#f8fafc';
+  g.font = font(34, 650);
+  g.textAlign = 'left';
+  g.textBaseline = 'middle';
+  g.fillText(s.clock, s.box.statusX + 22, cy + 1);
+  s.seen.forEach((on, i) => {
+    g.fillStyle = on ? '#34d399' : 'rgba(255, 255, 255, 0.25)';
+    g.beginPath();
+    g.arc(s.box.statusX + B.statusW - 44 + i * 22, cy, 7, 0, Math.PI * 2);
+    g.fill();
+  });
+  // dividers
+  g.strokeStyle = 'rgba(255, 255, 255, 0.16)';
+  g.lineWidth = 3;
+  for (const x of s.box.dividers) {
+    g.beginPath();
+    g.moveTo(x, cy - 30);
+    g.lineTo(x, cy + 30);
+    g.stroke();
+  }
+  // buttons
+  for (const it of s.items) {
+    const hov = s.hover.has(it.id);
+    const size = hov ? B.btn + 8 : B.btn;
+    const y = cy - (hov ? 4 : 0);
+    g.save();
+    g.translate(it.cx, y);
+    const col = MENU_ICON_COLORS[/** @type {keyof typeof MENU_ICON_COLORS} */ (it.id)] ?? '#6366f1';
+    const bg = g.createLinearGradient(0, -size / 2, 0, size / 2);
+    bg.addColorStop(0, col);
+    bg.addColorStop(1, shade(col, -0.25));
+    g.fillStyle = it.id === 'sound' && it.off ? '#4b5563' : bg;
+    g.beginPath();
+    g.roundRect(-size / 2, -size / 2, size, size, 24);
+    g.fill();
+    if (hov) {
+      g.lineWidth = 5;
+      g.strokeStyle = '#ffffff';
+      g.stroke();
+    }
+    drawMenuGlyph(g, it.id, it.off, it.label);
+    g.restore();
+    if (hov) {
+      // label above the bar
+      g.font = font(32);
+      const tw = g.measureText(it.label).width + 44;
+      const tx = Math.max(4, Math.min(B.W - tw - 4, it.cx - tw / 2));
+      g.fillStyle = 'rgba(15, 18, 26, 0.92)';
+      g.beginPath();
+      g.roundRect(tx, B.tipY, tw, B.tipH, B.tipH / 2);
+      g.fill();
+      g.fillStyle = '#f8fafc';
+      g.textAlign = 'center';
+      g.fillText(it.label, tx + tw / 2, B.tipY + B.tipH / 2 + 1);
+    }
+  }
+  // handle: a short pill under the bar; brighter and wider while aimed at or carried
+  const hw = s.moving || s.hover.has('move') ? B.handleW + 40 : B.handleW;
+  g.fillStyle = s.moving ? '#facc15' : s.hover.has('move') ? 'rgba(255, 255, 255, 0.95)' : 'rgba(30, 36, 50, 0.75)';
+  g.beginPath();
+  g.roundRect(B.W / 2 - hw / 2, B.handleY - 9, hw, 18, 9);
+  g.fill();
+  if (s.moving || s.hover.has('move')) {
+    g.font = font(30);
+    g.textAlign = 'center';
+    g.fillStyle = 'rgba(15, 18, 26, 0.85)';
+    g.beginPath();
+    g.roundRect(B.W / 2 - 130, B.handleY + 14, 260, 44, 22);
+    g.fill();
+    g.fillStyle = '#f8fafc';
+    g.fillText(s.moving ? 'กำลังย้าย…' : 'หยิก/กำ เพื่อย้าย', B.W / 2, B.handleY + 37);
+  }
+}
+/** #rrggbb lighter (+) or darker (-). */
+function shade(/** @type {string} */ hex, /** @type {number} */ k) {
+  const n = parseInt(hex.slice(1), 16);
+  const f = (/** @type {number} */ v) => Math.round(Math.max(0, Math.min(255, k < 0 ? v * (1 + k) : v + (255 - v) * k)));
+  return `rgb(${f(n >> 16)}, ${f((n >> 8) & 255)}, ${f(n & 255)})`;
+}
+
 /**
  * @param {{requestRender?: () => void, count?: number, seed?: number, setTimer?: (fn: () => void, ms: number) => any, now?: () => number}} [opts]
  */
@@ -449,55 +666,67 @@ export function createVrScene(opts = {}) {
     menuGroup.quaternion.copy(camera.quaternion);
   }
   placeMenu();
-  const panelGeo = new THREE.PlaneGeometry(0.86, 0.19);
-  /** @type {{id: string, mesh: THREE.Mesh, mat: THREE.MeshBasicMaterial, tex: THREE.CanvasTexture | null, canvas: HTMLCanvasElement | null, label: string}[]} */
-  const menuItems = [];
-  /** @param {{id: string, label: string}[]} items */
+  // Menu bar (ขั้น 19): one dark pill floating in 3D, drawn on one canvas (our own icons, drawn in code):
+  // a status pill (clock + which hands are seen), a row of round-cornered icon buttons, and a grab handle
+  // under it. The ray picks a part by where it hits the canvas (uv). Pinch or fist the handle (fist also
+  // works on the bar) to carry the bar; it stays world-locked where it is let go.
+  const MB = MENU_BAR;
+  const menuGeo = new THREE.PlaneGeometry(MB.widthM, (MB.widthM * MB.H) / MB.W);
+  const menuCanvas = typeof document !== 'undefined' ? document.createElement('canvas') : null;
+  const menuTex = menuCanvas ? new THREE.CanvasTexture(menuCanvas) : null;
+  if (menuTex) {
+    menuTex.colorSpace = THREE.SRGBColorSpace;
+    menuTex.anisotropy = 4;
+  }
+  const menuMat = new THREE.MeshBasicMaterial({ map: menuTex, color: 0xffffff, transparent: true, fog: false, depthWrite: false });
+  const menuMesh = new THREE.Mesh(menuGeo, menuMat);
+  menuMesh.renderOrder = 15;
+  menuGroup.add(menuMesh);
+  /** @type {{id: string, label: string, off: boolean, cx: number}[]} buttons, cx = centre x in canvas px */
+  let menuItems = [];
+  let menuBox = { x: 0, w: 0, statusX: 0, dividers: /** @type {number[]} */ ([]) };
+  /** @param {{id: string, label: string, off?: boolean}[]} items */
   function buildMenu(items) {
-    for (const it of menuItems) {
-      menuGroup.remove(it.mesh);
-      it.mat.dispose();
-      it.tex?.dispose();
+    const lay = layoutMenuBar(items.map((i) => i.id));
+    menuItems = items.map((it, i) => ({ id: it.id, label: it.label, off: !!it.off, cx: lay.cx[i] }));
+    menuBox = { x: lay.x, w: lay.w, statusX: lay.statusX, dividers: lay.dividers };
+    menuDrawKey = '';
+  }
+  /** Canvas px -> menu-local metres. */
+  const menuLocal = (/** @type {number} */ x, /** @type {number} */ y, out = new THREE.Vector3()) => {
+    const k = MB.widthM / MB.W;
+    return out.set((x - MB.W / 2) * k, (MB.H / 2 - y) * k, 0.002);
+  };
+  /** What a ray hit at uv is: a button id, 'bar' (the pill around the buttons), 'move' (handle) or null. */
+  function menuPartAt(/** @type {THREE.Vector2} */ uv) {
+    const x = uv.x * MB.W;
+    const y = (1 - uv.y) * MB.H;
+    if (y >= MB.barY && y <= MB.barY + MB.barH && x >= menuBox.x && x <= menuBox.x + menuBox.w) {
+      const cy = MB.barY + MB.barH / 2;
+      for (const it of menuItems) if (Math.abs(x - it.cx) <= (MB.btn + MB.gap) / 2 && Math.abs(y - cy) <= MB.btn / 2 + 14) return it.id;
+      return 'bar';
     }
-    menuItems.length = 0;
-    items.forEach((item, i) => {
-      const canvas = typeof document !== 'undefined' ? document.createElement('canvas') : null;
-      const tex = canvas ? new THREE.CanvasTexture(canvas) : null;
-      if (tex) tex.colorSpace = THREE.SRGBColorSpace;
-      const mat = new THREE.MeshBasicMaterial({ map: tex, color: 0xffffff, transparent: true, fog: false });
-      const mesh = new THREE.Mesh(panelGeo, mat);
-      mesh.renderOrder = 15;
-      mesh.position.y = (items.length - 1) * 0.12 - i * 0.24;
-      mesh.userData.id = item.id;
-      menuGroup.add(mesh);
-      const entry = { id: item.id, mesh, mat, tex, canvas, label: '' };
-      menuItems.push(entry);
-      drawLabel(entry, item.label, false);
-    });
+    if (y >= MB.handleY - 24 && y <= MB.H && Math.abs(x - MB.W / 2) <= MB.handleHit / 2) return 'move';
+    return null;
   }
-  function drawLabel(entry, label, hover) {
-    entry.label = label;
-    const c = entry.canvas;
-    if (!c) return;
-    c.width = 512;
-    c.height = 112;
-    const g = /** @type {CanvasRenderingContext2D} */ (c.getContext('2d'));
-    g.clearRect(0, 0, 512, 112);
-    g.fillStyle = hover ? 'rgba(250, 204, 21, 0.96)' : 'rgba(22, 32, 58, 0.86)';
-    g.beginPath();
-    g.roundRect(4, 4, 504, 104, 30);
-    g.fill();
-    g.lineWidth = 4;
-    g.strokeStyle = hover ? '#fef3c7' : 'rgba(191, 219, 254, 0.75)';
-    g.stroke();
-    g.fillStyle = hover ? '#111827' : '#f1f5f9';
-    g.font = "600 44px system-ui, 'Segoe UI', 'Noto Sans Thai', sans-serif";
-    g.textAlign = 'center';
-    g.textBaseline = 'middle';
-    g.fillText(label, 256, 58);
-    if (entry.tex) entry.tex.needsUpdate = true;
+  /** @type {{slot: Slot, dist: number, offset: THREE.Vector3} | null} who carries the bar */
+  let menuGrip = null;
+  let menuDrawKey = '';
+  /** Redraw only when what it shows changed (hover, carry, minute, seen hands). */
+  function syncMenuLook() {
+    if (!menuGroup.visible) return;
+    const hov = SLOTS.map((s) => (hands[s].hover?.kind === 'menu' ? hands[s].hover?.id : '')).filter(Boolean);
+    const d = new Date();
+    const clock = `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+    const seen = SLOTS.map((s) => (hands[s].observed ? '1' : '0')).join('');
+    const key = [hov.join(','), menuGrip ? 'm' : '', clock, seen, menuItems.map((i) => `${i.id}${i.label}${i.off}`).join('|')].join(';');
+    if (key === menuDrawKey) return;
+    menuDrawKey = key;
+    if (!menuCanvas) return;
+    drawMenuBar(menuCanvas, { items: menuItems, box: menuBox, hover: new Set(hov), moving: !!menuGrip, clock, seen: SLOTS.map((s) => hands[s].observed) });
+    if (menuTex) menuTex.needsUpdate = true;
+    requestRender();
   }
-  let menuHoverKey = '';
 
   // ── geometry helpers ──
   const ndc = new THREE.Vector2();
@@ -538,9 +767,12 @@ export function createVrScene(opts = {}) {
     raycaster.ray.copy(h.ray);
     raycaster.far = 30;
     if (menuGroup.visible) {
-      const hit = raycaster.intersectObjects(menuItems.map((m) => m.mesh), false)[0];
-      if (hit) h.hitPoint = hit.point.clone();
-      return hit ? { kind: 'menu', id: hit.object.userData.id } : null;
+      const hit = raycaster.intersectObject(menuMesh, false)[0];
+      const part = hit?.uv ? menuPartAt(hit.uv) : null;
+      // the hand carrying the bar keeps the handle, wherever the ray sits on it
+      const id = menuGrip?.slot === slot ? 'move' : part;
+      if (hit && id) h.hitPoint = hit.point.clone();
+      return id ? { kind: 'menu', id } : null;
     }
     const free = targets.filter((t) => !t.heldBy || t.heldBy === slot);
     const hit = raycaster.intersectObjects(free.map((t) => t.mesh), false)[0];
@@ -559,11 +791,7 @@ export function createVrScene(opts = {}) {
       tg.edgeMat.opacity = hovered || held ? 1 : 0.6;
       tg.mesh.scale.setScalar(hit ? 1.35 : held ? 1.1 : hovered ? 1.08 : 1);
     }
-    const key = menuItems.map((m) => (SLOTS.some((s) => hands[s].hover?.kind === 'menu' && hands[s].hover?.id === m.id) ? '1' : '0')).join('');
-    if (key !== menuHoverKey) {
-      menuHoverKey = key;
-      menuItems.forEach((m, i) => drawLabel(m, m.label, key[i] === '1'));
-    }
+    syncMenuLook();
   }
 
   /** Beam from the anchor to the hit point (or a fading length), hit glow on the object. */
@@ -619,7 +847,7 @@ export function createVrScene(opts = {}) {
       vh = Math.max(1, mapping.viewHeight);
       camera.aspect = vw / vh;
       camera.updateProjectionMatrix();
-      menuGroup.scale.setScalar(Math.min(1, camera.aspect * 1.45)); // a portrait phone still sees whole panels
+      menuGroup.scale.setScalar(Math.min(1, camera.aspect * 1.5)); // a portrait phone still sees the whole bar
       for (const tg of targets) if (!tg.heldBy) place(tg);
       requestRender();
     },
@@ -691,6 +919,12 @@ export function createVrScene(opts = {}) {
           held.mesh.position.copy(h.ray.origin).addScaledVector(h.ray.direction, g.dist).add(v2.copy(g.offset).applyQuaternion(camera.quaternion));
           syncShadow(held);
         }
+        if (menuGrip?.slot === slot) {
+          // carried bar: same rule as a held box, and it keeps facing the eye (no roll)
+          menuGroup.position.copy(h.ray.origin).addScaledVector(h.ray.direction, menuGrip.dist).add(v2.copy(menuGrip.offset).applyQuaternion(camera.quaternion));
+          menuGroup.lookAt(camera.position);
+          menuGroup.updateMatrixWorld();
+        }
         h.hover = pick(slot);
         // pinch spark between thumb tip and index tip
         if (h.glow > 0.15) {
@@ -758,14 +992,45 @@ export function createVrScene(opts = {}) {
     setMenu(open, items) {
       if (items) buildMenu(items);
       if (open && !menuGroup.visible) placeMenu();
+      if (!open) menuGrip = null;
       menuGroup.visible = open;
       for (const s of SLOTS) {
         hands[s].hover = null;
         hands[s].hitPoint = null;
       }
-      menuHoverKey = '';
+      menuDrawKey = '';
+      // hover again at once (the items or the place changed), so a pick right after does not miss
+      if (lastHands && open) {
+        scene.updateMatrixWorld();
+        for (const s of SLOTS) if (hands[s].ray) hands[s].hover = pick(s);
+      }
       refreshLooks(now());
       requestRender();
+    },
+    /**
+     * Start carrying the menu bar with this hand's ray (the ray must be on the bar). It follows the ray
+     * at the grab distance, like a held box, until releaseMenu().
+     * @param {Slot} slot
+     */
+    grabMenu(slot) {
+      const h = hands[slot];
+      if (!menuGroup.visible || menuGrip || !h.ray) return false;
+      const hit = h.hitPoint ?? h.ray.closestPointToPoint(menuGroup.position, new THREE.Vector3());
+      const dist = Math.max(0.5, Math.min(4, hit.distanceTo(h.ray.origin)));
+      const offset = menuGroup.position.clone().sub(h.ray.at(dist, new THREE.Vector3()));
+      menuGrip = { slot, dist, offset: offset.applyQuaternion(camera.quaternion.clone().invert()) };
+      h.hover = { kind: 'menu', id: 'move' };
+      refreshLooks(now());
+      requestRender();
+      return true;
+    },
+    /** Let go of the menu bar: it stays where it is (world-locked). */
+    releaseMenu() {
+      if (!menuGrip) return false;
+      menuGrip = null;
+      refreshLooks(now());
+      requestRender();
+      return true;
     },
     /** Camera stopped: hands and rays go away at once (targets stay). */
     clearHands() {
@@ -781,6 +1046,7 @@ export function createVrScene(opts = {}) {
         h.observed = false;
         h.beam.visible = h.dot.visible = h.spark.visible = false;
       }
+      menuGrip = null;
       refreshLooks(now());
       requestRender();
     },
@@ -797,6 +1063,7 @@ export function createVrScene(opts = {}) {
         tg.mesh.rotation.x = 0.35 + Math.sin(t / 1400 + i) * 0.15;
         tg.mesh.rotation.y = t / 2200 + i * 0.9;
       }
+      syncMenuLook(); // the clock on the bar
       renderer.render(scene, camera);
       if (animating) requestRender(); // keep drawing until a fade has finished, even with no new frame
     },
@@ -816,13 +1083,19 @@ export function createVrScene(opts = {}) {
       });
     },
     getMenu() {
+      menuGroup.updateMatrixWorld();
+      const at = (/** @type {number} */ x, /** @type {number} */ y) => {
+        const w = menuMesh.localToWorld(menuLocal(x, y));
+        const v = w.clone().project(camera);
+        return { world: w.toArray(), screen: [((v.x + 1) / 2) * vw, ((1 - v.y) / 2) * vh] };
+      };
+      const cy = MB.barY + MB.barH / 2;
       return {
         open: menuGroup.visible,
-        items: menuItems.map((m) => {
-          const w = m.mesh.getWorldPosition(new THREE.Vector3());
-          const v = w.clone().project(camera);
-          return { id: m.id, label: m.label, world: w.toArray(), screen: [((v.x + 1) / 2) * vw, ((1 - v.y) / 2) * vh] };
-        }),
+        moving: menuGrip?.slot ?? null,
+        items: menuItems.map((m) => ({ id: m.id, label: m.label, ...at(m.cx, cy) })),
+        handle: { id: 'move', label: 'ย้ายเมนู', ...at(MB.W / 2, MB.handleY) },
+        bar: { id: 'bar', ...at(MB.W / 2, cy), widthM: (menuBox.w * MB.widthM * menuGroup.scale.x) / MB.W },
       };
     },
     /** Per hand: drawn or not, anchor on screen, what the ray hits, colour, display-only distance. */
@@ -879,7 +1152,7 @@ export function createVrScene(opts = {}) {
       return [px, py];
     },
     dispose() {
-      for (const g of [boxGeo, edgeGeo, shadowGeo, panelGeo, beamGeo, glowGeo, sky.geometry, floor.geometry]) g.dispose();
+      for (const g of [boxGeo, edgeGeo, shadowGeo, menuGeo, beamGeo, glowGeo, sky.geometry, floor.geometry]) g.dispose();
       /** @type {any} */ (sky.material).dispose();
       /** @type {any} */ (floor.material).dispose();
       for (const tg of targets) {
@@ -893,10 +1166,8 @@ export function createVrScene(opts = {}) {
         hands[s].dotMat.dispose();
         hands[s].sparkMat.dispose();
       }
-      for (const m of menuItems) {
-        m.mat.dispose();
-        m.tex?.dispose();
-      }
+      menuMat.dispose();
+      menuTex?.dispose();
       landmarks.geometry.dispose();
       /** @type {any} */ (landmarks.material).dispose();
     },
