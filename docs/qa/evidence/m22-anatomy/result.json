@@ -1,0 +1,168 @@
+{
+  "chromePid": 14940,
+  "shots": [
+    "a1-entered.png",
+    "a2-point-name.png",
+    "a3-pinch-card.png",
+    "a4-fist-turn.png",
+    "a5-group-skull.png",
+    "a6-quiz-aim.png",
+    "a7-quiz-correct.png",
+    "a8-exited.png",
+    "a9-portrait.png"
+  ],
+  "checks": {
+    "glbBeforeEnter": [],
+    "menuAtStart": [
+      "recenter",
+      "relayout",
+      "sound",
+      "anatomy",
+      "close"
+    ],
+    "hoverAnatomyButton": {
+      "kind": "menu",
+      "id": "anatomy"
+    },
+    "afterEnter": {
+      "state": {
+        "active": true,
+        "loaded": true,
+        "turning": null,
+        "group": "all",
+        "selected": null,
+        "quiz": null
+      },
+      "menu": [
+        "recenter",
+        "anat_group",
+        "anat_reset",
+        "anat_quiz",
+        "anat_exit",
+        "close"
+      ],
+      "panel": [
+        "ด่านกายวิภาค: โครงกระดูก",
+        "แสดง: ทั้งหมด",
+        "ชี้ = ดูชื่อ   หยิก = เลือก   กำที่แท่น/โครง แล้วขยับมือซ้ายขวา = หมุน   แบมือ = ปล่อย"
+      ],
+      "credit": {
+        "hidden": false,
+        "text": "Skeleton model: Z-Anatomy (CC BY-SA 4.0), based on BodyParts3D © The Database Center for Life Science (CC BY-SA 2.1 JP). Modified."
+      }
+    },
+    "glbAfterEnter": [
+      "https://localhost:5254/src/adapters/anatomy-stage.js",
+      "https://localhost:5254/node_modules/.vite/deps/three_examples_jsm_loaders_GLTFLoader__js.js?v=d4241fd8",
+      "https://localhost:5254/models/anatomy/skeleton.glb"
+    ],
+    "pointFemur": {
+      "kind": "bone",
+      "id": "femur_l"
+    },
+    "tag": "femur_l",
+    "afterPinch": {
+      "selected": "femur_l",
+      "panel": [
+        "Femur.l",
+        "Os femoris",
+        "กลุ่ม: เชิงกรานและขา   ข้าง: ซ้ายของร่าง"
+      ]
+    },
+    "pointStand": {
+      "kind": "stand",
+      "id": "stand"
+    },
+    "turningAfterFist": "Right",
+    "yawWhileTurning": 0.7539822368615506,
+    "afterOpenPalm": {
+      "turning": null,
+      "yawAtRelease": 0.7539822368615506,
+      "yawAfterMovingOpenHand": 0.7539822368615506,
+      "menuOpen": true
+    },
+    "yawAfterReset": 0,
+    "groupAfterOne": "skull",
+    "groupBack": "all",
+    "quizAsked": "Atlas (C1)",
+    "quizAimed": "atlas_c1",
+    "afterAnswer": {
+      "quiz": {
+        "asked": "Eighth rib",
+        "number": 2,
+        "total": 5,
+        "score": 1,
+        "answered": 1,
+        "done": false,
+        "last": {
+          "ok": true,
+          "id": "atlas_c1"
+        }
+      },
+      "panel": [
+        "หาให้เจอ  ข้อ 2/5   คะแนน 1",
+        "Eighth rib",
+        "ชี้ที่กระดูกชิ้นนี้แล้วหยิก (ข้างไหนก็ได้)"
+      ]
+    },
+    "afterExit": {
+      "state": {
+        "active": false,
+        "loaded": true,
+        "turning": null,
+        "group": "all",
+        "selected": null,
+        "quiz": null
+      },
+      "menu": [
+        "recenter",
+        "relayout",
+        "sound",
+        "anatomy",
+        "close"
+      ],
+      "targets": 5,
+      "credit": true
+    },
+    "portraitMenu": [
+      {
+        "id": "recenter",
+        "x": 134,
+        "y": 662
+      },
+      {
+        "id": "anat_group",
+        "x": 175,
+        "y": 662
+      },
+      {
+        "id": "anat_reset",
+        "x": 217,
+        "y": 662
+      },
+      {
+        "id": "anat_quiz",
+        "x": 259,
+        "y": 662
+      },
+      {
+        "id": "anat_exit",
+        "x": 301,
+        "y": 662
+      },
+      {
+        "id": "close",
+        "x": 349,
+        "y": 662
+      }
+    ],
+    "portraitPoint": {
+      "kind": "bone",
+      "id": "frontal_bone"
+    },
+    "portraitTag": "frontal_bone",
+    "portraitSelected": "frontal_bone"
+  },
+  "offOrigin": [],
+  "pageErrors": []
+}

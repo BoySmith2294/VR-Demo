@@ -38,6 +38,12 @@ button, select, input { font: inherit; }
 }
 .stage .empty small { color: var(--muted); }
 .stage .empty { pointer-events: none; } /* a drag that starts on the hint still turns the view */
+/* ขั้น 22: model credit while the anatomy level is open (license condition), above the look buttons */
+.model-credit {
+  position: absolute; z-index: 2; right: max(12px, env(safe-area-inset-right)); bottom: calc(max(12px, env(safe-area-inset-bottom)) + 52px);
+  max-width: min(560px, calc(100vw - 24px)); margin: 0; padding: 4px 10px; border-radius: 8px;
+  font-size: 11px; line-height: 1.4; text-align: right; color: var(--text); background: var(--glass); pointer-events: none;
+}
 
 /* Look around (ขั้น 10): drag on the world turns the view; touch must not scroll or zoom the page. */
 .stage { touch-action: none; cursor: grab; }

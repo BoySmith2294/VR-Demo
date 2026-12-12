@@ -1,0 +1,4795 @@
+{
+ "source": "Z-Anatomy, Models-of-human-anatomy (master), Z-Anatomy.zip / Startup.blend, collection '1: Skeletal system'",
+ "license": "CC BY-SA 4.0 (see CREDITS.md)",
+ "units": "metres, glTF Y-up; node position = bone bounding-box centre",
+ "nodeNames": "glTF node name = id; original Z-Anatomy name is in node extras (three.js: object.userData.name)",
+ "groupNote": "group = our bin from the Z-Anatomy parent chain (sourceGroup); names and latin are copied from the source, not edited",
+ "latinNote": "latin = Latin column of TA2.csv where its English column equals nameBase exactly; null when no exact match",
+ "decimate": {
+  "ratio": 0.25,
+  "minTris": 120
+ },
+ "counts": {
+  "bones": 263,
+  "groups": {
+   "skull": 56,
+   "spine": 26,
+   "ribcage": 47,
+   "arm": 64,
+   "pelvis_leg": 64,
+   "other": 6
+  },
+  "trisOriginal": 672587,
+  "tris": 170751
+ },
+ "excluded": [
+  {
+   "name": "Sinus of frontal bone",
+   "reason": "part inside a bone"
+  },
+  {
+   "name": "Sinus of sphenoid bone",
+   "reason": "part inside a bone"
+  },
+  {
+   "name": "Malleus.r",
+   "reason": "license: ear meshes"
+  },
+  {
+   "name": "Incus.r",
+   "reason": "license: ear meshes"
+  },
+  {
+   "name": "Stapes.r",
+   "reason": "license: ear meshes"
+  },
+  {
+   "name": "Malleus.l",
+   "reason": "license: ear meshes"
+  },
+  {
+   "name": "Incus.l",
+   "reason": "license: ear meshes"
+  },
+  {
+   "name": "Stapes.l",
+   "reason": "license: ear meshes"
+  }
+ ],
+ "bones": [
+  {
+   "id": "parietal_bone_r",
+   "name": "Parietal bone.r",
+   "nameBase": "Parietal bone",
+   "latin": "Os parietale",
+   "side": "right",
+   "group": "skull",
+   "sourceGroup": "Cranium",
+   "sourceParent": "Bones of cranium",
+   "kind": "bone",
+   "trisOriginal": 6780,
+   "tris": 1694,
+   "center": [
+    -0.0344,
+    1.6476,
+    -0.0306
+   ]
+  },
+  {
+   "id": "parietal_bone_l",
+   "name": "Parietal bone.l",
+   "nameBase": "Parietal bone",
+   "latin": "Os parietale",
+   "side": "left",
+   "group": "skull",
+   "sourceGroup": "Cranium",
+   "sourceParent": "Bones of cranium",
+   "kind": "bone",
+   "trisOriginal": 6886,
+   "tris": 1720,
+   "center": [
+    0.0334,
+    1.6475,
+    -0.0289
+   ]
+  },
+  {
+   "id": "frontal_bone",
+   "name": "Frontal bone",
+   "nameBase": "Frontal bone",
+   "latin": "Os frontale",
+   "side": null,
+   "group": "skull",
+   "sourceGroup": "Cranium",
+   "sourceParent": "Bones of cranium",
+   "kind": "bone",
+   "trisOriginal": 7776,
+   "tris": 1944,
+   "center": [
+    -0.0,
+    1.6459,
+    0.0526
+   ]
+  },
+  {
+   "id": "occipital_bone",
+   "name": "Occipital bone",
+   "nameBase": "Occipital bone",
+   "latin": "Os occipitale",
+   "side": null,
+   "group": "skull",
+   "sourceGroup": "Cranium",
+   "sourceParent": "Bones of cranium",
+   "kind": "bone",
+   "trisOriginal": 7531,
+   "tris": 1881,
+   "center": [
+    -0.0,
+    1.603,
+    -0.0455
+   ]
+  },
+  {
+   "id": "sphenoid_bone",
+   "name": "Sphenoid bone",
+   "nameBase": "Sphenoid bone",
+   "latin": "Os sphenoideum",
+   "side": null,
+   "group": "skull",
+   "sourceGroup": "Cranium",
+   "sourceParent": "Bones of cranium",
+   "kind": "bone",
+   "trisOriginal": 7308,
+   "tris": 1826,
+   "center": [
+    -0.0,
+    1.5853,
+    0.0289
+   ]
+  },
+  {
+   "id": "temporal_bone_r",
+   "name": "Temporal bone.r",
+   "nameBase": "Temporal bone",
+   "latin": "Os temporale",
+   "side": "right",
+   "group": "skull",
+   "sourceGroup": "Cranium",
+   "sourceParent": "Bones of cranium",
+   "kind": "bone",
+   "trisOriginal": 14094,
+   "tris": 3522,
+   "center": [
+    -0.041,
+    1.5859,
+    -0.0034
+   ]
+  },
+  {
+   "id": "ethmoid_bone",
+   "name": "Ethmoid bone",
+   "nameBase": "Ethmoid bone",
+   "latin": "Os ethmoideum",
+   "side": null,
+   "group": "skull",
+   "sourceGroup": "Cranium",
+   "sourceParent": "Bones of cranium",
+   "kind": "bone",
+   "trisOriginal": 10130,
+   "tris": 2532,
+   "center": [
+    -0.0,
+    1.5856,
+    0.0537
+   ]
+  },
+  {
+   "id": "inferior_nasal_concha_bone_r",
+   "name": "Inferior nasal concha bone.r",
+   "nameBase": "Inferior nasal concha bone",
+   "latin": "Concha nasalis inferior",
+   "side": "right",
+   "group": "skull",
+   "sourceGroup": "Cranium",
+   "sourceParent": "Bones of cranium",
+   "kind": "bone",
+   "trisOriginal": 476,
+   "tris": 120,
+   "center": [
+    -0.0097,
+    1.5634,
+    0.0581
+   ]
+  },
+  {
+   "id": "lacrimal_bone_r",
+   "name": "Lacrimal bone.r",
+   "nameBase": "Lacrimal bone",
+   "latin": "Os lacrimale",
+   "side": "right",
+   "group": "skull",
+   "sourceGroup": "Cranium",
+   "sourceParent": "Bones of cranium",
+   "kind": "bone",
+   "trisOriginal": 588,
+   "tris": 146,
+   "center": [
+    -0.0118,
+    1.5857,
+    0.0689
+   ]
+  },
+  {
+   "id": "nasal_bone_r",
+   "name": "Nasal bone.r",
+   "nameBase": "Nasal bone",
+   "latin": "Os nasale",
+   "side": "right",
+   "group": "skull",
+   "sourceGroup": "Cranium",
+   "sourceParent": "Bones of cranium",
+   "kind": "bone",
+   "trisOriginal": 292,
+   "tris": 120,
+   "center": [
+    -0.0042,
+    1.5894,
+    0.0898
+   ]
+  },
+  {
+   "id": "maxilla_r",
+   "name": "Maxilla.r",
+   "nameBase": "Maxilla",
+   "latin": "Maxilla",
+   "side": "right",
+   "group": "skull",
+   "sourceGroup": "Cranium",
+   "sourceParent": "Bones of cranium",
+   "kind": "bone",
+   "trisOriginal": 4798,
+   "tris": 1198,
+   "center": [
+    -0.0229,
+    1.5713,
+    0.067
+   ]
+  },
+  {
+   "id": "palatine_bone_r",
+   "name": "Palatine bone.r",
+   "nameBase": "Palatine bone",
+   "latin": "Os palatinum",
+   "side": "right",
+   "group": "skull",
+   "sourceGroup": "Cranium",
+   "sourceParent": "Bones of cranium",
+   "kind": "bone",
+   "trisOriginal": 1460,
+   "tris": 364,
+   "center": [
+    -0.0139,
+    1.5641,
+    0.0424
+   ]
+  },
+  {
+   "id": "zygomatic_bone_r",
+   "name": "Zygomatic bone.r",
+   "nameBase": "Zygomatic bone",
+   "latin": "Os zygomaticum",
+   "side": "right",
+   "group": "skull",
+   "sourceGroup": "Cranium",
+   "sourceParent": "Bones of cranium",
+   "kind": "bone",
+   "trisOriginal": 1328,
+   "tris": 332,
+   "center": [
+    -0.047,
+    1.5811,
+    0.0522
+   ]
+  },
+  {
+   "id": "mandible",
+   "name": "Mandible",
+   "nameBase": "Mandible",
+   "latin": "Mandibula",
+   "side": null,
+   "group": "skull",
+   "sourceGroup": "Extracranial bones of head",
+   "sourceParent": "Extracranial bones of head",
+   "kind": "bone",
+   "trisOriginal": 18834,
+   "tris": 4708,
+   "center": [
+    0.0,
+    1.5375,
+    0.0428
+   ]
+  },
+  {
+   "id": "hyoid_bone",
+   "name": "Hyoid bone",
+   "nameBase": "Hyoid bone",
+   "latin": "Os hyoideum",
+   "side": null,
+   "group": "skull",
+   "sourceGroup": "Extracranial bones of head",
+   "sourceParent": "Extracranial bones of head",
+   "kind": "bone",
+   "trisOriginal": 1324,
+   "tris": 330,
+   "center": [
+    0.0,
+    1.5013,
+    0.021
+   ]
+  },
+  {
+   "id": "upper_medial_incisor_r",
+   "name": "Upper medial incisor.r",
+   "nameBase": "Upper medial incisor",
+   "latin": "Dens incisivus medialis superioris",
+   "side": "right",
+   "group": "skull",
+   "sourceGroup": "Teeth",
+   "sourceParent": "Anterior teeth",
+   "kind": "tooth",
+   "trisOriginal": 1368,
+   "tris": 342,
+   "center": [
+    -0.0045,
+    1.5392,
+    0.0869
+   ]
+  },
+  {
+   "id": "upper_lateral_incisor_r",
+   "name": "Upper lateral incisor.r",
+   "nameBase": "Upper lateral incisor",
+   "latin": "Dens incisivus lateralis superioris",
+   "side": "right",
+   "group": "skull",
+   "sourceGroup": "Teeth",
+   "sourceParent": "Anterior teeth",
+   "kind": "tooth",
+   "trisOriginal": 1454,
+   "tris": 362,
+   "center": [
+    -0.0112,
+    1.5397,
+    0.0846
+   ]
+  },
+  {
+   "id": "upper_canine_r",
+   "name": "Upper canine.r",
+   "nameBase": "Upper canine",
+   "latin": "Dens caninus superioris",
+   "side": "right",
+   "group": "skull",
+   "sourceGroup": "Teeth",
+   "sourceParent": "Anterior teeth",
+   "kind": "tooth",
+   "trisOriginal": 1470,
+   "tris": 366,
+   "center": [
+    -0.0171,
+    1.5424,
+    0.0814
+   ]
+  },
+  {
+   "id": "lower_medial_incisor_r",
+   "name": "Lower medial incisor.r",
+   "nameBase": "Lower medial incisor",
+   "latin": "Dens incisivus medialis inferioris",
+   "side": "right",
+   "group": "skull",
+   "sourceGroup": "Teeth",
+   "sourceParent": "Anterior teeth",
+   "kind": "tooth",
+   "trisOriginal": 984,
+   "tris": 246,
+   "center": [
+    -0.0032,
+    1.5151,
+    0.0796
+   ]
+  },
+  {
+   "id": "lower_lateral_incisor_r",
+   "name": "Lower lateral incisor.r",
+   "nameBase": "Lower lateral incisor",
+   "latin": "Dens incisivus lateralis inferioris",
+   "side": "right",
+   "group": "skull",
+   "sourceGroup": "Teeth",
+   "sourceParent": "Anterior teeth",
+   "kind": "tooth",
+   "trisOriginal": 1040,
+   "tris": 260,
+   "center": [
+    -0.0081,
+    1.5152,
+    0.0796
+   ]
+  },
+  {
+   "id": "lower_canine_r",
+   "name": "Lower canine.r",
+   "nameBase": "Lower canine",
+   "latin": "Dens caninus inferioris",
+   "side": "right",
+   "group": "skull",
+   "sourceGroup": "Teeth",
+   "sourceParent": "Anterior teeth",
+   "kind": "tooth",
+   "trisOriginal": 1276,
+   "tris": 318,
+   "center": [
+    -0.0128,
+    1.5147,
+    0.0763
+   ]
+  },
+  {
+   "id": "upper_first_premolar_r",
+   "name": "Upper first premolar.r",
+   "nameBase": "Upper first premolar",
+   "latin": "Dens premolaris primus superioris",
+   "side": "right",
+   "group": "skull",
+   "sourceGroup": "Teeth",
+   "sourceParent": "Posterior teeth",
+   "kind": "tooth",
+   "trisOriginal": 1684,
+   "tris": 420,
+   "center": [
+    -0.0201,
+    1.5426,
+    0.0738
+   ]
+  },
+  {
+   "id": "upper_second_premolar_r",
+   "name": "Upper second premolar.r",
+   "nameBase": "Upper second premolar",
+   "latin": "Dens premolaris secundus superioris",
+   "side": "right",
+   "group": "skull",
+   "sourceGroup": "Teeth",
+   "sourceParent": "Posterior teeth",
+   "kind": "tooth",
+   "trisOriginal": 1554,
+   "tris": 388,
+   "center": [
+    -0.0231,
+    1.5423,
+    0.0678
+   ]
+  },
+  {
+   "id": "upper_first_molar_tooth_r",
+   "name": "Upper first molar tooth.r",
+   "nameBase": "Upper first molar tooth",
+   "latin": "Dens molaris primus suprioris",
+   "side": "right",
+   "group": "skull",
+   "sourceGroup": "Teeth",
+   "sourceParent": "Posterior teeth",
+   "kind": "tooth",
+   "trisOriginal": 2176,
+   "tris": 544,
+   "center": [
+    -0.0242,
+    1.5437,
+    0.0591
+   ]
+  },
+  {
+   "id": "upper_second_molar_tooth_r",
+   "name": "Upper second molar tooth.r",
+   "nameBase": "Upper second molar tooth",
+   "latin": "Dens molaris secundus superioris",
+   "side": "right",
+   "group": "skull",
+   "sourceGroup": "Teeth",
+   "sourceParent": "Posterior teeth",
+   "kind": "tooth",
+   "trisOriginal": 1844,
+   "tris": 460,
+   "center": [
+    -0.0237,
+    1.5463,
+    0.0507
+   ]
+  },
+  {
+   "id": "lower_first_premolar_r",
+   "name": "Lower first premolar.r",
+   "nameBase": "Lower first premolar",
+   "latin": "Dens premolaris primus inferioris",
+   "side": "right",
+   "group": "skull",
+   "sourceGroup": "Teeth",
+   "sourceParent": "Posterior teeth",
+   "kind": "tooth",
+   "trisOriginal": 1222,
+   "tris": 304,
+   "center": [
+    -0.0169,
+    1.5175,
+    0.0709
+   ]
+  },
+  {
+   "id": "lower_second_premolar_r",
+   "name": "Lower second premolar.r",
+   "nameBase": "Lower second premolar",
+   "latin": "Dens premolaris secundus inferioris",
+   "side": "right",
+   "group": "skull",
+   "sourceGroup": "Teeth",
+   "sourceParent": "Posterior teeth",
+   "kind": "tooth",
+   "trisOriginal": 1180,
+   "tris": 294,
+   "center": [
+    -0.0199,
+    1.5184,
+    0.0646
+   ]
+  },
+  {
+   "id": "lower_first_molar_tooth_r",
+   "name": "Lower first molar tooth.r",
+   "nameBase": "Lower first molar tooth",
+   "latin": "Dens molaris primus inferioris",
+   "side": "right",
+   "group": "skull",
+   "sourceGroup": "Teeth",
+   "sourceParent": "Posterior teeth",
+   "kind": "tooth",
+   "trisOriginal": 4508,
+   "tris": 1126,
+   "center": [
+    -0.0228,
+    1.5231,
+    0.0573
+   ]
+  },
+  {
+   "id": "lower_second_molar_tooth_r",
+   "name": "Lower second molar tooth.r",
+   "nameBase": "Lower second molar tooth",
+   "latin": "Dens molaris secundus inferioris",
+   "side": "right",
+   "group": "skull",
+   "sourceGroup": "Teeth",
+   "sourceParent": "Posterior teeth",
+   "kind": "tooth",
+   "trisOriginal": 1676,
+   "tris": 418,
+   "center": [
+    -0.0262,
+    1.5277,
+    0.0457
+   ]
+  },
+  {
+   "id": "major_alar_cartilage_r",
+   "name": "Major alar cartilage.r",
+   "nameBase": "Major alar cartilage",
+   "latin": "Cartilago alaris major",
+   "side": "right",
+   "group": "skull",
+   "sourceGroup": "Nasal cartilages",
+   "sourceParent": "Nasal cartilages",
+   "kind": "cartilage",
+   "trisOriginal": 344,
+   "tris": 118,
+   "center": [
+    -0.0075,
+    1.5552,
+    0.1007
+   ]
+  },
+  {
+   "id": "lateral_process_of_nasal_septal_cartilage_r",
+   "name": "Lateral process of nasal septal cartilage.r",
+   "nameBase": "Lateral process of nasal septal cartilage",
+   "latin": "Processus lateralis cartilaginis septi nasi",
+   "side": "right",
+   "group": "skull",
+   "sourceGroup": "Nasal cartilages",
+   "sourceParent": "Nasal cartilages",
+   "kind": "cartilage",
+   "trisOriginal": 347,
+   "tris": 119,
+   "center": [
+    -0.0066,
+    1.5703,
+    0.0989
+   ]
+  },
+  {
+   "id": "nasal_septal_cartilage",
+   "name": "Nasal septal cartilage",
+   "nameBase": "Nasal septal cartilage",
+   "latin": "Cartilago septi nasi",
+   "side": null,
+   "group": "skull",
+   "sourceGroup": "Nasal cartilages",
+   "sourceParent": "Nasal cartilages",
+   "kind": "cartilage",
+   "trisOriginal": 360,
+   "tris": 120,
+   "center": [
+    -0.0,
+    1.5683,
+    0.0946
+   ]
+  },
+  {
+   "id": "thyroid_cartilage",
+   "name": "Thyroid cartilage",
+   "nameBase": "Thyroid cartilage",
+   "latin": "Cartilago thyreoidea",
+   "side": null,
+   "group": "other",
+   "sourceGroup": "Laryngeal cartilages",
+   "sourceParent": "Laryngeal cartilages",
+   "kind": "cartilage",
+   "trisOriginal": 4488,
+   "tris": 1122,
+   "center": [
+    0.0,
+    1.4799,
+    0.0162
+   ]
+  },
+  {
+   "id": "cricoid_cartilage",
+   "name": "Cricoid cartilage",
+   "nameBase": "Cricoid cartilage",
+   "latin": "Cartilago cricoidea",
+   "side": null,
+   "group": "other",
+   "sourceGroup": "Laryngeal cartilages",
+   "sourceParent": "Laryngeal cartilages",
+   "kind": "cartilage",
+   "trisOriginal": 1882,
+   "tris": 470,
+   "center": [
+    0.0,
+    1.4656,
+    0.0109
+   ]
+  },
+  {
+   "id": "arytenoid_cartilage_r",
+   "name": "Arytenoid cartilage.r",
+   "nameBase": "Arytenoid cartilage",
+   "latin": "Cartilago arytenoidea",
+   "side": "right",
+   "group": "other",
+   "sourceGroup": "Laryngeal cartilages",
+   "sourceParent": "Laryngeal cartilages",
+   "kind": "cartilage",
+   "trisOriginal": 3780,
+   "tris": 944,
+   "center": [
+    -0.0053,
+    1.4771,
+    0.0073
+   ]
+  },
+  {
+   "id": "corniculate_cartilage_r",
+   "name": "Corniculate cartilage.r",
+   "nameBase": "Corniculate cartilage",
+   "latin": "Cartilago corniculata",
+   "side": "right",
+   "group": "other",
+   "sourceGroup": "Laryngeal cartilages",
+   "sourceParent": "Laryngeal cartilages",
+   "kind": "cartilage",
+   "trisOriginal": 136,
+   "tris": 120,
+   "center": [
+    -0.0036,
+    1.4814,
+    0.0041
+   ]
+  },
+  {
+   "id": "atlas_c1",
+   "name": "Atlas (C1)",
+   "nameBase": "Atlas (C1)",
+   "latin": "Atlas (C1)",
+   "side": null,
+   "group": "spine",
+   "sourceGroup": "Vertebral column",
+   "sourceParent": "Cervical vertebrae",
+   "kind": "bone",
+   "trisOriginal": 2194,
+   "tris": 548,
+   "center": [
+    0.0,
+    1.5429,
+    -0.0214
+   ]
+  },
+  {
+   "id": "vertebra_c6",
+   "name": "Vertebra C6",
+   "nameBase": "Vertebra C6",
+   "latin": "Vertebra cervicalis VI",
+   "side": null,
+   "group": "spine",
+   "sourceGroup": "Vertebral column",
+   "sourceParent": "Cervical vertebrae",
+   "kind": "bone",
+   "trisOriginal": 2304,
+   "tris": 576,
+   "center": [
+    0.0,
+    1.466,
+    -0.035
+   ]
+  },
+  {
+   "id": "vertebra_c3",
+   "name": "Vertebra C3",
+   "nameBase": "Vertebra C3",
+   "latin": "Vertebra cervicalis III",
+   "side": null,
+   "group": "spine",
+   "sourceGroup": "Vertebral column",
+   "sourceParent": "Cervical vertebrae",
+   "kind": "bone",
+   "trisOriginal": 2440,
+   "tris": 610,
+   "center": [
+    -0.0,
+    1.5064,
+    -0.0269
+   ]
+  },
+  {
+   "id": "vertebra_c5",
+   "name": "Vertebra C5",
+   "nameBase": "Vertebra C5",
+   "latin": "Vertebra cervicalis V",
+   "side": null,
+   "group": "spine",
+   "sourceGroup": "Vertebral column",
+   "sourceParent": "Cervical vertebrae",
+   "kind": "bone",
+   "trisOriginal": 2336,
+   "tris": 584,
+   "center": [
+    -0.0,
+    1.4801,
+    -0.0298
+   ]
+  },
+  {
+   "id": "vertebra_c7",
+   "name": "Vertebra C7",
+   "nameBase": "Vertebra C7",
+   "latin": "Vertebra cervicalis VII",
+   "side": null,
+   "group": "spine",
+   "sourceGroup": "Vertebral column",
+   "sourceParent": "Cervical vertebrae",
+   "kind": "bone",
+   "trisOriginal": 2164,
+   "tris": 540,
+   "center": [
+    -0.0,
+    1.452,
+    -0.0421
+   ]
+  },
+  {
+   "id": "vertebra_c4",
+   "name": "Vertebra C4",
+   "nameBase": "Vertebra C4",
+   "latin": "Vertebra cervicalis IV",
+   "side": null,
+   "group": "spine",
+   "sourceGroup": "Vertebral column",
+   "sourceParent": "Cervical vertebrae",
+   "kind": "bone",
+   "trisOriginal": 1940,
+   "tris": 484,
+   "center": [
+    0.0001,
+    1.4931,
+    -0.0265
+   ]
+  },
+  {
+   "id": "vertebra_t2",
+   "name": "Vertebra T2",
+   "nameBase": "Vertebra T2",
+   "latin": "Vertebra thoracis II",
+   "side": null,
+   "group": "spine",
+   "sourceGroup": "Vertebral column",
+   "sourceParent": "Thoracic vertebrae",
+   "kind": "bone",
+   "trisOriginal": 2142,
+   "tris": 534,
+   "center": [
+    0.0,
+    1.4201,
+    -0.0528
+   ]
+  },
+  {
+   "id": "vertebra_t3",
+   "name": "Vertebra T3",
+   "nameBase": "Vertebra T3",
+   "latin": "Vertebra thoracis III",
+   "side": null,
+   "group": "spine",
+   "sourceGroup": "Vertebral column",
+   "sourceParent": "Thoracic vertebrae",
+   "kind": "bone",
+   "trisOriginal": 2344,
+   "tris": 586,
+   "center": [
+    -0.0,
+    1.3988,
+    -0.0615
+   ]
+  },
+  {
+   "id": "vertebra_t4",
+   "name": "Vertebra T4",
+   "nameBase": "Vertebra T4",
+   "latin": "Vertebra thoracis IV",
+   "side": null,
+   "group": "spine",
+   "sourceGroup": "Vertebral column",
+   "sourceParent": "Thoracic vertebrae",
+   "kind": "bone",
+   "trisOriginal": 2216,
+   "tris": 554,
+   "center": [
+    0.0,
+    1.3752,
+    -0.0653
+   ]
+  },
+  {
+   "id": "vertebra_t5",
+   "name": "Vertebra T5",
+   "nameBase": "Vertebra T5",
+   "latin": "Vertebra thoracis V",
+   "side": null,
+   "group": "spine",
+   "sourceGroup": "Vertebral column",
+   "sourceParent": "Thoracic vertebrae",
+   "kind": "bone",
+   "trisOriginal": 2152,
+   "tris": 538,
+   "center": [
+    0.0,
+    1.3473,
+    -0.0661
+   ]
+  },
+  {
+   "id": "vertebra_t6",
+   "name": "Vertebra T6",
+   "nameBase": "Vertebra T6",
+   "latin": "Vertebra thoracis VI",
+   "side": null,
+   "group": "spine",
+   "sourceGroup": "Vertebral column",
+   "sourceParent": "Thoracic vertebrae",
+   "kind": "bone",
+   "trisOriginal": 1780,
+   "tris": 444,
+   "center": [
+    0.0,
+    1.3142,
+    -0.0668
+   ]
+  },
+  {
+   "id": "vertebra_t7",
+   "name": "Vertebra T7",
+   "nameBase": "Vertebra T7",
+   "latin": "Vertebra thoracis VII",
+   "side": null,
+   "group": "spine",
+   "sourceGroup": "Vertebral column",
+   "sourceParent": "Thoracic vertebrae",
+   "kind": "bone",
+   "trisOriginal": 2794,
+   "tris": 698,
+   "center": [
+    0.0,
+    1.286,
+    -0.065
+   ]
+  },
+  {
+   "id": "vertebra_t9",
+   "name": "Vertebra T9",
+   "nameBase": "Vertebra T9",
+   "latin": "Vertebra thoracis IX",
+   "side": null,
+   "group": "spine",
+   "sourceGroup": "Vertebral column",
+   "sourceParent": "Thoracic vertebrae",
+   "kind": "bone",
+   "trisOriginal": 2978,
+   "tris": 744,
+   "center": [
+    0.0,
+    1.2285,
+    -0.0586
+   ]
+  },
+  {
+   "id": "vertebra_t10",
+   "name": "Vertebra T10",
+   "nameBase": "Vertebra T10",
+   "latin": "Vertebra thoracis X",
+   "side": null,
+   "group": "spine",
+   "sourceGroup": "Vertebral column",
+   "sourceParent": "Thoracic vertebrae",
+   "kind": "bone",
+   "trisOriginal": 3058,
+   "tris": 764,
+   "center": [
+    0.0001,
+    1.1975,
+    -0.0532
+   ]
+  },
+  {
+   "id": "vertebra_t11",
+   "name": "Vertebra T11",
+   "nameBase": "Vertebra T11",
+   "latin": "Vertebra thoracis XI",
+   "side": null,
+   "group": "spine",
+   "sourceGroup": "Vertebral column",
+   "sourceParent": "Thoracic vertebrae",
+   "kind": "bone",
+   "trisOriginal": 1798,
+   "tris": 448,
+   "center": [
+    0.0,
+    1.1693,
+    -0.0451
+   ]
+  },
+  {
+   "id": "vertebra_t12",
+   "name": "Vertebra T12",
+   "nameBase": "Vertebra T12",
+   "latin": "Vertebra thoracis XII",
+   "side": null,
+   "group": "spine",
+   "sourceGroup": "Vertebral column",
+   "sourceParent": "Thoracic vertebrae",
+   "kind": "bone",
+   "trisOriginal": 2586,
+   "tris": 646,
+   "center": [
+    -0.0,
+    1.1391,
+    -0.0367
+   ]
+  },
+  {
+   "id": "vertebra_t8",
+   "name": "Vertebra T8",
+   "nameBase": "Vertebra T8",
+   "latin": "Vertebra thoracis VIII",
+   "side": null,
+   "group": "spine",
+   "sourceGroup": "Vertebral column",
+   "sourceParent": "Thoracic vertebrae",
+   "kind": "bone",
+   "trisOriginal": 1733,
+   "tris": 433,
+   "center": [
+    0.0,
+    1.2558,
+    -0.0634
+   ]
+  },
+  {
+   "id": "vertebra_t1",
+   "name": "Vertebra T1",
+   "nameBase": "Vertebra T1",
+   "latin": "Vertebra thoracis I",
+   "side": null,
+   "group": "spine",
+   "sourceGroup": "Vertebral column",
+   "sourceParent": "Thoracic vertebrae",
+   "kind": "bone",
+   "trisOriginal": 1946,
+   "tris": 486,
+   "center": [
+    0.0,
+    1.438,
+    -0.0474
+   ]
+  },
+  {
+   "id": "vertebra_l1",
+   "name": "Vertebra L1",
+   "nameBase": "Vertebra L1",
+   "latin": "Vertebra lumborum I",
+   "side": null,
+   "group": "spine",
+   "sourceGroup": "Vertebral column",
+   "sourceParent": "Lumbar vertebrae",
+   "kind": "bone",
+   "trisOriginal": 3162,
+   "tris": 790,
+   "center": [
+    0.0,
+    1.1039,
+    -0.0292
+   ]
+  },
+  {
+   "id": "vertebra_l2",
+   "name": "Vertebra L2",
+   "nameBase": "Vertebra L2",
+   "latin": "Vertebra lumborum II",
+   "side": null,
+   "group": "spine",
+   "sourceGroup": "Vertebral column",
+   "sourceParent": "Lumbar vertebrae",
+   "kind": "bone",
+   "trisOriginal": 2688,
+   "tris": 672,
+   "center": [
+    0.0,
+    1.0749,
+    -0.0241
+   ]
+  },
+  {
+   "id": "vertebra_l4",
+   "name": "Vertebra L4",
+   "nameBase": "Vertebra L4",
+   "latin": "Vertebra lumborum IV",
+   "side": null,
+   "group": "spine",
+   "sourceGroup": "Vertebral column",
+   "sourceParent": "Lumbar vertebrae",
+   "kind": "bone",
+   "trisOriginal": 3804,
+   "tris": 950,
+   "center": [
+    0.0,
+    1.015,
+    -0.0241
+   ]
+  },
+  {
+   "id": "vertebra_l5",
+   "name": "Vertebra L5",
+   "nameBase": "Vertebra L5",
+   "latin": "Vertebra lumborum V",
+   "side": null,
+   "group": "spine",
+   "sourceGroup": "Vertebral column",
+   "sourceParent": "Lumbar vertebrae",
+   "kind": "bone",
+   "trisOriginal": 4032,
+   "tris": 1008,
+   "center": [
+    -0.0,
+    0.9828,
+    -0.0291
+   ]
+  },
+  {
+   "id": "vertebra_l3",
+   "name": "Vertebra L3",
+   "nameBase": "Vertebra L3",
+   "latin": "Vertebra lumborum III",
+   "side": null,
+   "group": "spine",
+   "sourceGroup": "Vertebral column",
+   "sourceParent": "Lumbar vertebrae",
+   "kind": "bone",
+   "trisOriginal": 3160,
+   "tris": 790,
+   "center": [
+    0.0,
+    1.0434,
+    -0.0232
+   ]
+  },
+  {
+   "id": "coccyx",
+   "name": "Coccyx",
+   "nameBase": "Coccyx",
+   "latin": "Os coccygis",
+   "side": null,
+   "group": "spine",
+   "sourceGroup": "Vertebral column",
+   "sourceParent": "Vertebral column",
+   "kind": "bone",
+   "trisOriginal": 1166,
+   "tris": 290,
+   "center": [
+    0.0,
+    0.8457,
+    -0.0765
+   ]
+  },
+  {
+   "id": "fifth_rib_r",
+   "name": "Fifth rib.r",
+   "nameBase": "Fifth rib",
+   "latin": "Quinta costa",
+   "side": "right",
+   "group": "ribcage",
+   "sourceGroup": "Thoracic skeleton",
+   "sourceParent": "True ribs",
+   "kind": "bone",
+   "trisOriginal": 9376,
+   "tris": 2344,
+   "center": [
+    -0.0734,
+    1.3043,
+    0.0074
+   ]
+  },
+  {
+   "id": "first_rib_r",
+   "name": "First rib.r",
+   "nameBase": "First rib",
+   "latin": "Costa prima",
+   "side": "right",
+   "group": "ribcage",
+   "sourceGroup": "Thoracic skeleton",
+   "sourceParent": "True ribs",
+   "kind": "bone",
+   "trisOriginal": 3210,
+   "tris": 802,
+   "center": [
+    -0.0437,
+    1.4168,
+    0.0018
+   ]
+  },
+  {
+   "id": "fourth_rib_r",
+   "name": "Fourth rib.r",
+   "nameBase": "Fourth rib",
+   "latin": "Quarta costa",
+   "side": "right",
+   "group": "ribcage",
+   "sourceGroup": "Thoracic skeleton",
+   "sourceParent": "True ribs",
+   "kind": "bone",
+   "trisOriginal": 8646,
+   "tris": 2160,
+   "center": [
+    -0.0706,
+    1.3361,
+    0.0079
+   ]
+  },
+  {
+   "id": "second_rib_r",
+   "name": "Second rib.r",
+   "nameBase": "Second rib",
+   "latin": "Costa secunda",
+   "side": "right",
+   "group": "ribcage",
+   "sourceGroup": "Thoracic skeleton",
+   "sourceParent": "True ribs",
+   "kind": "bone",
+   "trisOriginal": 5364,
+   "tris": 1340,
+   "center": [
+    -0.0583,
+    1.3907,
+    0.0107
+   ]
+  },
+  {
+   "id": "seventh_rib_r",
+   "name": "Seventh rib.r",
+   "nameBase": "Seventh rib",
+   "latin": "Septima costa",
+   "side": "right",
+   "group": "ribcage",
+   "sourceGroup": "Thoracic skeleton",
+   "sourceParent": "True ribs",
+   "kind": "bone",
+   "trisOriginal": 9776,
+   "tris": 2444,
+   "center": [
+    -0.079,
+    1.2436,
+    -0.0057
+   ]
+  },
+  {
+   "id": "sixth_rib_r",
+   "name": "Sixth rib.r",
+   "nameBase": "Sixth rib",
+   "latin": "Sexta costa",
+   "side": "right",
+   "group": "ribcage",
+   "sourceGroup": "Thoracic skeleton",
+   "sourceParent": "True ribs",
+   "kind": "bone",
+   "trisOriginal": 10132,
+   "tris": 2532,
+   "center": [
+    -0.0773,
+    1.2751,
+    0.0008
+   ]
+  },
+  {
+   "id": "third_rib_r",
+   "name": "Third rib.r",
+   "nameBase": "Third rib",
+   "latin": "Tertia costa",
+   "side": "right",
+   "group": "ribcage",
+   "sourceGroup": "Thoracic skeleton",
+   "sourceParent": "True ribs",
+   "kind": "bone",
+   "trisOriginal": 6980,
+   "tris": 1744,
+   "center": [
+    -0.0648,
+    1.3636,
+    0.0068
+   ]
+  },
+  {
+   "id": "eleventh_rib_r",
+   "name": "Eleventh rib.r",
+   "nameBase": "Eleventh rib",
+   "latin": "Undecima costa",
+   "side": "right",
+   "group": "ribcage",
+   "sourceGroup": "Thoracic skeleton",
+   "sourceParent": "Floating ribs",
+   "kind": "bone",
+   "trisOriginal": 5034,
+   "tris": 1258,
+   "center": [
+    -0.0698,
+    1.1251,
+    -0.0377
+   ]
+  },
+  {
+   "id": "twelfth_rib_r",
+   "name": "Twelfth rib.r",
+   "nameBase": "Twelfth rib",
+   "latin": "Duodecima costa",
+   "side": "right",
+   "group": "ribcage",
+   "sourceGroup": "Thoracic skeleton",
+   "sourceParent": "Floating ribs",
+   "kind": "bone",
+   "trisOriginal": 3002,
+   "tris": 750,
+   "center": [
+    -0.0524,
+    1.1054,
+    -0.0459
+   ]
+  },
+  {
+   "id": "eighth_rib_r",
+   "name": "Eighth rib.r",
+   "nameBase": "Eighth rib",
+   "latin": "Octava costa",
+   "side": "right",
+   "group": "ribcage",
+   "sourceGroup": "Thoracic skeleton",
+   "sourceParent": "False ribs",
+   "kind": "bone",
+   "trisOriginal": 8270,
+   "tris": 2066,
+   "center": [
+    -0.0763,
+    1.2111,
+    -0.0147
+   ]
+  },
+  {
+   "id": "ninth_rib_r",
+   "name": "Ninth rib.r",
+   "nameBase": "Ninth rib",
+   "latin": "Nona costa",
+   "side": "right",
+   "group": "ribcage",
+   "sourceGroup": "Thoracic skeleton",
+   "sourceParent": "False ribs",
+   "kind": "bone",
+   "trisOriginal": 7778,
+   "tris": 1944,
+   "center": [
+    -0.0758,
+    1.1814,
+    -0.0271
+   ]
+  },
+  {
+   "id": "tenth_rib_r",
+   "name": "Tenth rib.r",
+   "nameBase": "Tenth rib",
+   "latin": "Decima costa",
+   "side": "right",
+   "group": "ribcage",
+   "sourceGroup": "Thoracic skeleton",
+   "sourceParent": "False ribs",
+   "kind": "bone",
+   "trisOriginal": 7026,
+   "tris": 1756,
+   "center": [
+    -0.075,
+    1.1509,
+    -0.0305
+   ]
+  },
+  {
+   "id": "manubrium_of_sternum",
+   "name": "Manubrium of sternum",
+   "nameBase": "Manubrium of sternum",
+   "latin": "Manubrium sterni",
+   "side": null,
+   "group": "ribcage",
+   "sourceGroup": "Thoracic skeleton",
+   "sourceParent": "Sternum",
+   "kind": "bone",
+   "trisOriginal": 2662,
+   "tris": 664,
+   "center": [
+    -0.0001,
+    1.3769,
+    0.0577
+   ]
+  },
+  {
+   "id": "xiphoid_process",
+   "name": "Xiphoid process",
+   "nameBase": "Xiphoid process",
+   "latin": "Processus xiphoideus",
+   "side": null,
+   "group": "ribcage",
+   "sourceGroup": "Thoracic skeleton",
+   "sourceParent": "Sternum",
+   "kind": "bone",
+   "trisOriginal": 913,
+   "tris": 228,
+   "center": [
+    -0.0,
+    1.2322,
+    0.1036
+   ]
+  },
+  {
+   "id": "body_of_sternum",
+   "name": "Body of sternum",
+   "nameBase": "Body of sternum",
+   "latin": "Corpus sterni",
+   "side": null,
+   "group": "ribcage",
+   "sourceGroup": "Thoracic skeleton",
+   "sourceParent": "Sternum",
+   "kind": "bone",
+   "trisOriginal": 4466,
+   "tris": 1116,
+   "center": [
+    0.0,
+    1.2993,
+    0.1
+   ]
+  },
+  {
+   "id": "costal_cartilage_of_first_rib_r",
+   "name": "Costal cartilage of first rib.r",
+   "nameBase": "Costal cartilage of first rib",
+   "latin": "Cartilago costae primae costae",
+   "side": "right",
+   "group": "ribcage",
+   "sourceGroup": "Thoracic skeleton",
+   "sourceParent": "Costal cartilages",
+   "kind": "cartilage",
+   "trisOriginal": 2772,
+   "tris": 692,
+   "center": [
+    -0.0388,
+    1.3881,
+    0.0396
+   ]
+  },
+  {
+   "id": "costal_cartilage_of_second_rib_r",
+   "name": "Costal cartilage of second rib.r",
+   "nameBase": "Costal cartilage of second rib",
+   "latin": "Cartilago costae secundae costae",
+   "side": "right",
+   "group": "ribcage",
+   "sourceGroup": "Thoracic skeleton",
+   "sourceParent": "Costal cartilages",
+   "kind": "cartilage",
+   "trisOriginal": 3408,
+   "tris": 852,
+   "center": [
+    -0.0293,
+    1.3515,
+    0.0696
+   ]
+  },
+  {
+   "id": "costal_cartilage_of_third_rib_r",
+   "name": "Costal cartilage of third rib.r",
+   "nameBase": "Costal cartilage of third rib",
+   "latin": "Cartilago costae tertiae costae",
+   "side": "right",
+   "group": "ribcage",
+   "sourceGroup": "Thoracic skeleton",
+   "sourceParent": "Costal cartilages",
+   "kind": "cartilage",
+   "trisOriginal": 3600,
+   "tris": 900,
+   "center": [
+    -0.034,
+    1.3202,
+    0.08
+   ]
+  },
+  {
+   "id": "costal_cartilage_of_fourth_rib_r",
+   "name": "Costal cartilage of fourth rib.r",
+   "nameBase": "Costal cartilage of fourth rib",
+   "latin": "Cartilago costae quarti costae",
+   "side": "right",
+   "group": "ribcage",
+   "sourceGroup": "Thoracic skeleton",
+   "sourceParent": "Costal cartilages",
+   "kind": "cartilage",
+   "trisOriginal": 4472,
+   "tris": 1118,
+   "center": [
+    -0.0434,
+    1.2915,
+    0.0911
+   ]
+  },
+  {
+   "id": "costal_cartilage_of_fifth_rib_r",
+   "name": "Costal cartilage of fifth rib.r",
+   "nameBase": "Costal cartilage of fifth rib",
+   "latin": "Cartilago costae quinti costae",
+   "side": "right",
+   "group": "ribcage",
+   "sourceGroup": "Thoracic skeleton",
+   "sourceParent": "Costal cartilages",
+   "kind": "cartilage",
+   "trisOriginal": 6492,
+   "tris": 1622,
+   "center": [
+    -0.0519,
+    1.2603,
+    0.1015
+   ]
+  },
+  {
+   "id": "costal_cartilage_of_sixth_rib_r",
+   "name": "Costal cartilage of sixth rib.r",
+   "nameBase": "Costal cartilage of sixth rib",
+   "latin": "Cartilago costae sextae costae",
+   "side": "right",
+   "group": "ribcage",
+   "sourceGroup": "Thoracic skeleton",
+   "sourceParent": "Costal cartilages",
+   "kind": "cartilage",
+   "trisOriginal": 8120,
+   "tris": 2030,
+   "center": [
+    -0.055,
+    1.2336,
+    0.1015
+   ]
+  },
+  {
+   "id": "costal_cartilage_of_seventh_rib_r",
+   "name": "Costal cartilage of seventh rib.r",
+   "nameBase": "Costal cartilage of seventh rib",
+   "latin": "Cartilago costae septimi costae",
+   "side": "right",
+   "group": "ribcage",
+   "sourceGroup": "Thoracic skeleton",
+   "sourceParent": "Costal cartilages",
+   "kind": "cartilage",
+   "trisOriginal": 13764,
+   "tris": 3440,
+   "center": [
+    -0.0603,
+    1.2066,
+    0.0936
+   ]
+  },
+  {
+   "id": "costal_cartilage_of_eighth_rib_r",
+   "name": "Costal cartilage of eighth rib.r",
+   "nameBase": "Costal cartilage of eighth rib",
+   "latin": "Cartilago costae octavae costae",
+   "side": "right",
+   "group": "ribcage",
+   "sourceGroup": "Thoracic skeleton",
+   "sourceParent": "Costal cartilages",
+   "kind": "cartilage",
+   "trisOriginal": 2624,
+   "tris": 655,
+   "center": [
+    -0.0779,
+    1.1612,
+    0.0834
+   ]
+  },
+  {
+   "id": "costal_cartilage_of_tenth_rib_r",
+   "name": "Costal cartilage of tenth rib.r",
+   "nameBase": "Costal cartilage of tenth rib",
+   "latin": "Cartilago costae decimae costae",
+   "side": "right",
+   "group": "ribcage",
+   "sourceGroup": "Thoracic skeleton",
+   "sourceParent": "Costal cartilages",
+   "kind": "cartilage",
+   "trisOriginal": 1524,
+   "tris": 380,
+   "center": [
+    -0.104,
+    1.0809,
+    0.0499
+   ]
+  },
+  {
+   "id": "costal_cartilage_of_ninth_rib_r",
+   "name": "Costal cartilage of ninth rib.r",
+   "nameBase": "Costal cartilage of ninth rib",
+   "latin": "Costa cartilago nonae costae",
+   "side": "right",
+   "group": "ribcage",
+   "sourceGroup": "Thoracic skeleton",
+   "sourceParent": "Costal cartilages",
+   "kind": "cartilage",
+   "trisOriginal": 1964,
+   "tris": 490,
+   "center": [
+    -0.0959,
+    1.115,
+    0.0635
+   ]
+  },
+  {
+   "id": "clavicle_r",
+   "name": "Clavicle.r",
+   "nameBase": "Clavicle",
+   "latin": "Clavicula",
+   "side": "right",
+   "group": "arm",
+   "sourceGroup": "Bones of upper limb",
+   "sourceParent": "Bones of pectoral girdle",
+   "kind": "bone",
+   "trisOriginal": 1550,
+   "tris": 386,
+   "center": [
+    -0.0828,
+    1.4072,
+    -0.0009
+   ]
+  },
+  {
+   "id": "humerus_r",
+   "name": "Humerus.r",
+   "nameBase": "Humerus",
+   "latin": "Humerus",
+   "side": "right",
+   "group": "arm",
+   "sourceGroup": "Bones of upper limb",
+   "sourceParent": "Bones of free part of upper limb",
+   "kind": "bone",
+   "trisOriginal": 4280,
+   "tris": 1070,
+   "center": [
+    -0.1967,
+    1.2458,
+    -0.0274
+   ]
+  },
+  {
+   "id": "patella_r",
+   "name": "Patella.r",
+   "nameBase": "Patella",
+   "latin": "Patella",
+   "side": "right",
+   "group": "pelvis_leg",
+   "sourceGroup": "Bones of lower limb",
+   "sourceParent": "Bones of free part of lower limb",
+   "kind": "bone",
+   "trisOriginal": 276,
+   "tris": 118,
+   "center": [
+    -0.0844,
+    0.4443,
+    0.0073
+   ]
+  },
+  {
+   "id": "talus_r",
+   "name": "Talus.r",
+   "nameBase": "Talus",
+   "latin": "Os tali",
+   "side": "right",
+   "group": "pelvis_leg",
+   "sourceGroup": "Bones of lower limb",
+   "sourceParent": "Tarsal bones",
+   "kind": "bone",
+   "trisOriginal": 1350,
+   "tris": 336,
+   "center": [
+    -0.0747,
+    0.0677,
+    -0.0366
+   ]
+  },
+  {
+   "id": "calcaneus_r",
+   "name": "Calcaneus.r",
+   "nameBase": "Calcaneus",
+   "latin": "Calcaneus",
+   "side": "right",
+   "group": "pelvis_leg",
+   "sourceGroup": "Bones of lower limb",
+   "sourceParent": "Tarsal bones",
+   "kind": "bone",
+   "trisOriginal": 1448,
+   "tris": 362,
+   "center": [
+    -0.0785,
+    0.037,
+    -0.0537
+   ]
+  },
+  {
+   "id": "navicular_bone_r",
+   "name": "Navicular bone.r",
+   "nameBase": "Navicular bone",
+   "latin": "Os naviculare",
+   "side": "right",
+   "group": "pelvis_leg",
+   "sourceGroup": "Bones of lower limb",
+   "sourceParent": "Tarsal bones",
+   "kind": "bone",
+   "trisOriginal": 732,
+   "tris": 182,
+   "center": [
+    -0.073,
+    0.0622,
+    -0.0031
+   ]
+  },
+  {
+   "id": "cuboid_bone_r",
+   "name": "Cuboid bone.r",
+   "nameBase": "Cuboid bone",
+   "latin": "Os cuboideum",
+   "side": "right",
+   "group": "pelvis_leg",
+   "sourceGroup": "Bones of lower limb",
+   "sourceParent": "Tarsal bones",
+   "kind": "bone",
+   "trisOriginal": 998,
+   "tris": 248,
+   "center": [
+    -0.0956,
+    0.0443,
+    -0.0064
+   ]
+  },
+  {
+   "id": "intermediate_cuneiform_bone_r",
+   "name": "Intermediate cuneiform bone.r",
+   "nameBase": "Intermediate cuneiform bone",
+   "latin": "Os cuneiforme intermedium",
+   "side": "right",
+   "group": "pelvis_leg",
+   "sourceGroup": "Bones of lower limb",
+   "sourceParent": "Tarsal bones",
+   "kind": "bone",
+   "trisOriginal": 444,
+   "tris": 118,
+   "center": [
+    -0.0836,
+    0.0587,
+    0.0113
+   ]
+  },
+  {
+   "id": "lateral_cuneiform_bone_r",
+   "name": "Lateral cuneiform bone.r",
+   "nameBase": "Lateral cuneiform bone",
+   "latin": "Os cuneiforme laterale",
+   "side": "right",
+   "group": "pelvis_leg",
+   "sourceGroup": "Bones of lower limb",
+   "sourceParent": "Tarsal bones",
+   "kind": "bone",
+   "trisOriginal": 638,
+   "tris": 158,
+   "center": [
+    -0.0934,
+    0.0537,
+    0.007
+   ]
+  },
+  {
+   "id": "medial_cuneiform_bone_r",
+   "name": "Medial cuneiform bone.r",
+   "nameBase": "Medial cuneiform bone",
+   "latin": "Os cuneiforme mediale",
+   "side": "right",
+   "group": "pelvis_leg",
+   "sourceGroup": "Bones of lower limb",
+   "sourceParent": "Tarsal bones",
+   "kind": "bone",
+   "trisOriginal": 992,
+   "tris": 248,
+   "center": [
+    -0.0706,
+    0.0516,
+    0.0155
+   ]
+  },
+  {
+   "id": "first_metatarsal_bone_r",
+   "name": "First metatarsal bone.r",
+   "nameBase": "First metatarsal bone",
+   "latin": "Os primum metatarsi",
+   "side": "right",
+   "group": "pelvis_leg",
+   "sourceGroup": "Bones of lower limb",
+   "sourceParent": "Metatarsal bones",
+   "kind": "bone",
+   "trisOriginal": 1088,
+   "tris": 272,
+   "center": [
+    -0.0712,
+    0.0371,
+    0.0526
+   ]
+  },
+  {
+   "id": "fifth_metatarsal_bone_r",
+   "name": "Fifth metatarsal bone.r",
+   "nameBase": "Fifth metatarsal bone",
+   "latin": "Os quintum metatarsi",
+   "side": "right",
+   "group": "pelvis_leg",
+   "sourceGroup": "Bones of lower limb",
+   "sourceParent": "Metatarsal bones",
+   "kind": "bone",
+   "trisOriginal": 894,
+   "tris": 222,
+   "center": [
+    -0.1194,
+    0.0255,
+    0.0228
+   ]
+  },
+  {
+   "id": "second_metatarsal_bone_r",
+   "name": "Second metatarsal bone.r",
+   "nameBase": "Second metatarsal bone",
+   "latin": "Os secundum metatarsi",
+   "side": "right",
+   "group": "pelvis_leg",
+   "sourceGroup": "Bones of lower limb",
+   "sourceParent": "Metatarsal bones",
+   "kind": "bone",
+   "trisOriginal": 690,
+   "tris": 172,
+   "center": [
+    -0.0894,
+    0.0385,
+    0.0499
+   ]
+  },
+  {
+   "id": "third_metatarsal_bone_r",
+   "name": "Third metatarsal bone.r",
+   "nameBase": "Third metatarsal bone",
+   "latin": "Os tertium metatarsi",
+   "side": "right",
+   "group": "pelvis_leg",
+   "sourceGroup": "Bones of lower limb",
+   "sourceParent": "Metatarsal bones",
+   "kind": "bone",
+   "trisOriginal": 814,
+   "tris": 202,
+   "center": [
+    -0.1007,
+    0.0356,
+    0.0474
+   ]
+  },
+  {
+   "id": "fourth_metatarsal_bone_r",
+   "name": "Fourth metatarsal bone.r",
+   "nameBase": "Fourth metatarsal bone",
+   "latin": "Os quatum metatarsi",
+   "side": "right",
+   "group": "pelvis_leg",
+   "sourceGroup": "Bones of lower limb",
+   "sourceParent": "Metatarsal bones",
+   "kind": "bone",
+   "trisOriginal": 834,
+   "tris": 208,
+   "center": [
+    -0.1093,
+    0.0309,
+    0.0379
+   ]
+  },
+  {
+   "id": "distal_phalanx_of_fifth_finger_of_foot_r",
+   "name": "Distal phalanx of fifth finger of foot.r",
+   "nameBase": "Distal phalanx of fifth finger of foot",
+   "latin": "Phalanx distalis quintum digitorum pedis",
+   "side": "right",
+   "group": "pelvis_leg",
+   "sourceGroup": "Bones of lower limb",
+   "sourceParent": "Phalanges of foot",
+   "kind": "bone",
+   "trisOriginal": 236,
+   "tris": 120,
+   "center": [
+    -0.1425,
+    0.012,
+    0.091
+   ]
+  },
+  {
+   "id": "distal_phalanx_of_first_finger_of_foot_r",
+   "name": "Distal phalanx of first finger of foot.r",
+   "nameBase": "Distal phalanx of first finger of foot",
+   "latin": "Phalanx distalis primum digitorum pedis",
+   "side": "right",
+   "group": "pelvis_leg",
+   "sourceGroup": "Bones of lower limb",
+   "sourceParent": "Phalanges of foot",
+   "kind": "bone",
+   "trisOriginal": 466,
+   "tris": 120,
+   "center": [
+    -0.0801,
+    0.0157,
+    0.1212
+   ]
+  },
+  {
+   "id": "distal_phalanx_of_fourth_finger_of_foot_r",
+   "name": "Distal phalanx of fourth finger of foot.r",
+   "nameBase": "Distal phalanx of fourth finger of foot",
+   "latin": "Phalanx distalis quartum digitorum pedis",
+   "side": "right",
+   "group": "pelvis_leg",
+   "sourceGroup": "Bones of lower limb",
+   "sourceParent": "Phalanges of foot",
+   "kind": "bone",
+   "trisOriginal": 278,
+   "tris": 118,
+   "center": [
+    -0.1322,
+    0.0129,
+    0.1096
+   ]
+  },
+  {
+   "id": "distal_phalanx_of_second_finger_of_foot_r",
+   "name": "Distal phalanx of second finger of foot.r",
+   "nameBase": "Distal phalanx of second finger of foot",
+   "latin": "Phalanx distalis secundum digitorum pedis",
+   "side": "right",
+   "group": "pelvis_leg",
+   "sourceGroup": "Bones of lower limb",
+   "sourceParent": "Phalanges of foot",
+   "kind": "bone",
+   "trisOriginal": 236,
+   "tris": 120,
+   "center": [
+    -0.1038,
+    0.0133,
+    0.1305
+   ]
+  },
+  {
+   "id": "distal_phalanx_of_third_finger_of_foot_r",
+   "name": "Distal phalanx of third finger of foot.r",
+   "nameBase": "Distal phalanx of third finger of foot",
+   "latin": "Phalanx distalis tertium digitorum pedis",
+   "side": "right",
+   "group": "pelvis_leg",
+   "sourceGroup": "Bones of lower limb",
+   "sourceParent": "Phalanges of foot",
+   "kind": "bone",
+   "trisOriginal": 318,
+   "tris": 120,
+   "center": [
+    -0.1188,
+    0.0126,
+    0.1243
+   ]
+  },
+  {
+   "id": "middle_phalanx_of_second_finger_of_foot_r",
+   "name": "Middle phalanx of second finger of foot.r",
+   "nameBase": "Middle phalanx of second finger of foot",
+   "latin": "Phalanx media secundum digitorum pedis",
+   "side": "right",
+   "group": "pelvis_leg",
+   "sourceGroup": "Bones of lower limb",
+   "sourceParent": "Phalanges of foot",
+   "kind": "bone",
+   "trisOriginal": 382,
+   "tris": 120,
+   "center": [
+    -0.101,
+    0.0164,
+    0.1178
+   ]
+  },
+  {
+   "id": "middle_phalanx_of_third_finger_of_foot_r",
+   "name": "Middle phalanx of third finger of foot.r",
+   "nameBase": "Middle phalanx of third finger of foot",
+   "latin": "Phalanx media tertium digitorum pedis",
+   "side": "right",
+   "group": "pelvis_leg",
+   "sourceGroup": "Bones of lower limb",
+   "sourceParent": "Phalanges of foot",
+   "kind": "bone",
+   "trisOriginal": 400,
+   "tris": 120,
+   "center": [
+    -0.1161,
+    0.0151,
+    0.1121
+   ]
+  },
+  {
+   "id": "middle_phalanx_of_fourth_finger_of_foot_r",
+   "name": "Middle phalanx of fourth finger of foot.r",
+   "nameBase": "Middle phalanx of fourth finger of foot",
+   "latin": "Phalanx media quartum digitorum pedis",
+   "side": "right",
+   "group": "pelvis_leg",
+   "sourceGroup": "Bones of lower limb",
+   "sourceParent": "Phalanges of foot",
+   "kind": "bone",
+   "trisOriginal": 448,
+   "tris": 120,
+   "center": [
+    -0.1299,
+    0.014,
+    0.0993
+   ]
+  },
+  {
+   "id": "middle_phalanx_of_fifth_finger_of_foot_r",
+   "name": "Middle phalanx of fifth finger of foot.r",
+   "nameBase": "Middle phalanx of fifth finger of foot",
+   "latin": "Phalanx media quintum digitorum pedis",
+   "side": "right",
+   "group": "pelvis_leg",
+   "sourceGroup": "Bones of lower limb",
+   "sourceParent": "Phalanges of foot",
+   "kind": "bone",
+   "trisOriginal": 216,
+   "tris": 120,
+   "center": [
+    -0.1411,
+    0.0129,
+    0.0837
+   ]
+  },
+  {
+   "id": "proximal_phalanx_of_first_finger_of_foot_r",
+   "name": "Proximal phalanx of first finger of foot.r",
+   "nameBase": "Proximal phalanx of first finger of foot",
+   "latin": "Phalanx proximalis primum digitorum pedis",
+   "side": "right",
+   "group": "pelvis_leg",
+   "sourceGroup": "Bones of lower limb",
+   "sourceParent": "Phalanges of foot",
+   "kind": "bone",
+   "trisOriginal": 532,
+   "tris": 132,
+   "center": [
+    -0.074,
+    0.0202,
+    0.0972
+   ]
+  },
+  {
+   "id": "proximal_phalanx_of_second_finger_of_foot_r",
+   "name": "Proximal phalanx of second finger of foot.r",
+   "nameBase": "Proximal phalanx of second finger of foot",
+   "latin": "Phalanx proximalis secundum digitorum pedis",
+   "side": "right",
+   "group": "pelvis_leg",
+   "sourceGroup": "Bones of lower limb",
+   "sourceParent": "Phalanges of foot",
+   "kind": "bone",
+   "trisOriginal": 426,
+   "tris": 120,
+   "center": [
+    -0.0955,
+    0.0195,
+    0.0971
+   ]
+  },
+  {
+   "id": "proximal_phalanx_of_third_finger_of_foot_r",
+   "name": "Proximal phalanx of third finger of foot.r",
+   "nameBase": "Proximal phalanx of third finger of foot",
+   "latin": "Phalanx proximalis tertium digitorum pedis",
+   "side": "right",
+   "group": "pelvis_leg",
+   "sourceGroup": "Bones of lower limb",
+   "sourceParent": "Phalanges of foot",
+   "kind": "bone",
+   "trisOriginal": 460,
+   "tris": 120,
+   "center": [
+    -0.1106,
+    0.0181,
+    0.0912
+   ]
+  },
+  {
+   "id": "proximal_phalanx_of_fourth_finger_of_foot_r",
+   "name": "Proximal phalanx of fourth finger of foot.r",
+   "nameBase": "Proximal phalanx of fourth finger of foot",
+   "latin": "Phalanx proximalis quartum digitorum pedis",
+   "side": "right",
+   "group": "pelvis_leg",
+   "sourceGroup": "Bones of lower limb",
+   "sourceParent": "Phalanges of foot",
+   "kind": "bone",
+   "trisOriginal": 460,
+   "tris": 120,
+   "center": [
+    -0.1232,
+    0.0168,
+    0.0815
+   ]
+  },
+  {
+   "id": "proximal_phalanx_of_fifth_finger_of_foot_r",
+   "name": "Proximal phalanx of fifth finger of foot.r",
+   "nameBase": "Proximal phalanx of fifth finger of foot",
+   "latin": "Phalanx proximalis quintum digitorum pedis",
+   "side": "right",
+   "group": "pelvis_leg",
+   "sourceGroup": "Bones of lower limb",
+   "sourceParent": "Phalanges of foot",
+   "kind": "bone",
+   "trisOriginal": 516,
+   "tris": 128,
+   "center": [
+    -0.1355,
+    0.0149,
+    0.0684
+   ]
+  },
+  {
+   "id": "sesamoid_bones_of_foot_r",
+   "name": "Sesamoid bones of foot.r",
+   "nameBase": "Sesamoid bones of foot",
+   "latin": "Ossa sesamoidea pedis",
+   "side": "right",
+   "group": "pelvis_leg",
+   "sourceGroup": "Bones of lower limb",
+   "sourceParent": "Bones of foot",
+   "kind": "bone",
+   "trisOriginal": 290,
+   "tris": 120,
+   "center": [
+    -0.0717,
+    0.0146,
+    0.0705
+   ]
+  },
+  {
+   "id": "distal_phalanx_of_first_finger_of_hand_r",
+   "name": "Distal phalanx of first finger of hand.r",
+   "nameBase": "Distal phalanx of first finger of hand",
+   "latin": "Phalanx distalis primum digitorum manus",
+   "side": "right",
+   "group": "arm",
+   "sourceGroup": "Bones of upper limb",
+   "sourceParent": "Bones of free part of upper limb",
+   "kind": "bone",
+   "trisOriginal": 222,
+   "tris": 118,
+   "center": [
+    -0.3276,
+    0.7789,
+    0.0658
+   ]
+  },
+  {
+   "id": "distal_phalanx_of_second_finger_of_hand_r",
+   "name": "Distal phalanx of second finger of hand.r",
+   "nameBase": "Distal phalanx of second finger of hand",
+   "latin": "Phalanx distalis secundum digitorum manus",
+   "side": "right",
+   "group": "arm",
+   "sourceGroup": "Bones of upper limb",
+   "sourceParent": "Bones of free part of upper limb",
+   "kind": "bone",
+   "trisOriginal": 250,
+   "tris": 120,
+   "center": [
+    -0.3164,
+    0.7149,
+    0.0791
+   ]
+  },
+  {
+   "id": "distal_phalanx_of_third_finger_of_hand_r",
+   "name": "Distal phalanx of third finger of hand.r",
+   "nameBase": "Distal phalanx of third finger of hand",
+   "latin": "Phalanx distalis tertium digitorum manus",
+   "side": "right",
+   "group": "arm",
+   "sourceGroup": "Bones of upper limb",
+   "sourceParent": "Bones of free part of upper limb",
+   "kind": "bone",
+   "trisOriginal": 192,
+   "tris": 120,
+   "center": [
+    -0.2852,
+    0.7056,
+    0.0881
+   ]
+  },
+  {
+   "id": "distal_phalanx_of_fourth_finger_of_hand_r",
+   "name": "Distal phalanx of fourth finger of hand.r",
+   "nameBase": "Distal phalanx of fourth finger of hand",
+   "latin": "Phalanx distalis quartum digitorum manus",
+   "side": "right",
+   "group": "arm",
+   "sourceGroup": "Bones of upper limb",
+   "sourceParent": "Bones of free part of upper limb",
+   "kind": "bone",
+   "trisOriginal": 134,
+   "tris": 120,
+   "center": [
+    -0.2576,
+    0.7156,
+    0.0878
+   ]
+  },
+  {
+   "id": "distal_phalanx_of_fifth_finger_of_hand_r",
+   "name": "Distal phalanx of fifth finger of hand.r",
+   "nameBase": "Distal phalanx of fifth finger of hand",
+   "latin": "Phalanx distalis quintum digitorum manus",
+   "side": "right",
+   "group": "arm",
+   "sourceGroup": "Bones of upper limb",
+   "sourceParent": "Bones of free part of upper limb",
+   "kind": "bone",
+   "trisOriginal": 192,
+   "tris": 120,
+   "center": [
+    -0.2304,
+    0.7295,
+    0.0762
+   ]
+  },
+  {
+   "id": "middle_phalanx_of_second_finger_of_hand_r",
+   "name": "Middle phalanx of second finger of hand.r",
+   "nameBase": "Middle phalanx of second finger of hand",
+   "latin": "Phalanx media scundum digitorum manus",
+   "side": "right",
+   "group": "arm",
+   "sourceGroup": "Bones of upper limb",
+   "sourceParent": "Bones of free part of upper limb",
+   "kind": "bone",
+   "trisOriginal": 314,
+   "tris": 120,
+   "center": [
+    -0.3116,
+    0.7277,
+    0.062
+   ]
+  },
+  {
+   "id": "middle_phalanx_of_third_finger_of_hand_r",
+   "name": "Middle phalanx of third finger of hand.r",
+   "nameBase": "Middle phalanx of third finger of hand",
+   "latin": "Phalanx media tertium digitorum manus",
+   "side": "right",
+   "group": "arm",
+   "sourceGroup": "Bones of upper limb",
+   "sourceParent": "Bones of free part of upper limb",
+   "kind": "bone",
+   "trisOriginal": 360,
+   "tris": 120,
+   "center": [
+    -0.2824,
+    0.7214,
+    0.0699
+   ]
+  },
+  {
+   "id": "middle_phalanx_of_fourth_finger_of_hand_r",
+   "name": "Middle phalanx of fourth finger of hand.r",
+   "nameBase": "Middle phalanx of fourth finger of hand",
+   "latin": "Phalanx media quartum digitorum manus",
+   "side": "right",
+   "group": "arm",
+   "sourceGroup": "Bones of upper limb",
+   "sourceParent": "Bones of free part of upper limb",
+   "kind": "bone",
+   "trisOriginal": 446,
+   "tris": 118,
+   "center": [
+    -0.2568,
+    0.7283,
+    0.0692
+   ]
+  },
+  {
+   "id": "middle_phalanx_of_fifth_finger_of_hand_r",
+   "name": "Middle phalanx of fifth finger of hand.r",
+   "nameBase": "Middle phalanx of fifth finger of hand",
+   "latin": "Phalanx media quintum digitorum manus",
+   "side": "right",
+   "group": "arm",
+   "sourceGroup": "Bones of upper limb",
+   "sourceParent": "Bones of free part of upper limb",
+   "kind": "bone",
+   "trisOriginal": 292,
+   "tris": 120,
+   "center": [
+    -0.2321,
+    0.7444,
+    0.0636
+   ]
+  },
+  {
+   "id": "proximal_phalanx_of_first_finger_of_hand_r",
+   "name": "Proximal phalanx of first finger of hand.r",
+   "nameBase": "Proximal phalanx of first finger of hand",
+   "latin": "Phalanx proximalis primum digitorum manus",
+   "side": "right",
+   "group": "arm",
+   "sourceGroup": "Bones of upper limb",
+   "sourceParent": "Bones of free part of upper limb",
+   "kind": "bone",
+   "trisOriginal": 328,
+   "tris": 120,
+   "center": [
+    -0.3188,
+    0.8002,
+    0.0539
+   ]
+  },
+  {
+   "id": "proximal_phalanx_of_second_finger_of_hand_r",
+   "name": "Proximal phalanx of second finger of hand.r",
+   "nameBase": "Proximal phalanx of second finger of hand",
+   "latin": "Phalanx proximalis secundum digitorum manus",
+   "side": "right",
+   "group": "arm",
+   "sourceGroup": "Bones of upper limb",
+   "sourceParent": "Bones of free part of upper limb",
+   "kind": "bone",
+   "trisOriginal": 414,
+   "tris": 118,
+   "center": [
+    -0.3013,
+    0.7518,
+    0.0453
+   ]
+  },
+  {
+   "id": "proximal_phalanx_of_third_finger_of_hand_r",
+   "name": "Proximal phalanx of third finger of hand.r",
+   "nameBase": "Proximal phalanx of third finger of hand",
+   "latin": "Phalanx proximalis tertium digitorum manus",
+   "side": "right",
+   "group": "arm",
+   "sourceGroup": "Bones of upper limb",
+   "sourceParent": "Bones of free part of upper limb",
+   "kind": "bone",
+   "trisOriginal": 440,
+   "tris": 120,
+   "center": [
+    -0.2771,
+    0.7519,
+    0.0497
+   ]
+  },
+  {
+   "id": "proximal_phalanx_of_fourth_finger_of_hand_r",
+   "name": "Proximal phalanx of fourth finger of hand.r",
+   "nameBase": "Proximal phalanx of fourth finger of hand",
+   "latin": "Phalanx proximalis quartum digitorum manus",
+   "side": "right",
+   "group": "arm",
+   "sourceGroup": "Bones of upper limb",
+   "sourceParent": "Bones of free part of upper limb",
+   "kind": "bone",
+   "trisOriginal": 368,
+   "tris": 120,
+   "center": [
+    -0.2552,
+    0.7569,
+    0.0487
+   ]
+  },
+  {
+   "id": "proximal_phalanx_of_fifth_finger_of_hand_r",
+   "name": "Proximal phalanx of fifth finger of hand.r",
+   "nameBase": "Proximal phalanx of fifth finger of hand",
+   "latin": "Phalanx proximalis quintum digitorum manus",
+   "side": "right",
+   "group": "arm",
+   "sourceGroup": "Bones of upper limb",
+   "sourceParent": "Bones of free part of upper limb",
+   "kind": "bone",
+   "trisOriginal": 560,
+   "tris": 140,
+   "center": [
+    -0.2368,
+    0.7674,
+    0.049
+   ]
+  },
+  {
+   "id": "first_metacarpal_bone_r",
+   "name": "First metacarpal bone.r",
+   "nameBase": "First metacarpal bone",
+   "latin": "Os primum metarcapi",
+   "side": "right",
+   "group": "arm",
+   "sourceGroup": "Bones of upper limb",
+   "sourceParent": "Bones of free part of upper limb",
+   "kind": "bone",
+   "trisOriginal": 682,
+   "tris": 170,
+   "center": [
+    -0.3005,
+    0.8286,
+    0.0383
+   ]
+  },
+  {
+   "id": "second_metacarpal_bone_r",
+   "name": "Second metacarpal bone.r",
+   "nameBase": "Second metacarpal bone",
+   "latin": "Os secundum metacarpi",
+   "side": "right",
+   "group": "arm",
+   "sourceGroup": "Bones of upper limb",
+   "sourceParent": "Bones of free part of upper limb",
+   "kind": "bone",
+   "trisOriginal": 764,
+   "tris": 190,
+   "center": [
+    -0.2863,
+    0.8018,
+    0.0293
+   ]
+  },
+  {
+   "id": "third_metacarpal_bone_r",
+   "name": "Third metacarpal bone.r",
+   "nameBase": "Third metacarpal bone",
+   "latin": "Os tertium metacarpi",
+   "side": "right",
+   "group": "arm",
+   "sourceGroup": "Bones of upper limb",
+   "sourceParent": "Bones of free part of upper limb",
+   "kind": "bone",
+   "trisOriginal": 708,
+   "tris": 176,
+   "center": [
+    -0.271,
+    0.8019,
+    0.0269
+   ]
+  },
+  {
+   "id": "fourth_metacarpal_bone_r",
+   "name": "Fourth metacarpal bone.r",
+   "nameBase": "Fourth metacarpal bone",
+   "latin": "Os quartum metacarpi",
+   "side": "right",
+   "group": "arm",
+   "sourceGroup": "Bones of upper limb",
+   "sourceParent": "Bones of free part of upper limb",
+   "kind": "bone",
+   "trisOriginal": 642,
+   "tris": 160,
+   "center": [
+    -0.2557,
+    0.8042,
+    0.0283
+   ]
+  },
+  {
+   "id": "fifth_metacarpal_bone_r",
+   "name": "Fifth metacarpal bone.r",
+   "nameBase": "Fifth metacarpal bone",
+   "latin": "Os quintum metacarpi",
+   "side": "right",
+   "group": "arm",
+   "sourceGroup": "Bones of upper limb",
+   "sourceParent": "Bones of free part of upper limb",
+   "kind": "bone",
+   "trisOriginal": 512,
+   "tris": 128,
+   "center": [
+    -0.243,
+    0.8086,
+    0.0317
+   ]
+  },
+  {
+   "id": "capitate_bone_r",
+   "name": "Capitate bone.r",
+   "nameBase": "Capitate bone",
+   "latin": "Os capitatum",
+   "side": "right",
+   "group": "arm",
+   "sourceGroup": "Bones of upper limb",
+   "sourceParent": "Bones of free part of upper limb",
+   "kind": "bone",
+   "trisOriginal": 472,
+   "tris": 120,
+   "center": [
+    -0.2649,
+    0.8436,
+    0.018
+   ]
+  },
+  {
+   "id": "hamate_bone_r",
+   "name": "Hamate bone.r",
+   "nameBase": "Hamate bone",
+   "latin": "Os hamatum",
+   "side": "right",
+   "group": "arm",
+   "sourceGroup": "Bones of upper limb",
+   "sourceParent": "Bones of free part of upper limb",
+   "kind": "bone",
+   "trisOriginal": 536,
+   "tris": 134,
+   "center": [
+    -0.2523,
+    0.841,
+    0.0218
+   ]
+  },
+  {
+   "id": "lunate_bone_r",
+   "name": "Lunate bone.r",
+   "nameBase": "Lunate bone",
+   "latin": "Os lunatum",
+   "side": "right",
+   "group": "arm",
+   "sourceGroup": "Bones of upper limb",
+   "sourceParent": "Bones of free part of upper limb",
+   "kind": "bone",
+   "trisOriginal": 2088,
+   "tris": 522,
+   "center": [
+    -0.2525,
+    0.8542,
+    0.0178
+   ]
+  },
+  {
+   "id": "pisiform_bone_r",
+   "name": "Pisiform bone.r",
+   "nameBase": "Pisiform bone",
+   "latin": "Os pisiforme",
+   "side": "right",
+   "group": "arm",
+   "sourceGroup": "Bones of upper limb",
+   "sourceParent": "Bones of free part of upper limb",
+   "kind": "bone",
+   "trisOriginal": 1668,
+   "tris": 416,
+   "center": [
+    -0.2439,
+    0.8458,
+    0.0321
+   ]
+  },
+  {
+   "id": "scaphoid_bone_r",
+   "name": "Scaphoid bone.r",
+   "nameBase": "Scaphoid bone",
+   "latin": "Os scaphoideum",
+   "side": "right",
+   "group": "arm",
+   "sourceGroup": "Bones of upper limb",
+   "sourceParent": "Bones of free part of upper limb",
+   "kind": "bone",
+   "trisOriginal": 390,
+   "tris": 120,
+   "center": [
+    -0.2698,
+    0.8546,
+    0.0181
+   ]
+  },
+  {
+   "id": "trapezium_bone_r",
+   "name": "Trapezium bone.r",
+   "nameBase": "Trapezium bone",
+   "latin": "Os trapezium",
+   "side": "right",
+   "group": "arm",
+   "sourceGroup": "Bones of upper limb",
+   "sourceParent": "Bones of free part of upper limb",
+   "kind": "bone",
+   "trisOriginal": 500,
+   "tris": 124,
+   "center": [
+    -0.2822,
+    0.8461,
+    0.0254
+   ]
+  },
+  {
+   "id": "trapezoid_bone_r",
+   "name": "Trapezoid bone.r",
+   "nameBase": "Trapezoid bone",
+   "latin": "Os trapezoideum",
+   "side": "right",
+   "group": "arm",
+   "sourceGroup": "Bones of upper limb",
+   "sourceParent": "Bones of free part of upper limb",
+   "kind": "bone",
+   "trisOriginal": 364,
+   "tris": 120,
+   "center": [
+    -0.2765,
+    0.8391,
+    0.02
+   ]
+  },
+  {
+   "id": "triquetrum_bone_r",
+   "name": "Triquetrum bone.r",
+   "nameBase": "Triquetrum bone",
+   "latin": "Os triquetrum",
+   "side": "right",
+   "group": "arm",
+   "sourceGroup": "Bones of upper limb",
+   "sourceParent": "Bones of free part of upper limb",
+   "kind": "bone",
+   "trisOriginal": 176,
+   "tris": 120,
+   "center": [
+    -0.2452,
+    0.846,
+    0.0214
+   ]
+  },
+  {
+   "id": "axis_c2",
+   "name": "Axis (C2)",
+   "nameBase": "Axis (C2)",
+   "latin": "Axis (C2)",
+   "side": null,
+   "group": "spine",
+   "sourceGroup": "Vertebral column",
+   "sourceParent": "Cervical vertebrae",
+   "kind": "bone",
+   "trisOriginal": 2334,
+   "tris": 582,
+   "center": [
+    0.0,
+    1.53,
+    -0.026
+   ]
+  },
+  {
+   "id": "scapula_r",
+   "name": "Scapula.r",
+   "nameBase": "Scapula",
+   "latin": "Scapula",
+   "side": "right",
+   "group": "arm",
+   "sourceGroup": "Bones of upper limb",
+   "sourceParent": "Bones of pectoral girdle",
+   "kind": "bone",
+   "trisOriginal": 25326,
+   "tris": 6330,
+   "center": [
+    -0.1171,
+    1.3361,
+    -0.0558
+   ]
+  },
+  {
+   "id": "radius_r",
+   "name": "Radius.r",
+   "nameBase": "Radius",
+   "latin": "Radius",
+   "side": "right",
+   "group": "arm",
+   "sourceGroup": "Bones of upper limb",
+   "sourceParent": "Bones of free part of upper limb",
+   "kind": "bone",
+   "trisOriginal": 784,
+   "tris": 196,
+   "center": [
+    -0.2578,
+    0.9748,
+    -0.0076
+   ]
+  },
+  {
+   "id": "ulna_r",
+   "name": "Ulna.r",
+   "nameBase": "Ulna",
+   "latin": "Ulna",
+   "side": "right",
+   "group": "arm",
+   "sourceGroup": "Bones of upper limb",
+   "sourceParent": "Bones of free part of upper limb",
+   "kind": "bone",
+   "trisOriginal": 904,
+   "tris": 226,
+   "center": [
+    -0.2294,
+    0.9833,
+    -0.0188
+   ]
+  },
+  {
+   "id": "femur_r",
+   "name": "Femur.r",
+   "nameBase": "Femur",
+   "latin": "Os femoris",
+   "side": "right",
+   "group": "pelvis_leg",
+   "sourceGroup": "Bones of lower limb",
+   "sourceParent": "Bones of free part of lower limb",
+   "kind": "bone",
+   "trisOriginal": 3794,
+   "tris": 948,
+   "center": [
+    -0.0902,
+    0.6571,
+    -0.0203
+   ]
+  },
+  {
+   "id": "hip_bone_r",
+   "name": "Hip bone.r",
+   "nameBase": "Hip bone",
+   "latin": "Os coxae",
+   "side": "right",
+   "group": "pelvis_leg",
+   "sourceGroup": "Bones of lower limb",
+   "sourceParent": "Bones of pelvic girdle",
+   "kind": "bone",
+   "trisOriginal": 3788,
+   "tris": 946,
+   "center": [
+    -0.0689,
+    0.9046,
+    -0.0154
+   ]
+  },
+  {
+   "id": "tibia_r",
+   "name": "Tibia.r",
+   "nameBase": "Tibia",
+   "latin": "Tibia",
+   "side": "right",
+   "group": "pelvis_leg",
+   "sourceGroup": "Bones of lower limb",
+   "sourceParent": "Bones of free part of lower limb",
+   "kind": "bone",
+   "trisOriginal": 1670,
+   "tris": 416,
+   "center": [
+    -0.0766,
+    0.2542,
+    -0.0289
+   ]
+  },
+  {
+   "id": "fibula_r",
+   "name": "Fibula.r",
+   "nameBase": "Fibula",
+   "latin": "Fibula",
+   "side": "right",
+   "group": "pelvis_leg",
+   "sourceGroup": "Bones of lower limb",
+   "sourceParent": "Bones of free part of lower limb",
+   "kind": "bone",
+   "trisOriginal": 1264,
+   "tris": 316,
+   "center": [
+    -0.1067,
+    0.2365,
+    -0.0432
+   ]
+  },
+  {
+   "id": "sacrum",
+   "name": "Sacrum",
+   "nameBase": "Sacrum",
+   "latin": "Os sacrum",
+   "side": null,
+   "group": "spine",
+   "sourceGroup": "Vertebral column",
+   "sourceParent": "Vertebral column",
+   "kind": "bone",
+   "trisOriginal": 11676,
+   "tris": 2919,
+   "center": [
+    -0.0,
+    0.9233,
+    -0.0493
+   ]
+  },
+  {
+   "id": "temporal_bone_l",
+   "name": "Temporal bone.l",
+   "nameBase": "Temporal bone",
+   "latin": "Os temporale",
+   "side": "left",
+   "group": "skull",
+   "sourceGroup": "Cranium",
+   "sourceParent": "Bones of cranium",
+   "kind": "bone",
+   "trisOriginal": 14094,
+   "tris": 3522,
+   "center": [
+    0.041,
+    1.5859,
+    -0.0034
+   ]
+  },
+  {
+   "id": "inferior_nasal_concha_bone_l",
+   "name": "Inferior nasal concha bone.l",
+   "nameBase": "Inferior nasal concha bone",
+   "latin": "Concha nasalis inferior",
+   "side": "left",
+   "group": "skull",
+   "sourceGroup": "Cranium",
+   "sourceParent": "Bones of cranium",
+   "kind": "bone",
+   "trisOriginal": 476,
+   "tris": 120,
+   "center": [
+    0.0097,
+    1.5634,
+    0.0581
+   ]
+  },
+  {
+   "id": "lacrimal_bone_l",
+   "name": "Lacrimal bone.l",
+   "nameBase": "Lacrimal bone",
+   "latin": "Os lacrimale",
+   "side": "left",
+   "group": "skull",
+   "sourceGroup": "Cranium",
+   "sourceParent": "Bones of cranium",
+   "kind": "bone",
+   "trisOriginal": 588,
+   "tris": 146,
+   "center": [
+    0.0118,
+    1.5857,
+    0.0689
+   ]
+  },
+  {
+   "id": "nasal_bone_l",
+   "name": "Nasal bone.l",
+   "nameBase": "Nasal bone",
+   "latin": "Os nasale",
+   "side": "left",
+   "group": "skull",
+   "sourceGroup": "Cranium",
+   "sourceParent": "Bones of cranium",
+   "kind": "bone",
+   "trisOriginal": 292,
+   "tris": 120,
+   "center": [
+    0.0042,
+    1.5894,
+    0.0898
+   ]
+  },
+  {
+   "id": "vomer",
+   "name": "Vomer",
+   "nameBase": "Vomer",
+   "latin": "Vomer",
+   "side": null,
+   "group": "skull",
+   "sourceGroup": "Cranium",
+   "sourceParent": "Bones of cranium",
+   "kind": "bone",
+   "trisOriginal": 1022,
+   "tris": 254,
+   "center": [
+    0.0,
+    1.5689,
+    0.0515
+   ]
+  },
+  {
+   "id": "maxilla_l",
+   "name": "Maxilla.l",
+   "nameBase": "Maxilla",
+   "latin": "Maxilla",
+   "side": "left",
+   "group": "skull",
+   "sourceGroup": "Cranium",
+   "sourceParent": "Bones of cranium",
+   "kind": "bone",
+   "trisOriginal": 4798,
+   "tris": 1198,
+   "center": [
+    0.0229,
+    1.5713,
+    0.067
+   ]
+  },
+  {
+   "id": "palatine_bone_l",
+   "name": "Palatine bone.l",
+   "nameBase": "Palatine bone",
+   "latin": "Os palatinum",
+   "side": "left",
+   "group": "skull",
+   "sourceGroup": "Cranium",
+   "sourceParent": "Bones of cranium",
+   "kind": "bone",
+   "trisOriginal": 1460,
+   "tris": 364,
+   "center": [
+    0.0139,
+    1.5641,
+    0.0424
+   ]
+  },
+  {
+   "id": "zygomatic_bone_l",
+   "name": "Zygomatic bone.l",
+   "nameBase": "Zygomatic bone",
+   "latin": "Os zygomaticum",
+   "side": "left",
+   "group": "skull",
+   "sourceGroup": "Cranium",
+   "sourceParent": "Bones of cranium",
+   "kind": "bone",
+   "trisOriginal": 1328,
+   "tris": 332,
+   "center": [
+    0.047,
+    1.5811,
+    0.0522
+   ]
+  },
+  {
+   "id": "upper_medial_incisor_l",
+   "name": "Upper medial incisor.l",
+   "nameBase": "Upper medial incisor",
+   "latin": "Dens incisivus medialis superioris",
+   "side": "left",
+   "group": "skull",
+   "sourceGroup": "Teeth",
+   "sourceParent": "Anterior teeth",
+   "kind": "tooth",
+   "trisOriginal": 1368,
+   "tris": 342,
+   "center": [
+    0.0045,
+    1.5392,
+    0.0869
+   ]
+  },
+  {
+   "id": "upper_lateral_incisor_l",
+   "name": "Upper lateral incisor.l",
+   "nameBase": "Upper lateral incisor",
+   "latin": "Dens incisivus lateralis superioris",
+   "side": "left",
+   "group": "skull",
+   "sourceGroup": "Teeth",
+   "sourceParent": "Anterior teeth",
+   "kind": "tooth",
+   "trisOriginal": 1454,
+   "tris": 362,
+   "center": [
+    0.0112,
+    1.5397,
+    0.0846
+   ]
+  },
+  {
+   "id": "upper_canine_l",
+   "name": "Upper canine.l",
+   "nameBase": "Upper canine",
+   "latin": "Dens caninus superioris",
+   "side": "left",
+   "group": "skull",
+   "sourceGroup": "Teeth",
+   "sourceParent": "Anterior teeth",
+   "kind": "tooth",
+   "trisOriginal": 1470,
+   "tris": 366,
+   "center": [
+    0.0171,
+    1.5424,
+    0.0814
+   ]
+  },
+  {
+   "id": "lower_medial_incisor_l",
+   "name": "Lower medial incisor.l",
+   "nameBase": "Lower medial incisor",
+   "latin": "Dens incisivus medialis inferioris",
+   "side": "left",
+   "group": "skull",
+   "sourceGroup": "Teeth",
+   "sourceParent": "Anterior teeth",
+   "kind": "tooth",
+   "trisOriginal": 984,
+   "tris": 246,
+   "center": [
+    0.0032,
+    1.5151,
+    0.0796
+   ]
+  },
+  {
+   "id": "lower_lateral_incisor_l",
+   "name": "Lower lateral incisor.l",
+   "nameBase": "Lower lateral incisor",
+   "latin": "Dens incisivus lateralis inferioris",
+   "side": "left",
+   "group": "skull",
+   "sourceGroup": "Teeth",
+   "sourceParent": "Anterior teeth",
+   "kind": "tooth",
+   "trisOriginal": 1040,
+   "tris": 260,
+   "center": [
+    0.0081,
+    1.5152,
+    0.0796
+   ]
+  },
+  {
+   "id": "lower_canine_l",
+   "name": "Lower canine.l",
+   "nameBase": "Lower canine",
+   "latin": "Dens caninus inferioris",
+   "side": "left",
+   "group": "skull",
+   "sourceGroup": "Teeth",
+   "sourceParent": "Anterior teeth",
+   "kind": "tooth",
+   "trisOriginal": 1276,
+   "tris": 318,
+   "center": [
+    0.0128,
+    1.5147,
+    0.0763
+   ]
+  },
+  {
+   "id": "upper_first_premolar_l",
+   "name": "Upper first premolar.l",
+   "nameBase": "Upper first premolar",
+   "latin": "Dens premolaris primus superioris",
+   "side": "left",
+   "group": "skull",
+   "sourceGroup": "Teeth",
+   "sourceParent": "Posterior teeth",
+   "kind": "tooth",
+   "trisOriginal": 1684,
+   "tris": 420,
+   "center": [
+    0.0201,
+    1.5426,
+    0.0738
+   ]
+  },
+  {
+   "id": "upper_second_premolar_l",
+   "name": "Upper second premolar.l",
+   "nameBase": "Upper second premolar",
+   "latin": "Dens premolaris secundus superioris",
+   "side": "left",
+   "group": "skull",
+   "sourceGroup": "Teeth",
+   "sourceParent": "Posterior teeth",
+   "kind": "tooth",
+   "trisOriginal": 1554,
+   "tris": 388,
+   "center": [
+    0.0231,
+    1.5423,
+    0.0678
+   ]
+  },
+  {
+   "id": "upper_first_molar_tooth_l",
+   "name": "Upper first molar tooth.l",
+   "nameBase": "Upper first molar tooth",
+   "latin": "Dens molaris primus suprioris",
+   "side": "left",
+   "group": "skull",
+   "sourceGroup": "Teeth",
+   "sourceParent": "Posterior teeth",
+   "kind": "tooth",
+   "trisOriginal": 2176,
+   "tris": 544,
+   "center": [
+    0.0242,
+    1.5437,
+    0.0591
+   ]
+  },
+  {
+   "id": "upper_second_molar_tooth_l",
+   "name": "Upper second molar tooth.l",
+   "nameBase": "Upper second molar tooth",
+   "latin": "Dens molaris secundus superioris",
+   "side": "left",
+   "group": "skull",
+   "sourceGroup": "Teeth",
+   "sourceParent": "Posterior teeth",
+   "kind": "tooth",
+   "trisOriginal": 1844,
+   "tris": 460,
+   "center": [
+    0.0237,
+    1.5463,
+    0.0507
+   ]
+  },
+  {
+   "id": "lower_first_premolar_l",
+   "name": "Lower first premolar.l",
+   "nameBase": "Lower first premolar",
+   "latin": "Dens premolaris primus inferioris",
+   "side": "left",
+   "group": "skull",
+   "sourceGroup": "Teeth",
+   "sourceParent": "Posterior teeth",
+   "kind": "tooth",
+   "trisOriginal": 1222,
+   "tris": 304,
+   "center": [
+    0.0169,
+    1.5175,
+    0.0709
+   ]
+  },
+  {
+   "id": "lower_second_premolar_l",
+   "name": "Lower second premolar.l",
+   "nameBase": "Lower second premolar",
+   "latin": "Dens premolaris secundus inferioris",
+   "side": "left",
+   "group": "skull",
+   "sourceGroup": "Teeth",
+   "sourceParent": "Posterior teeth",
+   "kind": "tooth",
+   "trisOriginal": 1180,
+   "tris": 294,
+   "center": [
+    0.0199,
+    1.5184,
+    0.0646
+   ]
+  },
+  {
+   "id": "lower_first_molar_tooth_l",
+   "name": "Lower first molar tooth.l",
+   "nameBase": "Lower first molar tooth",
+   "latin": "Dens molaris primus inferioris",
+   "side": "left",
+   "group": "skull",
+   "sourceGroup": "Teeth",
+   "sourceParent": "Posterior teeth",
+   "kind": "tooth",
+   "trisOriginal": 4508,
+   "tris": 1126,
+   "center": [
+    0.0228,
+    1.5231,
+    0.0573
+   ]
+  },
+  {
+   "id": "lower_second_molar_tooth_l",
+   "name": "Lower second molar tooth.l",
+   "nameBase": "Lower second molar tooth",
+   "latin": "Dens molaris secundus inferioris",
+   "side": "left",
+   "group": "skull",
+   "sourceGroup": "Teeth",
+   "sourceParent": "Posterior teeth",
+   "kind": "tooth",
+   "trisOriginal": 1676,
+   "tris": 418,
+   "center": [
+    0.0262,
+    1.5277,
+    0.0457
+   ]
+  },
+  {
+   "id": "major_alar_cartilage_l",
+   "name": "Major alar cartilage.l",
+   "nameBase": "Major alar cartilage",
+   "latin": "Cartilago alaris major",
+   "side": "left",
+   "group": "skull",
+   "sourceGroup": "Nasal cartilages",
+   "sourceParent": "Nasal cartilages",
+   "kind": "cartilage",
+   "trisOriginal": 344,
+   "tris": 118,
+   "center": [
+    0.0075,
+    1.5552,
+    0.1007
+   ]
+  },
+  {
+   "id": "lateral_process_of_nasal_septal_cartilage_l",
+   "name": "Lateral process of nasal septal cartilage.l",
+   "nameBase": "Lateral process of nasal septal cartilage",
+   "latin": "Processus lateralis cartilaginis septi nasi",
+   "side": "left",
+   "group": "skull",
+   "sourceGroup": "Nasal cartilages",
+   "sourceParent": "Nasal cartilages",
+   "kind": "cartilage",
+   "trisOriginal": 347,
+   "tris": 119,
+   "center": [
+    0.0066,
+    1.5703,
+    0.0989
+   ]
+  },
+  {
+   "id": "arytenoid_cartilage_l",
+   "name": "Arytenoid cartilage.l",
+   "nameBase": "Arytenoid cartilage",
+   "latin": "Cartilago arytenoidea",
+   "side": "left",
+   "group": "other",
+   "sourceGroup": "Laryngeal cartilages",
+   "sourceParent": "Laryngeal cartilages",
+   "kind": "cartilage",
+   "trisOriginal": 3780,
+   "tris": 944,
+   "center": [
+    0.0053,
+    1.4771,
+    0.0073
+   ]
+  },
+  {
+   "id": "corniculate_cartilage_l",
+   "name": "Corniculate cartilage.l",
+   "nameBase": "Corniculate cartilage",
+   "latin": "Cartilago corniculata",
+   "side": "left",
+   "group": "other",
+   "sourceGroup": "Laryngeal cartilages",
+   "sourceParent": "Laryngeal cartilages",
+   "kind": "cartilage",
+   "trisOriginal": 136,
+   "tris": 120,
+   "center": [
+    0.0036,
+    1.4814,
+    0.0041
+   ]
+  },
+  {
+   "id": "fifth_rib_l",
+   "name": "Fifth rib.l",
+   "nameBase": "Fifth rib",
+   "latin": "Quinta costa",
+   "side": "left",
+   "group": "ribcage",
+   "sourceGroup": "Thoracic skeleton",
+   "sourceParent": "True ribs",
+   "kind": "bone",
+   "trisOriginal": 9376,
+   "tris": 2344,
+   "center": [
+    0.0734,
+    1.3043,
+    0.0074
+   ]
+  },
+  {
+   "id": "first_rib_l",
+   "name": "First rib.l",
+   "nameBase": "First rib",
+   "latin": "Costa prima",
+   "side": "left",
+   "group": "ribcage",
+   "sourceGroup": "Thoracic skeleton",
+   "sourceParent": "True ribs",
+   "kind": "bone",
+   "trisOriginal": 3210,
+   "tris": 802,
+   "center": [
+    0.0437,
+    1.4168,
+    0.0018
+   ]
+  },
+  {
+   "id": "fourth_rib_l",
+   "name": "Fourth rib.l",
+   "nameBase": "Fourth rib",
+   "latin": "Quarta costa",
+   "side": "left",
+   "group": "ribcage",
+   "sourceGroup": "Thoracic skeleton",
+   "sourceParent": "True ribs",
+   "kind": "bone",
+   "trisOriginal": 8646,
+   "tris": 2160,
+   "center": [
+    0.0706,
+    1.3361,
+    0.0079
+   ]
+  },
+  {
+   "id": "second_rib_l",
+   "name": "Second rib.l",
+   "nameBase": "Second rib",
+   "latin": "Costa secunda",
+   "side": "left",
+   "group": "ribcage",
+   "sourceGroup": "Thoracic skeleton",
+   "sourceParent": "True ribs",
+   "kind": "bone",
+   "trisOriginal": 5364,
+   "tris": 1340,
+   "center": [
+    0.0583,
+    1.3907,
+    0.0107
+   ]
+  },
+  {
+   "id": "seventh_rib_l",
+   "name": "Seventh rib.l",
+   "nameBase": "Seventh rib",
+   "latin": "Septima costa",
+   "side": "left",
+   "group": "ribcage",
+   "sourceGroup": "Thoracic skeleton",
+   "sourceParent": "True ribs",
+   "kind": "bone",
+   "trisOriginal": 9776,
+   "tris": 2444,
+   "center": [
+    0.079,
+    1.2436,
+    -0.0057
+   ]
+  },
+  {
+   "id": "sixth_rib_l",
+   "name": "Sixth rib.l",
+   "nameBase": "Sixth rib",
+   "latin": "Sexta costa",
+   "side": "left",
+   "group": "ribcage",
+   "sourceGroup": "Thoracic skeleton",
+   "sourceParent": "True ribs",
+   "kind": "bone",
+   "trisOriginal": 10132,
+   "tris": 2532,
+   "center": [
+    0.0773,
+    1.2751,
+    0.0008
+   ]
+  },
+  {
+   "id": "third_rib_l",
+   "name": "Third rib.l",
+   "nameBase": "Third rib",
+   "latin": "Tertia costa",
+   "side": "left",
+   "group": "ribcage",
+   "sourceGroup": "Thoracic skeleton",
+   "sourceParent": "True ribs",
+   "kind": "bone",
+   "trisOriginal": 6980,
+   "tris": 1744,
+   "center": [
+    0.0648,
+    1.3636,
+    0.0068
+   ]
+  },
+  {
+   "id": "eleventh_rib_l",
+   "name": "Eleventh rib.l",
+   "nameBase": "Eleventh rib",
+   "latin": "Undecima costa",
+   "side": "left",
+   "group": "ribcage",
+   "sourceGroup": "Thoracic skeleton",
+   "sourceParent": "Floating ribs",
+   "kind": "bone",
+   "trisOriginal": 5034,
+   "tris": 1258,
+   "center": [
+    0.0698,
+    1.1251,
+    -0.0377
+   ]
+  },
+  {
+   "id": "twelfth_rib_l",
+   "name": "Twelfth rib.l",
+   "nameBase": "Twelfth rib",
+   "latin": "Duodecima costa",
+   "side": "left",
+   "group": "ribcage",
+   "sourceGroup": "Thoracic skeleton",
+   "sourceParent": "Floating ribs",
+   "kind": "bone",
+   "trisOriginal": 3002,
+   "tris": 750,
+   "center": [
+    0.0524,
+    1.1054,
+    -0.0459
+   ]
+  },
+  {
+   "id": "ninth_rib_l",
+   "name": "Ninth rib.l",
+   "nameBase": "Ninth rib",
+   "latin": "Nona costa",
+   "side": "left",
+   "group": "ribcage",
+   "sourceGroup": "Thoracic skeleton",
+   "sourceParent": "False ribs",
+   "kind": "bone",
+   "trisOriginal": 7778,
+   "tris": 1944,
+   "center": [
+    0.0758,
+    1.1814,
+    -0.0271
+   ]
+  },
+  {
+   "id": "tenth_rib_l",
+   "name": "Tenth rib.l",
+   "nameBase": "Tenth rib",
+   "latin": "Decima costa",
+   "side": "left",
+   "group": "ribcage",
+   "sourceGroup": "Thoracic skeleton",
+   "sourceParent": "False ribs",
+   "kind": "bone",
+   "trisOriginal": 7026,
+   "tris": 1756,
+   "center": [
+    0.075,
+    1.1509,
+    -0.0305
+   ]
+  },
+  {
+   "id": "costal_cartilage_of_first_rib_l",
+   "name": "Costal cartilage of first rib.l",
+   "nameBase": "Costal cartilage of first rib",
+   "latin": "Cartilago costae primae costae",
+   "side": "left",
+   "group": "ribcage",
+   "sourceGroup": "Thoracic skeleton",
+   "sourceParent": "Costal cartilages",
+   "kind": "cartilage",
+   "trisOriginal": 2772,
+   "tris": 692,
+   "center": [
+    0.0388,
+    1.3881,
+    0.0396
+   ]
+  },
+  {
+   "id": "costal_cartilage_of_second_rib_l",
+   "name": "Costal cartilage of second rib.l",
+   "nameBase": "Costal cartilage of second rib",
+   "latin": "Cartilago costae secundae costae",
+   "side": "left",
+   "group": "ribcage",
+   "sourceGroup": "Thoracic skeleton",
+   "sourceParent": "Costal cartilages",
+   "kind": "cartilage",
+   "trisOriginal": 3408,
+   "tris": 852,
+   "center": [
+    0.0293,
+    1.3515,
+    0.0696
+   ]
+  },
+  {
+   "id": "costal_cartilage_of_third_rib_l",
+   "name": "Costal cartilage of third rib.l",
+   "nameBase": "Costal cartilage of third rib",
+   "latin": "Cartilago costae tertiae costae",
+   "side": "left",
+   "group": "ribcage",
+   "sourceGroup": "Thoracic skeleton",
+   "sourceParent": "Costal cartilages",
+   "kind": "cartilage",
+   "trisOriginal": 3600,
+   "tris": 900,
+   "center": [
+    0.034,
+    1.3202,
+    0.08
+   ]
+  },
+  {
+   "id": "costal_cartilage_of_fourth_rib_l",
+   "name": "Costal cartilage of fourth rib.l",
+   "nameBase": "Costal cartilage of fourth rib",
+   "latin": "Cartilago costae quarti costae",
+   "side": "left",
+   "group": "ribcage",
+   "sourceGroup": "Thoracic skeleton",
+   "sourceParent": "Costal cartilages",
+   "kind": "cartilage",
+   "trisOriginal": 4472,
+   "tris": 1118,
+   "center": [
+    0.0434,
+    1.2915,
+    0.0911
+   ]
+  },
+  {
+   "id": "costal_cartilage_of_fifth_rib_l",
+   "name": "Costal cartilage of fifth rib.l",
+   "nameBase": "Costal cartilage of fifth rib",
+   "latin": "Cartilago costae quinti costae",
+   "side": "left",
+   "group": "ribcage",
+   "sourceGroup": "Thoracic skeleton",
+   "sourceParent": "Costal cartilages",
+   "kind": "cartilage",
+   "trisOriginal": 6492,
+   "tris": 1622,
+   "center": [
+    0.0519,
+    1.2603,
+    0.1015
+   ]
+  },
+  {
+   "id": "costal_cartilage_of_sixth_rib_l",
+   "name": "Costal cartilage of sixth rib.l",
+   "nameBase": "Costal cartilage of sixth rib",
+   "latin": "Cartilago costae sextae costae",
+   "side": "left",
+   "group": "ribcage",
+   "sourceGroup": "Thoracic skeleton",
+   "sourceParent": "Costal cartilages",
+   "kind": "cartilage",
+   "trisOriginal": 8120,
+   "tris": 2030,
+   "center": [
+    0.055,
+    1.2336,
+    0.1015
+   ]
+  },
+  {
+   "id": "costal_cartilage_of_seventh_rib_l",
+   "name": "Costal cartilage of seventh rib.l",
+   "nameBase": "Costal cartilage of seventh rib",
+   "latin": "Cartilago costae septimi costae",
+   "side": "left",
+   "group": "ribcage",
+   "sourceGroup": "Thoracic skeleton",
+   "sourceParent": "Costal cartilages",
+   "kind": "cartilage",
+   "trisOriginal": 13764,
+   "tris": 3440,
+   "center": [
+    0.0603,
+    1.2066,
+    0.0936
+   ]
+  },
+  {
+   "id": "costal_cartilage_of_eighth_rib_l",
+   "name": "Costal cartilage of eighth rib.l",
+   "nameBase": "Costal cartilage of eighth rib",
+   "latin": "Cartilago costae octavae costae",
+   "side": "left",
+   "group": "ribcage",
+   "sourceGroup": "Thoracic skeleton",
+   "sourceParent": "Costal cartilages",
+   "kind": "cartilage",
+   "trisOriginal": 2624,
+   "tris": 655,
+   "center": [
+    0.0779,
+    1.1612,
+    0.0834
+   ]
+  },
+  {
+   "id": "costal_cartilage_of_tenth_rib_l",
+   "name": "Costal cartilage of tenth rib.l",
+   "nameBase": "Costal cartilage of tenth rib",
+   "latin": "Cartilago costae decimae costae",
+   "side": "left",
+   "group": "ribcage",
+   "sourceGroup": "Thoracic skeleton",
+   "sourceParent": "Costal cartilages",
+   "kind": "cartilage",
+   "trisOriginal": 1524,
+   "tris": 380,
+   "center": [
+    0.104,
+    1.0809,
+    0.0499
+   ]
+  },
+  {
+   "id": "costal_cartilage_of_ninth_rib_l",
+   "name": "Costal cartilage of ninth rib.l",
+   "nameBase": "Costal cartilage of ninth rib",
+   "latin": "Costa cartilago nonae costae",
+   "side": "left",
+   "group": "ribcage",
+   "sourceGroup": "Thoracic skeleton",
+   "sourceParent": "Costal cartilages",
+   "kind": "cartilage",
+   "trisOriginal": 1964,
+   "tris": 490,
+   "center": [
+    0.0959,
+    1.115,
+    0.0635
+   ]
+  },
+  {
+   "id": "clavicle_l",
+   "name": "Clavicle.l",
+   "nameBase": "Clavicle",
+   "latin": "Clavicula",
+   "side": "left",
+   "group": "arm",
+   "sourceGroup": "Bones of upper limb",
+   "sourceParent": "Bones of pectoral girdle",
+   "kind": "bone",
+   "trisOriginal": 1550,
+   "tris": 386,
+   "center": [
+    0.0828,
+    1.4072,
+    -0.0009
+   ]
+  },
+  {
+   "id": "humerus_l",
+   "name": "Humerus.l",
+   "nameBase": "Humerus",
+   "latin": "Humerus",
+   "side": "left",
+   "group": "arm",
+   "sourceGroup": "Bones of upper limb",
+   "sourceParent": "Bones of free part of upper limb",
+   "kind": "bone",
+   "trisOriginal": 4280,
+   "tris": 1070,
+   "center": [
+    0.1967,
+    1.2458,
+    -0.0274
+   ]
+  },
+  {
+   "id": "patella_l",
+   "name": "Patella.l",
+   "nameBase": "Patella",
+   "latin": "Patella",
+   "side": "left",
+   "group": "pelvis_leg",
+   "sourceGroup": "Bones of lower limb",
+   "sourceParent": "Bones of free part of lower limb",
+   "kind": "bone",
+   "trisOriginal": 276,
+   "tris": 118,
+   "center": [
+    0.0844,
+    0.4443,
+    0.0073
+   ]
+  },
+  {
+   "id": "talus_l",
+   "name": "Talus.l",
+   "nameBase": "Talus",
+   "latin": "Os tali",
+   "side": "left",
+   "group": "pelvis_leg",
+   "sourceGroup": "Bones of lower limb",
+   "sourceParent": "Tarsal bones",
+   "kind": "bone",
+   "trisOriginal": 1350,
+   "tris": 336,
+   "center": [
+    0.0747,
+    0.0677,
+    -0.0366
+   ]
+  },
+  {
+   "id": "calcaneus_l",
+   "name": "Calcaneus.l",
+   "nameBase": "Calcaneus",
+   "latin": "Calcaneus",
+   "side": "left",
+   "group": "pelvis_leg",
+   "sourceGroup": "Bones of lower limb",
+   "sourceParent": "Tarsal bones",
+   "kind": "bone",
+   "trisOriginal": 1448,
+   "tris": 362,
+   "center": [
+    0.0785,
+    0.037,
+    -0.0537
+   ]
+  },
+  {
+   "id": "navicular_bone_l",
+   "name": "Navicular bone.l",
+   "nameBase": "Navicular bone",
+   "latin": "Os naviculare",
+   "side": "left",
+   "group": "pelvis_leg",
+   "sourceGroup": "Bones of lower limb",
+   "sourceParent": "Tarsal bones",
+   "kind": "bone",
+   "trisOriginal": 732,
+   "tris": 182,
+   "center": [
+    0.073,
+    0.0622,
+    -0.0031
+   ]
+  },
+  {
+   "id": "cuboid_bone_l",
+   "name": "Cuboid bone.l",
+   "nameBase": "Cuboid bone",
+   "latin": "Os cuboideum",
+   "side": "left",
+   "group": "pelvis_leg",
+   "sourceGroup": "Bones of lower limb",
+   "sourceParent": "Tarsal bones",
+   "kind": "bone",
+   "trisOriginal": 998,
+   "tris": 248,
+   "center": [
+    0.0956,
+    0.0443,
+    -0.0064
+   ]
+  },
+  {
+   "id": "intermediate_cuneiform_bone_l",
+   "name": "Intermediate cuneiform bone.l",
+   "nameBase": "Intermediate cuneiform bone",
+   "latin": "Os cuneiforme intermedium",
+   "side": "left",
+   "group": "pelvis_leg",
+   "sourceGroup": "Bones of lower limb",
+   "sourceParent": "Tarsal bones",
+   "kind": "bone",
+   "trisOriginal": 444,
+   "tris": 118,
+   "center": [
+    0.0836,
+    0.0587,
+    0.0113
+   ]
+  },
+  {
+   "id": "lateral_cuneiform_bone_l",
+   "name": "Lateral cuneiform bone.l",
+   "nameBase": "Lateral cuneiform bone",
+   "latin": "Os cuneiforme laterale",
+   "side": "left",
+   "group": "pelvis_leg",
+   "sourceGroup": "Bones of lower limb",
+   "sourceParent": "Tarsal bones",
+   "kind": "bone",
+   "trisOriginal": 638,
+   "tris": 158,
+   "center": [
+    0.0934,
+    0.0537,
+    0.007
+   ]
+  },
+  {
+   "id": "medial_cuneiform_bone_l",
+   "name": "Medial cuneiform bone.l",
+   "nameBase": "Medial cuneiform bone",
+   "latin": "Os cuneiforme mediale",
+   "side": "left",
+   "group": "pelvis_leg",
+   "sourceGroup": "Bones of lower limb",
+   "sourceParent": "Tarsal bones",
+   "kind": "bone",
+   "trisOriginal": 992,
+   "tris": 248,
+   "center": [
+    0.0706,
+    0.0516,
+    0.0155
+   ]
+  },
+  {
+   "id": "first_metatarsal_bone_l",
+   "name": "First metatarsal bone.l",
+   "nameBase": "First metatarsal bone",
+   "latin": "Os primum metatarsi",
+   "side": "left",
+   "group": "pelvis_leg",
+   "sourceGroup": "Bones of lower limb",
+   "sourceParent": "Metatarsal bones",
+   "kind": "bone",
+   "trisOriginal": 1088,
+   "tris": 272,
+   "center": [
+    0.0712,
+    0.0371,
+    0.0526
+   ]
+  },
+  {
+   "id": "fifth_metatarsal_bone_l",
+   "name": "Fifth metatarsal bone.l",
+   "nameBase": "Fifth metatarsal bone",
+   "latin": "Os quintum metatarsi",
+   "side": "left",
+   "group": "pelvis_leg",
+   "sourceGroup": "Bones of lower limb",
+   "sourceParent": "Metatarsal bones",
+   "kind": "bone",
+   "trisOriginal": 894,
+   "tris": 222,
+   "center": [
+    0.1194,
+    0.0255,
+    0.0228
+   ]
+  },
+  {
+   "id": "second_metatarsal_bone_l",
+   "name": "Second metatarsal bone.l",
+   "nameBase": "Second metatarsal bone",
+   "latin": "Os secundum metatarsi",
+   "side": "left",
+   "group": "pelvis_leg",
+   "sourceGroup": "Bones of lower limb",
+   "sourceParent": "Metatarsal bones",
+   "kind": "bone",
+   "trisOriginal": 690,
+   "tris": 172,
+   "center": [
+    0.0894,
+    0.0385,
+    0.0499
+   ]
+  },
+  {
+   "id": "third_metatarsal_bone_l",
+   "name": "Third metatarsal bone.l",
+   "nameBase": "Third metatarsal bone",
+   "latin": "Os tertium metatarsi",
+   "side": "left",
+   "group": "pelvis_leg",
+   "sourceGroup": "Bones of lower limb",
+   "sourceParent": "Metatarsal bones",
+   "kind": "bone",
+   "trisOriginal": 814,
+   "tris": 202,
+   "center": [
+    0.1007,
+    0.0356,
+    0.0474
+   ]
+  },
+  {
+   "id": "fourth_metatarsal_bone_l",
+   "name": "Fourth metatarsal bone.l",
+   "nameBase": "Fourth metatarsal bone",
+   "latin": "Os quatum metatarsi",
+   "side": "left",
+   "group": "pelvis_leg",
+   "sourceGroup": "Bones of lower limb",
+   "sourceParent": "Metatarsal bones",
+   "kind": "bone",
+   "trisOriginal": 834,
+   "tris": 208,
+   "center": [
+    0.1093,
+    0.0309,
+    0.0379
+   ]
+  },
+  {
+   "id": "distal_phalanx_of_fifth_finger_of_foot_l",
+   "name": "Distal phalanx of fifth finger of foot.l",
+   "nameBase": "Distal phalanx of fifth finger of foot",
+   "latin": "Phalanx distalis quintum digitorum pedis",
+   "side": "left",
+   "group": "pelvis_leg",
+   "sourceGroup": "Bones of lower limb",
+   "sourceParent": "Phalanges of foot",
+   "kind": "bone",
+   "trisOriginal": 236,
+   "tris": 120,
+   "center": [
+    0.1425,
+    0.012,
+    0.091
+   ]
+  },
+  {
+   "id": "distal_phalanx_of_first_finger_of_foot_l",
+   "name": "Distal phalanx of first finger of foot.l",
+   "nameBase": "Distal phalanx of first finger of foot",
+   "latin": "Phalanx distalis primum digitorum pedis",
+   "side": "left",
+   "group": "pelvis_leg",
+   "sourceGroup": "Bones of lower limb",
+   "sourceParent": "Phalanges of foot",
+   "kind": "bone",
+   "trisOriginal": 466,
+   "tris": 120,
+   "center": [
+    0.0801,
+    0.0157,
+    0.1212
+   ]
+  },
+  {
+   "id": "distal_phalanx_of_fourth_finger_of_foot_l",
+   "name": "Distal phalanx of fourth finger of foot.l",
+   "nameBase": "Distal phalanx of fourth finger of foot",
+   "latin": "Phalanx distalis quartum digitorum pedis",
+   "side": "left",
+   "group": "pelvis_leg",
+   "sourceGroup": "Bones of lower limb",
+   "sourceParent": "Phalanges of foot",
+   "kind": "bone",
+   "trisOriginal": 278,
+   "tris": 118,
+   "center": [
+    0.1322,
+    0.0129,
+    0.1096
+   ]
+  },
+  {
+   "id": "distal_phalanx_of_second_finger_of_foot_l",
+   "name": "Distal phalanx of second finger of foot.l",
+   "nameBase": "Distal phalanx of second finger of foot",
+   "latin": "Phalanx distalis secundum digitorum pedis",
+   "side": "left",
+   "group": "pelvis_leg",
+   "sourceGroup": "Bones of lower limb",
+   "sourceParent": "Phalanges of foot",
+   "kind": "bone",
+   "trisOriginal": 236,
+   "tris": 120,
+   "center": [
+    0.1038,
+    0.0133,
+    0.1305
+   ]
+  },
+  {
+   "id": "distal_phalanx_of_third_finger_of_foot_l",
+   "name": "Distal phalanx of third finger of foot.l",
+   "nameBase": "Distal phalanx of third finger of foot",
+   "latin": "Phalanx distalis tertium digitorum pedis",
+   "side": "left",
+   "group": "pelvis_leg",
+   "sourceGroup": "Bones of lower limb",
+   "sourceParent": "Phalanges of foot",
+   "kind": "bone",
+   "trisOriginal": 318,
+   "tris": 120,
+   "center": [
+    0.1188,
+    0.0126,
+    0.1243
+   ]
+  },
+  {
+   "id": "middle_phalanx_of_second_finger_of_foot_l",
+   "name": "Middle phalanx of second finger of foot.l",
+   "nameBase": "Middle phalanx of second finger of foot",
+   "latin": "Phalanx media secundum digitorum pedis",
+   "side": "left",
+   "group": "pelvis_leg",
+   "sourceGroup": "Bones of lower limb",
+   "sourceParent": "Phalanges of foot",
+   "kind": "bone",
+   "trisOriginal": 382,
+   "tris": 120,
+   "center": [
+    0.101,
+    0.0164,
+    0.1178
+   ]
+  },
+  {
+   "id": "middle_phalanx_of_third_finger_of_foot_l",
+   "name": "Middle phalanx of third finger of foot.l",
+   "nameBase": "Middle phalanx of third finger of foot",
+   "latin": "Phalanx media tertium digitorum pedis",
+   "side": "left",
+   "group": "pelvis_leg",
+   "sourceGroup": "Bones of lower limb",
+   "sourceParent": "Phalanges of foot",
+   "kind": "bone",
+   "trisOriginal": 400,
+   "tris": 120,
+   "center": [
+    0.1161,
+    0.0151,
+    0.1121
+   ]
+  },
+  {
+   "id": "middle_phalanx_of_fourth_finger_of_foot_l",
+   "name": "Middle phalanx of fourth finger of foot.l",
+   "nameBase": "Middle phalanx of fourth finger of foot",
+   "latin": "Phalanx media quartum digitorum pedis",
+   "side": "left",
+   "group": "pelvis_leg",
+   "sourceGroup": "Bones of lower limb",
+   "sourceParent": "Phalanges of foot",
+   "kind": "bone",
+   "trisOriginal": 448,
+   "tris": 120,
+   "center": [
+    0.1299,
+    0.014,
+    0.0993
+   ]
+  },
+  {
+   "id": "middle_phalanx_of_fifth_finger_of_foot_l",
+   "name": "Middle phalanx of fifth finger of foot.l",
+   "nameBase": "Middle phalanx of fifth finger of foot",
+   "latin": "Phalanx media quintum digitorum pedis",
+   "side": "left",
+   "group": "pelvis_leg",
+   "sourceGroup": "Bones of lower limb",
+   "sourceParent": "Phalanges of foot",
+   "kind": "bone",
+   "trisOriginal": 216,
+   "tris": 120,
+   "center": [
+    0.1411,
+    0.0129,
+    0.0837
+   ]
+  },
+  {
+   "id": "proximal_phalanx_of_first_finger_of_foot_l",
+   "name": "Proximal phalanx of first finger of foot.l",
+   "nameBase": "Proximal phalanx of first finger of foot",
+   "latin": "Phalanx proximalis primum digitorum pedis",
+   "side": "left",
+   "group": "pelvis_leg",
+   "sourceGroup": "Bones of lower limb",
+   "sourceParent": "Phalanges of foot",
+   "kind": "bone",
+   "trisOriginal": 532,
+   "tris": 132,
+   "center": [
+    0.074,
+    0.0202,
+    0.0972
+   ]
+  },
+  {
+   "id": "proximal_phalanx_of_second_finger_of_foot_l",
+   "name": "Proximal phalanx of second finger of foot.l",
+   "nameBase": "Proximal phalanx of second finger of foot",
+   "latin": "Phalanx proximalis secundum digitorum pedis",
+   "side": "left",
+   "group": "pelvis_leg",
+   "sourceGroup": "Bones of lower limb",
+   "sourceParent": "Phalanges of foot",
+   "kind": "bone",
+   "trisOriginal": 426,
+   "tris": 120,
+   "center": [
+    0.0955,
+    0.0195,
+    0.0971
+   ]
+  },
+  {
+   "id": "proximal_phalanx_of_third_finger_of_foot_l",
+   "name": "Proximal phalanx of third finger of foot.l",
+   "nameBase": "Proximal phalanx of third finger of foot",
+   "latin": "Phalanx proximalis tertium digitorum pedis",
+   "side": "left",
+   "group": "pelvis_leg",
+   "sourceGroup": "Bones of lower limb",
+   "sourceParent": "Phalanges of foot",
+   "kind": "bone",
+   "trisOriginal": 460,
+   "tris": 120,
+   "center": [
+    0.1106,
+    0.0181,
+    0.0912
+   ]
+  },
+  {
+   "id": "proximal_phalanx_of_fourth_finger_of_foot_l",
+   "name": "Proximal phalanx of fourth finger of foot.l",
+   "nameBase": "Proximal phalanx of fourth finger of foot",
+   "latin": "Phalanx proximalis quartum digitorum pedis",
+   "side": "left",
+   "group": "pelvis_leg",
+   "sourceGroup": "Bones of lower limb",
+   "sourceParent": "Phalanges of foot",
+   "kind": "bone",
+   "trisOriginal": 460,
+   "tris": 120,
+   "center": [
+    0.1232,
+    0.0168,
+    0.0815
+   ]
+  },
+  {
+   "id": "proximal_phalanx_of_fifth_finger_of_foot_l",
+   "name": "Proximal phalanx of fifth finger of foot.l",
+   "nameBase": "Proximal phalanx of fifth finger of foot",
+   "latin": "Phalanx proximalis quintum digitorum pedis",
+   "side": "left",
+   "group": "pelvis_leg",
+   "sourceGroup": "Bones of lower limb",
+   "sourceParent": "Phalanges of foot",
+   "kind": "bone",
+   "trisOriginal": 516,
+   "tris": 128,
+   "center": [
+    0.1355,
+    0.0149,
+    0.0684
+   ]
+  },
+  {
+   "id": "sesamoid_bones_of_foot_l",
+   "name": "Sesamoid bones of foot.l",
+   "nameBase": "Sesamoid bones of foot",
+   "latin": "Ossa sesamoidea pedis",
+   "side": "left",
+   "group": "pelvis_leg",
+   "sourceGroup": "Bones of lower limb",
+   "sourceParent": "Bones of foot",
+   "kind": "bone",
+   "trisOriginal": 290,
+   "tris": 120,
+   "center": [
+    0.0717,
+    0.0146,
+    0.0705
+   ]
+  },
+  {
+   "id": "distal_phalanx_of_first_finger_of_hand_l",
+   "name": "Distal phalanx of first finger of hand.l",
+   "nameBase": "Distal phalanx of first finger of hand",
+   "latin": "Phalanx distalis primum digitorum manus",
+   "side": "left",
+   "group": "arm",
+   "sourceGroup": "Bones of upper limb",
+   "sourceParent": "Bones of free part of upper limb",
+   "kind": "bone",
+   "trisOriginal": 222,
+   "tris": 118,
+   "center": [
+    0.3276,
+    0.7789,
+    0.0658
+   ]
+  },
+  {
+   "id": "distal_phalanx_of_second_finger_of_hand_l",
+   "name": "Distal phalanx of second finger of hand.l",
+   "nameBase": "Distal phalanx of second finger of hand",
+   "latin": "Phalanx distalis secundum digitorum manus",
+   "side": "left",
+   "group": "arm",
+   "sourceGroup": "Bones of upper limb",
+   "sourceParent": "Bones of free part of upper limb",
+   "kind": "bone",
+   "trisOriginal": 250,
+   "tris": 120,
+   "center": [
+    0.3164,
+    0.7149,
+    0.0791
+   ]
+  },
+  {
+   "id": "distal_phalanx_of_third_finger_of_hand_l",
+   "name": "Distal phalanx of third finger of hand.l",
+   "nameBase": "Distal phalanx of third finger of hand",
+   "latin": "Phalanx distalis tertium digitorum manus",
+   "side": "left",
+   "group": "arm",
+   "sourceGroup": "Bones of upper limb",
+   "sourceParent": "Bones of free part of upper limb",
+   "kind": "bone",
+   "trisOriginal": 192,
+   "tris": 120,
+   "center": [
+    0.2852,
+    0.7056,
+    0.0881
+   ]
+  },
+  {
+   "id": "distal_phalanx_of_fourth_finger_of_hand_l",
+   "name": "Distal phalanx of fourth finger of hand.l",
+   "nameBase": "Distal phalanx of fourth finger of hand",
+   "latin": "Phalanx distalis quartum digitorum manus",
+   "side": "left",
+   "group": "arm",
+   "sourceGroup": "Bones of upper limb",
+   "sourceParent": "Bones of free part of upper limb",
+   "kind": "bone",
+   "trisOriginal": 134,
+   "tris": 120,
+   "center": [
+    0.2576,
+    0.7156,
+    0.0878
+   ]
+  },
+  {
+   "id": "distal_phalanx_of_fifth_finger_of_hand_l",
+   "name": "Distal phalanx of fifth finger of hand.l",
+   "nameBase": "Distal phalanx of fifth finger of hand",
+   "latin": "Phalanx distalis quintum digitorum manus",
+   "side": "left",
+   "group": "arm",
+   "sourceGroup": "Bones of upper limb",
+   "sourceParent": "Bones of free part of upper limb",
+   "kind": "bone",
+   "trisOriginal": 192,
+   "tris": 120,
+   "center": [
+    0.2304,
+    0.7295,
+    0.0762
+   ]
+  },
+  {
+   "id": "middle_phalanx_of_second_finger_of_hand_l",
+   "name": "Middle phalanx of second finger of hand.l",
+   "nameBase": "Middle phalanx of second finger of hand",
+   "latin": "Phalanx media scundum digitorum manus",
+   "side": "left",
+   "group": "arm",
+   "sourceGroup": "Bones of upper limb",
+   "sourceParent": "Bones of free part of upper limb",
+   "kind": "bone",
+   "trisOriginal": 314,
+   "tris": 120,
+   "center": [
+    0.3116,
+    0.7277,
+    0.062
+   ]
+  },
+  {
+   "id": "middle_phalanx_of_third_finger_of_hand_l",
+   "name": "Middle phalanx of third finger of hand.l",
+   "nameBase": "Middle phalanx of third finger of hand",
+   "latin": "Phalanx media tertium digitorum manus",
+   "side": "left",
+   "group": "arm",
+   "sourceGroup": "Bones of upper limb",
+   "sourceParent": "Bones of free part of upper limb",
+   "kind": "bone",
+   "trisOriginal": 360,
+   "tris": 120,
+   "center": [
+    0.2824,
+    0.7214,
+    0.0699
+   ]
+  },
+  {
+   "id": "middle_phalanx_of_fourth_finger_of_hand_l",
+   "name": "Middle phalanx of fourth finger of hand.l",
+   "nameBase": "Middle phalanx of fourth finger of hand",
+   "latin": "Phalanx media quartum digitorum manus",
+   "side": "left",
+   "group": "arm",
+   "sourceGroup": "Bones of upper limb",
+   "sourceParent": "Bones of free part of upper limb",
+   "kind": "bone",
+   "trisOriginal": 446,
+   "tris": 118,
+   "center": [
+    0.2568,
+    0.7283,
+    0.0692
+   ]
+  },
+  {
+   "id": "middle_phalanx_of_fifth_finger_of_hand_l",
+   "name": "Middle phalanx of fifth finger of hand.l",
+   "nameBase": "Middle phalanx of fifth finger of hand",
+   "latin": "Phalanx media quintum digitorum manus",
+   "side": "left",
+   "group": "arm",
+   "sourceGroup": "Bones of upper limb",
+   "sourceParent": "Bones of free part of upper limb",
+   "kind": "bone",
+   "trisOriginal": 292,
+   "tris": 120,
+   "center": [
+    0.2321,
+    0.7444,
+    0.0636
+   ]
+  },
+  {
+   "id": "proximal_phalanx_of_first_finger_of_hand_l",
+   "name": "Proximal phalanx of first finger of hand.l",
+   "nameBase": "Proximal phalanx of first finger of hand",
+   "latin": "Phalanx proximalis primum digitorum manus",
+   "side": "left",
+   "group": "arm",
+   "sourceGroup": "Bones of upper limb",
+   "sourceParent": "Bones of free part of upper limb",
+   "kind": "bone",
+   "trisOriginal": 328,
+   "tris": 120,
+   "center": [
+    0.3188,
+    0.8002,
+    0.0539
+   ]
+  },
+  {
+   "id": "proximal_phalanx_of_second_finger_of_hand_l",
+   "name": "Proximal phalanx of second finger of hand.l",
+   "nameBase": "Proximal phalanx of second finger of hand",
+   "latin": "Phalanx proximalis secundum digitorum manus",
+   "side": "left",
+   "group": "arm",
+   "sourceGroup": "Bones of upper limb",
+   "sourceParent": "Bones of free part of upper limb",
+   "kind": "bone",
+   "trisOriginal": 414,
+   "tris": 118,
+   "center": [
+    0.3013,
+    0.7518,
+    0.0453
+   ]
+  },
+  {
+   "id": "proximal_phalanx_of_third_finger_of_hand_l",
+   "name": "Proximal phalanx of third finger of hand.l",
+   "nameBase": "Proximal phalanx of third finger of hand",
+   "latin": "Phalanx proximalis tertium digitorum manus",
+   "side": "left",
+   "group": "arm",
+   "sourceGroup": "Bones of upper limb",
+   "sourceParent": "Bones of free part of upper limb",
+   "kind": "bone",
+   "trisOriginal": 440,
+   "tris": 120,
+   "center": [
+    0.2771,
+    0.7519,
+    0.0497
+   ]
+  },
+  {
+   "id": "proximal_phalanx_of_fourth_finger_of_hand_l",
+   "name": "Proximal phalanx of fourth finger of hand.l",
+   "nameBase": "Proximal phalanx of fourth finger of hand",
+   "latin": "Phalanx proximalis quartum digitorum manus",
+   "side": "left",
+   "group": "arm",
+   "sourceGroup": "Bones of upper limb",
+   "sourceParent": "Bones of free part of upper limb",
+   "kind": "bone",
+   "trisOriginal": 368,
+   "tris": 120,
+   "center": [
+    0.2552,
+    0.7569,
+    0.0487
+   ]
+  },
+  {
+   "id": "proximal_phalanx_of_fifth_finger_of_hand_l",
+   "name": "Proximal phalanx of fifth finger of hand.l",
+   "nameBase": "Proximal phalanx of fifth finger of hand",
+   "latin": "Phalanx proximalis quintum digitorum manus",
+   "side": "left",
+   "group": "arm",
+   "sourceGroup": "Bones of upper limb",
+   "sourceParent": "Bones of free part of upper limb",
+   "kind": "bone",
+   "trisOriginal": 560,
+   "tris": 140,
+   "center": [
+    0.2368,
+    0.7674,
+    0.049
+   ]
+  },
+  {
+   "id": "first_metacarpal_bone_l",
+   "name": "First metacarpal bone.l",
+   "nameBase": "First metacarpal bone",
+   "latin": "Os primum metarcapi",
+   "side": "left",
+   "group": "arm",
+   "sourceGroup": "Bones of upper limb",
+   "sourceParent": "Bones of free part of upper limb",
+   "kind": "bone",
+   "trisOriginal": 682,
+   "tris": 170,
+   "center": [
+    0.3005,
+    0.8286,
+    0.0383
+   ]
+  },
+  {
+   "id": "second_metacarpal_bone_l",
+   "name": "Second metacarpal bone.l",
+   "nameBase": "Second metacarpal bone",
+   "latin": "Os secundum metacarpi",
+   "side": "left",
+   "group": "arm",
+   "sourceGroup": "Bones of upper limb",
+   "sourceParent": "Bones of free part of upper limb",
+   "kind": "bone",
+   "trisOriginal": 764,
+   "tris": 190,
+   "center": [
+    0.2863,
+    0.8018,
+    0.0293
+   ]
+  },
+  {
+   "id": "third_metacarpal_bone_l",
+   "name": "Third metacarpal bone.l",
+   "nameBase": "Third metacarpal bone",
+   "latin": "Os tertium metacarpi",
+   "side": "left",
+   "group": "arm",
+   "sourceGroup": "Bones of upper limb",
+   "sourceParent": "Bones of free part of upper limb",
+   "kind": "bone",
+   "trisOriginal": 708,
+   "tris": 176,
+   "center": [
+    0.271,
+    0.8019,
+    0.0269
+   ]
+  },
+  {
+   "id": "fourth_metacarpal_bone_l",
+   "name": "Fourth metacarpal bone.l",
+   "nameBase": "Fourth metacarpal bone",
+   "latin": "Os quartum metacarpi",
+   "side": "left",
+   "group": "arm",
+   "sourceGroup": "Bones of upper limb",
+   "sourceParent": "Bones of free part of upper limb",
+   "kind": "bone",
+   "trisOriginal": 642,
+   "tris": 160,
+   "center": [
+    0.2557,
+    0.8042,
+    0.0283
+   ]
+  },
+  {
+   "id": "fifth_metacarpal_bone_l",
+   "name": "Fifth metacarpal bone.l",
+   "nameBase": "Fifth metacarpal bone",
+   "latin": "Os quintum metacarpi",
+   "side": "left",
+   "group": "arm",
+   "sourceGroup": "Bones of upper limb",
+   "sourceParent": "Bones of free part of upper limb",
+   "kind": "bone",
+   "trisOriginal": 512,
+   "tris": 128,
+   "center": [
+    0.243,
+    0.8086,
+    0.0317
+   ]
+  },
+  {
+   "id": "capitate_bone_l",
+   "name": "Capitate bone.l",
+   "nameBase": "Capitate bone",
+   "latin": "Os capitatum",
+   "side": "left",
+   "group": "arm",
+   "sourceGroup": "Bones of upper limb",
+   "sourceParent": "Bones of free part of upper limb",
+   "kind": "bone",
+   "trisOriginal": 472,
+   "tris": 120,
+   "center": [
+    0.2649,
+    0.8436,
+    0.018
+   ]
+  },
+  {
+   "id": "hamate_bone_l",
+   "name": "Hamate bone.l",
+   "nameBase": "Hamate bone",
+   "latin": "Os hamatum",
+   "side": "left",
+   "group": "arm",
+   "sourceGroup": "Bones of upper limb",
+   "sourceParent": "Bones of free part of upper limb",
+   "kind": "bone",
+   "trisOriginal": 536,
+   "tris": 134,
+   "center": [
+    0.2523,
+    0.841,
+    0.0218
+   ]
+  },
+  {
+   "id": "lunate_bone_l",
+   "name": "Lunate bone.l",
+   "nameBase": "Lunate bone",
+   "latin": "Os lunatum",
+   "side": "left",
+   "group": "arm",
+   "sourceGroup": "Bones of upper limb",
+   "sourceParent": "Bones of free part of upper limb",
+   "kind": "bone",
+   "trisOriginal": 2088,
+   "tris": 522,
+   "center": [
+    0.2525,
+    0.8542,
+    0.0178
+   ]
+  },
+  {
+   "id": "pisiform_bone_l",
+   "name": "Pisiform bone.l",
+   "nameBase": "Pisiform bone",
+   "latin": "Os pisiforme",
+   "side": "left",
+   "group": "arm",
+   "sourceGroup": "Bones of upper limb",
+   "sourceParent": "Bones of free part of upper limb",
+   "kind": "bone",
+   "trisOriginal": 1668,
+   "tris": 416,
+   "center": [
+    0.2439,
+    0.8458,
+    0.0321
+   ]
+  },
+  {
+   "id": "scaphoid_bone_l",
+   "name": "Scaphoid bone.l",
+   "nameBase": "Scaphoid bone",
+   "latin": "Os scaphoideum",
+   "side": "left",
+   "group": "arm",
+   "sourceGroup": "Bones of upper limb",
+   "sourceParent": "Bones of free part of upper limb",
+   "kind": "bone",
+   "trisOriginal": 390,
+   "tris": 120,
+   "center": [
+    0.2698,
+    0.8546,
+    0.0181
+   ]
+  },
+  {
+   "id": "trapezium_bone_l",
+   "name": "Trapezium bone.l",
+   "nameBase": "Trapezium bone",
+   "latin": "Os trapezium",
+   "side": "left",
+   "group": "arm",
+   "sourceGroup": "Bones of upper limb",
+   "sourceParent": "Bones of free part of upper limb",
+   "kind": "bone",
+   "trisOriginal": 500,
+   "tris": 124,
+   "center": [
+    0.2822,
+    0.8461,
+    0.0254
+   ]
+  },
+  {
+   "id": "trapezoid_bone_l",
+   "name": "Trapezoid bone.l",
+   "nameBase": "Trapezoid bone",
+   "latin": "Os trapezoideum",
+   "side": "left",
+   "group": "arm",
+   "sourceGroup": "Bones of upper limb",
+   "sourceParent": "Bones of free part of upper limb",
+   "kind": "bone",
+   "trisOriginal": 364,
+   "tris": 120,
+   "center": [
+    0.2765,
+    0.8391,
+    0.02
+   ]
+  },
+  {
+   "id": "triquetrum_bone_l",
+   "name": "Triquetrum bone.l",
+   "nameBase": "Triquetrum bone",
+   "latin": "Os triquetrum",
+   "side": "left",
+   "group": "arm",
+   "sourceGroup": "Bones of upper limb",
+   "sourceParent": "Bones of free part of upper limb",
+   "kind": "bone",
+   "trisOriginal": 176,
+   "tris": 120,
+   "center": [
+    0.2452,
+    0.846,
+    0.0214
+   ]
+  },
+  {
+   "id": "scapula_l",
+   "name": "Scapula.l",
+   "nameBase": "Scapula",
+   "latin": "Scapula",
+   "side": "left",
+   "group": "arm",
+   "sourceGroup": "Bones of upper limb",
+   "sourceParent": "Bones of pectoral girdle",
+   "kind": "bone",
+   "trisOriginal": 25326,
+   "tris": 6330,
+   "center": [
+    0.1171,
+    1.3361,
+    -0.0558
+   ]
+  },
+  {
+   "id": "radius_l",
+   "name": "Radius.l",
+   "nameBase": "Radius",
+   "latin": "Radius",
+   "side": "left",
+   "group": "arm",
+   "sourceGroup": "Bones of upper limb",
+   "sourceParent": "Bones of free part of upper limb",
+   "kind": "bone",
+   "trisOriginal": 784,
+   "tris": 196,
+   "center": [
+    0.2578,
+    0.9748,
+    -0.0076
+   ]
+  },
+  {
+   "id": "ulna_l",
+   "name": "Ulna.l",
+   "nameBase": "Ulna",
+   "latin": "Ulna",
+   "side": "left",
+   "group": "arm",
+   "sourceGroup": "Bones of upper limb",
+   "sourceParent": "Bones of free part of upper limb",
+   "kind": "bone",
+   "trisOriginal": 904,
+   "tris": 226,
+   "center": [
+    0.2294,
+    0.9833,
+    -0.0188
+   ]
+  },
+  {
+   "id": "femur_l",
+   "name": "Femur.l",
+   "nameBase": "Femur",
+   "latin": "Os femoris",
+   "side": "left",
+   "group": "pelvis_leg",
+   "sourceGroup": "Bones of lower limb",
+   "sourceParent": "Bones of free part of lower limb",
+   "kind": "bone",
+   "trisOriginal": 3794,
+   "tris": 948,
+   "center": [
+    0.0902,
+    0.6571,
+    -0.0203
+   ]
+  },
+  {
+   "id": "hip_bone_l",
+   "name": "Hip bone.l",
+   "nameBase": "Hip bone",
+   "latin": "Os coxae",
+   "side": "left",
+   "group": "pelvis_leg",
+   "sourceGroup": "Bones of lower limb",
+   "sourceParent": "Bones of pelvic girdle",
+   "kind": "bone",
+   "trisOriginal": 3788,
+   "tris": 946,
+   "center": [
+    0.0689,
+    0.9046,
+    -0.0154
+   ]
+  },
+  {
+   "id": "tibia_l",
+   "name": "Tibia.l",
+   "nameBase": "Tibia",
+   "latin": "Tibia",
+   "side": "left",
+   "group": "pelvis_leg",
+   "sourceGroup": "Bones of lower limb",
+   "sourceParent": "Bones of free part of lower limb",
+   "kind": "bone",
+   "trisOriginal": 1670,
+   "tris": 416,
+   "center": [
+    0.0766,
+    0.2542,
+    -0.0289
+   ]
+  },
+  {
+   "id": "fibula_l",
+   "name": "Fibula.l",
+   "nameBase": "Fibula",
+   "latin": "Fibula",
+   "side": "left",
+   "group": "pelvis_leg",
+   "sourceGroup": "Bones of lower limb",
+   "sourceParent": "Bones of free part of lower limb",
+   "kind": "bone",
+   "trisOriginal": 1264,
+   "tris": 316,
+   "center": [
+    0.1067,
+    0.2365,
+    -0.0432
+   ]
+  },
+  {
+   "id": "eighth_rib_l",
+   "name": "Eighth rib.l",
+   "nameBase": "Eighth rib",
+   "latin": "Octava costa",
+   "side": "left",
+   "group": "ribcage",
+   "sourceGroup": "Thoracic skeleton",
+   "sourceParent": "False ribs",
+   "kind": "bone",
+   "trisOriginal": 8270,
+   "tris": 2066,
+   "center": [
+    0.0763,
+    1.2111,
+    -0.0147
+   ]
+  }
+ ]
+}

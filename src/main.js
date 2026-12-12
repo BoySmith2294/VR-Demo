@@ -25,6 +25,8 @@ import { createCalibrator, createGestureEngine, deriveConfig, DEFAULT_GESTURE_CO
 import { createVrScene, BASE_PITCH } from './adapters/vr-scene.js';
 import { createLookControl, SNAP_TURN } from './ui/look-control.js';
 import { createVrController } from './ui/vr-controller.js';
+import { createAnatomyLevel } from './ui/anatomy-level.js';
+import { MODEL_CREDIT } from './ui/anatomy-game.js';
 import { createFeedbackSound } from './ui/feedback.js';
 import { cameraErrorMessage, createCameraSession } from './ui/session.js';
 import { createGraphicsRecovery } from './ui/recovery.js';
@@ -121,10 +123,21 @@ function mountStage(canvas) {
 
 // ---------- gestures -> commands (PLAN-VR M4) ----------
 const sound = createFeedbackSound();
+// ด่านกายวิภาค (ขั้น 22): the stage code, three's GLTFLoader and the model load only on the first enter.
+const creditEl = /** @type {HTMLElement} */ (document.getElementById('model-credit'));
+const anatomy = createAnatomyLevel({
+  scene: vrScene,
+  load: () => import('./adapters/anatomy-stage.js').then((m) => m.loadAnatomyStage(`${import.meta.env.BASE_URL}models/anatomy/skeleton.glb`)),
+  onActive(on) {
+    creditEl.textContent = MODEL_CREDIT;
+    creditEl.hidden = !on;
+  },
+});
 const vr = createVrController({
   scene: vrScene,
   sound,
   onRecenter: () => look.recenter(),
+  level: anatomy,
   startOpen: true, // the menu bar is there from the start and stays open
   onCue(c) {
     sound.play(c.kind);
@@ -694,12 +707,26 @@ if (DEV) {
        * @param {'target'|'menu'} kind @param {string} id @param {'Left'|'Right'} slot
        */
       aimFrame(kind, id, slot) {
-        const m = vrScene.getMenu();
-        const list = kind === 'menu' ? [...m.items, m.handle, m.bar] : vrScene.getTargets();
-        const item = list.find((t) => t.id === id);
-        if (!item) return null;
-        const [px, py] = vrScene.aimScreen(/** @type {[number, number, number]} */ (item.world), slot);
+        /** @type {number[] | null | undefined} */
+        let world;
+        if (kind === 'bone' || kind === 'stand') world = vrScene.levelWorld(kind, id);
+        else {
+          const m = vrScene.getMenu();
+          const list = kind === 'menu' ? [...m.items, m.handle, m.bar] : vrScene.getTargets();
+          world = list.find((t) => t.id === id)?.world;
+        }
+        if (!world) return null;
+        const [px, py] = vrScene.aimScreen(/** @type {[number, number, number]} */ (world), slot);
         return vrScene.screenToFrame(px, py);
+      },
+      // ขั้น 22 evidence: level state, bones (from the model), panel text, name tag, turn angle
+      anatomy: {
+        getState: () => anatomy.getState(),
+        bones: () => anatomy.getStage()?.bones ?? [],
+        panel: () => anatomy.getStage()?.getPanelText() ?? [],
+        tag: () => /** @type {any} */ (anatomy.getStage())?.getTag() ?? null,
+        yaw: () => /** @type {any} */ (anatomy.getStage())?.getYaw() ?? null,
+        question: () => anatomy.getState().quiz?.asked ?? null,
       },
     },
     get delegate() {

@@ -13,7 +13,17 @@ import { createVirtualHand } from './virtual-hand.js';
 
 /** @typedef {import('../core/contract/types.js').TrackingFrame} TrackingFrame */
 /** @typedef {'Left'|'Right'} Slot */
-/** @typedef {{kind: 'target'|'menu', id: string} | null} Hover */
+/** @typedef {{kind: 'target'|'menu'|'bone'|'stand', id: string} | null} Hover */
+/**
+ * A level shown instead of the targets (ขั้น 22, src/adapters/anatomy-stage.js).
+ * @typedef {{root: THREE.Object3D,
+ *   pick: (r: THREE.Raycaster) => {kind: 'bone'|'stand', id: string, point: THREE.Vector3, distance: number} | null,
+ *   update: (hands: Record<Slot, {hover: Hover, screen: [number, number] | null}>, viewWidth: number) => void,
+ *   setPortrait: (v: boolean) => void, tick: (camera: THREE.Camera) => boolean,
+ *   boneWorld: (id: string) => number[] | null, standWorld: () => number[]}} SceneLevel
+ */
+/** The level stands this far in front of where the user looks (metres, on the floor). */
+export const LEVEL_DIST = 2.3;
 
 const SLOTS = /** @type {const} */ (['Left', 'Right']);
 const FOV = 60;
@@ -270,7 +280,12 @@ export const MENU_BAR = Object.freeze({
   handleY: 240, handleW: 170, handleHit: 330, // grab handle under the bar
 });
 /** Our own icon colours (no app logos): one per action. */
-const MENU_ICON_COLORS = { recenter: '#3b82f6', relayout: '#f97316', sound: '#8b5cf6', close: '#475569' };
+const MENU_ICON_COLORS = {
+  recenter: '#3b82f6', relayout: '#f97316', sound: '#8b5cf6', close: '#475569',
+  anatomy: '#0d9488', anat_group: '#0ea5e9', anat_reset: '#f59e0b', anat_quiz: '#16a34a', anat_exit: '#e11d48',
+};
+/** Width of the 4-button bar: wider bars (the level has more buttons) get smaller so a portrait phone sees them all. */
+const MENU_FIT_W = layoutMenuBar(['recenter', 'relayout', 'sound', 'close']).w;
 
 /** Where the pill and each button go for these ids (canvas px). 'close' gets a divider before it. */
 export function layoutMenuBar(/** @type {string[]} */ ids) {
@@ -352,6 +367,65 @@ function drawMenuGlyph(/** @type {CanvasRenderingContext2D} */ g, /** @type {str
     g.moveTo(13, -13);
     g.lineTo(-13, 13);
     g.stroke();
+  } else if (id === 'anatomy') {
+    // a bone: a shaft with two round knobs at each end
+    g.lineWidth = 9;
+    g.moveTo(-11, 11);
+    g.lineTo(11, -11);
+    g.stroke();
+    for (const [x, y] of [[-12, 20], [-20, 12], [12, -20], [20, -12]]) {
+      g.beginPath();
+      g.arc(x, y, 7, 0, Math.PI * 2);
+      g.fill();
+    }
+  } else if (id === 'anat_group') {
+    // three stacked layers: "show one group"
+    for (const dy of [10, 0, -10]) {
+      g.beginPath();
+      g.moveTo(-20, dy);
+      g.lineTo(0, dy - 9);
+      g.lineTo(20, dy);
+      g.lineTo(0, dy + 9);
+      g.closePath();
+      if (dy === -10) g.fill();
+      else g.stroke();
+    }
+  } else if (id === 'anat_reset') {
+    // one arrow going round: "back to the first angle"
+    g.arc(0, 0, 17, -Math.PI * 0.85, Math.PI * 0.6);
+    g.stroke();
+    const a = -Math.PI * 0.85;
+    const px = Math.cos(a) * 17;
+    const py = Math.sin(a) * 17;
+    g.beginPath();
+    g.moveTo(px + 1, py - 11);
+    g.lineTo(px, py);
+    g.lineTo(px + 11, py + 2);
+    g.stroke();
+  } else if (id === 'anat_quiz') {
+    if (off) {
+      // playing: a stop square
+      g.roundRect(-13, -13, 26, 26, 5);
+      g.fill();
+    } else {
+      // magnifier: "find it"
+      g.arc(-4, -4, 13, 0, Math.PI * 2);
+      g.moveTo(5, 5);
+      g.lineTo(18, 18);
+      g.stroke();
+    }
+  } else if (id === 'anat_exit') {
+    // door with an arrow going out
+    g.moveTo(2, -20);
+    g.lineTo(-16, -20);
+    g.lineTo(-16, 20);
+    g.lineTo(2, 20);
+    g.moveTo(-4, 0);
+    g.lineTo(21, 0);
+    g.moveTo(13, -8);
+    g.lineTo(21, 0);
+    g.lineTo(13, 8);
+    g.stroke();
   } else {
     g.font = "700 40px system-ui, 'Segoe UI', 'Noto Sans Thai', sans-serif";
     g.textAlign = 'center';
@@ -429,7 +503,7 @@ function drawMenuBar(c, s) {
     const bg = g.createLinearGradient(0, -size / 2, 0, size / 2);
     bg.addColorStop(0, col);
     bg.addColorStop(1, shade(col, -0.25));
-    g.fillStyle = it.id === 'sound' && it.off ? '#4b5563' : bg;
+    g.fillStyle = it.id === 'sound' && it.off ? '#4b5563' : it.id === 'anat_quiz' && it.off ? '#dc2626' : bg;
     g.beginPath();
     g.roundRect(-size / 2, -size / 2, size, size, 24);
     g.fill();
@@ -654,6 +728,9 @@ export function createVrScene(opts = {}) {
   /** @type {Record<Slot, {dist: number, offset: THREE.Vector3} | null>} */
   const grip = { Left: null, Right: null };
 
+  /** @type {SceneLevel | null} level shown instead of the targets */
+  let level = null;
+
   // ── menu ──
   const menuGroup = new THREE.Group();
   menuGroup.visible = false;
@@ -661,7 +738,9 @@ export function createVrScene(opts = {}) {
   /** The menu opens in front of where the user looks, then stays there (world-locked like the rest). */
   function placeMenu() {
     camera.updateMatrixWorld();
-    tmp.set(0, -0.08, -MENU_DIST);
+    // in a level the bar goes low and a little closer, under the skeleton's knees, so it covers nothing
+    if (level) tmp.set(0, -0.43, -1.3);
+    else tmp.set(0, -0.08, -MENU_DIST);
     menuGroup.position.copy(camera.localToWorld(tmp));
     menuGroup.quaternion.copy(camera.quaternion);
   }
@@ -691,6 +770,11 @@ export function createVrScene(opts = {}) {
     menuItems = items.map((it, i) => ({ id: it.id, label: it.label, off: !!it.off, cx: lay.cx[i] }));
     menuBox = { x: lay.x, w: lay.w, statusX: lay.statusX, dividers: lay.dividers };
     menuDrawKey = '';
+    fitMenu();
+  }
+  /** A portrait phone still sees the whole bar (a wider bar gets smaller). */
+  function fitMenu() {
+    menuGroup.scale.setScalar(Math.min(1, camera.aspect * 1.5 * (MENU_FIT_W / Math.max(MENU_FIT_W, menuBox.w))));
   }
   /** Canvas px -> menu-local metres. */
   const menuLocal = (/** @type {number} */ x, /** @type {number} */ y, out = new THREE.Vector3()) => {
@@ -778,6 +862,16 @@ export function createVrScene(opts = {}) {
       }
       menuId = menuHit?.uv ? menuPartAt(menuHit.uv) : null;
     }
+    if (level) {
+      // the level replaces the targets: nearer of bar and bone/stand wins
+      const lh = level.pick(raycaster);
+      if (menuId && (!lh || menuHit.distance <= lh.distance)) {
+        h.hitPoint = menuHit.point.clone();
+        return { kind: 'menu', id: menuId };
+      }
+      if (lh) h.hitPoint = lh.point.clone();
+      return lh ? { kind: lh.kind, id: lh.id } : null;
+    }
     const free = targets.filter((t) => !t.heldBy || t.heldBy === slot);
     const hit = raycaster.intersectObjects(free.map((t) => t.mesh), false)[0];
     if (menuId && (!hit || menuHit.distance <= hit.distance)) {
@@ -855,7 +949,8 @@ export function createVrScene(opts = {}) {
       vh = Math.max(1, mapping.viewHeight);
       camera.aspect = vw / vh;
       camera.updateProjectionMatrix();
-      menuGroup.scale.setScalar(Math.min(1, camera.aspect * 1.5)); // a portrait phone still sees the whole bar
+      fitMenu();
+      level?.setPortrait(camera.aspect < 1);
       for (const tg of targets) if (!tg.heldBy) place(tg);
       requestRender();
     },
@@ -944,11 +1039,50 @@ export function createVrScene(opts = {}) {
           h.spark.visible = true;
         } else h.spark.visible = false;
       }
+      level?.update({ Left: { hover: hands.Left.hover, screen: hands.Left.screen }, Right: { hover: hands.Right.hover, screen: hands.Right.screen } }, vw);
       refreshLooks(now());
       requestRender();
     },
     /** @param {Slot} slot */
     hoverOf: (slot) => hands[slot].hover,
+    /**
+     * Show a level instead of the targets (null = back to the targets). It stands LEVEL_DIST in front of
+     * where the user looks now, on the floor, facing the user, and stays there (world-locked). The menu bar
+     * moves low so it does not cover it.
+     * @param {SceneLevel | null} lv
+     */
+    setLevel(lv) {
+      if (lv === level) return;
+      if (level) scene.remove(level.root);
+      level = lv;
+      if (lv) {
+        lv.root.position.set(-Math.sin(lookYaw) * LEVEL_DIST, 0, -Math.cos(lookYaw) * LEVEL_DIST);
+        lv.root.rotation.set(0, lookYaw, 0);
+        lv.setPortrait(camera.aspect < 1);
+        scene.add(lv.root);
+      }
+      for (const tg of targets) {
+        if (lv && tg.heldBy) api.release(tg.id);
+        tg.mesh.visible = tg.shadow.visible = !lv;
+      }
+      if (!menuGrip) placeMenu();
+      scene.updateMatrixWorld();
+      for (const s of SLOTS) {
+        const h = hands[s];
+        h.hover = h.ray ? pick(s) : null;
+      }
+      refreshLooks(now());
+      requestRender();
+    },
+    getLevel: () => level,
+    /**
+     * DEV evidence: world point of a level part ('bone' id or 'stand').
+     * @param {'bone'|'stand'} kind @param {string} [id]
+     */
+    levelWorld(kind, id) {
+      if (!level) return null;
+      return kind === 'stand' ? level.standWorld() : level.boneWorld(/** @type {string} */ (id));
+    },
     /** @param {string} id */
     shoot(id) {
       const tg = byId(id);
@@ -1071,6 +1205,7 @@ export function createVrScene(opts = {}) {
         tg.mesh.rotation.x = 0.35 + Math.sin(t / 1400 + i) * 0.15;
         tg.mesh.rotation.y = t / 2200 + i * 0.9;
       }
+      if (level?.tick(camera)) animating = true;
       syncMenuLook(); // the clock on the bar
       renderer.render(scene, camera);
       if (animating) requestRender(); // keep drawing until a fade has finished, even with no new frame
