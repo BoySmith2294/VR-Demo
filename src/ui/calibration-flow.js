@@ -5,7 +5,7 @@
 
 /**
  * @typedef {{push(frame: any): {phase: 'waiting'|'collecting'|'done', progress: number, result: any}, reset(): void}} Calibrator
- * @typedef {'off'|'waiting'|'collecting'|'done'|'timeout'|'skipped'} FlowPhase
+ * @typedef {'off'|'waiting'|'collecting'|'done'|'timeout'} FlowPhase
  * @typedef {{phase: FlowPhase, progress: number, result: any, elapsedMs: number}} FlowState
  */
 
@@ -40,13 +40,6 @@ export function createCalibrationFlow({ calibrator, timeoutMs = 10000, onChange 
       startTs = null;
       if (state.phase === 'waiting' || state.phase === 'collecting') calibrator.reset();
       set({ phase: 'off', progress: 0, result: state.phase === 'done' ? state.result : null, elapsedMs: 0 });
-    },
-    /** The user does not want to wait: default limits now, same as a timeout but said as a choice. */
-    skip() {
-      if (state.phase !== 'waiting' && state.phase !== 'collecting') return;
-      calibrator.reset();
-      startTs = null;
-      set({ phase: 'skipped', progress: state.progress, result: null, elapsedMs: state.elapsedMs });
     },
     /** @param {{timestampMs: number}} frame */
     push(frame) {

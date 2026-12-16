@@ -13,9 +13,10 @@ import { createVirtualHand } from './virtual-hand.js';
 
 /** @typedef {import('../core/contract/types.js').TrackingFrame} TrackingFrame */
 /** @typedef {'Left'|'Right'} Slot */
-/** @typedef {{kind: 'target'|'menu'|'bone'|'stand'|'model', id: string} | null} Hover */
+/** @typedef {{kind: 'target'|'menu'|'bone'|'stand'|'model'|'plug'|'port', id: string} | null} Hover */
 /**
- * A level shown instead of the targets (ขั้น 22, src/adapters/anatomy-stage.js).
+ * A level shown instead of the targets (ขั้น 22, src/adapters/anatomy-stage.js; ขั้น 29 src/adapters/network-stage.js
+ * picks 'plug' and 'port' too).
  * @typedef {{root: THREE.Object3D,
  *   pick: (r: THREE.Raycaster) => {kind: 'bone'|'stand'|'model', id: string, point: THREE.Vector3, distance: number} | null,
  *   update: (hands: Record<Slot, {hover: Hover, screen: [number, number] | null, ray: THREE.Ray | null}>, viewWidth: number, viewHeight: number, camera: THREE.PerspectiveCamera) => void,
@@ -322,6 +323,7 @@ export const MENU_BAR = Object.freeze({
 const MENU_ICON_COLORS = {
   recenter: '#3b82f6', relayout: '#f97316', sound: '#8b5cf6', close: '#475569',
   anatomy: '#0d9488', anat_near: '#2563eb', anat_far: '#2563eb', anat_group: '#0ea5e9', anat_split: '#7c3aed', anat_reset: '#f59e0b', anat_quiz: '#16a34a', anat_exit: '#e11d48',
+  network: '#0284c7', net_reset: '#f59e0b', net_exit: '#e11d48',
 };
 /** More buttons than this leave no room for the clock and hand dots: buttons that are big enough to hit come first. */
 const MENU_STATUS_MAX = 7;
@@ -356,8 +358,27 @@ function drawMenuGlyph(/** @type {CanvasRenderingContext2D} */ g, /** @type {str
   g.strokeStyle = g.fillStyle = '#ffffff';
   g.lineWidth = 5;
   g.lineCap = g.lineJoin = 'round';
+  // the network level's buttons mean the same as the anatomy level's: same glyph
+  if (id === 'net_reset') id = 'anat_reset';
+  if (id === 'net_exit') id = 'anat_exit';
   g.beginPath();
-  if (id === 'recenter') {
+  if (id === 'network') {
+    // an RJ45 plug: a square head with a latch, the cable going down
+    g.strokeRect(-14, -20, 28, 24);
+    g.moveTo(-6, -20);
+    g.lineTo(-6, -12);
+    g.moveTo(0, -20);
+    g.lineTo(0, -12);
+    g.moveTo(6, -20);
+    g.lineTo(6, -12);
+    g.moveTo(-8, 4);
+    g.lineTo(-8, 12);
+    g.lineTo(8, 12);
+    g.lineTo(8, 4);
+    g.moveTo(0, 12);
+    g.lineTo(0, 22);
+    g.stroke();
+  } else if (id === 'recenter') {
     g.arc(0, 0, 15, 0, Math.PI * 2);
     for (const [a, b, c, d] of [[0, -24, 0, -9], [0, 24, 0, 9], [-24, 0, -9, 0], [24, 0, 9, 0]]) {
       g.moveTo(a, b);
@@ -805,7 +826,8 @@ export function createVrScene(opts = {}) {
   let level = null;
 
   const halfView = () => Math.atan(Math.tan((FOV * Math.PI) / 360) * camera.aspect);
-  const levelHand = (/** @type {Slot} */ s) => ({ hover: hands[s].hover, screen: hands[s].screen, ray: hands[s].ray });
+  // pinch: where that hand's fingertips meet (ขั้น 29: the network level puts the held plug there)
+  const levelHand = (/** @type {Slot} */ s) => ({ hover: hands[s].hover, screen: hands[s].screen, ray: hands[s].ray, pinch: hands[s].ray ? hands[s].pinch : null });
 
   // ── menu ──
   const menuGroup = new THREE.Group();

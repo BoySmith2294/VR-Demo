@@ -28,6 +28,7 @@ import { createLookControl, SNAP_TURN } from './ui/look-control.js';
 import { createVrController } from './ui/vr-controller.js';
 import { createAnatomyLevel } from './ui/anatomy-level.js';
 import { MODEL_CREDIT } from './ui/anatomy-game.js';
+import { createNetworkLevel } from './ui/network-level.js';
 import { createFeedbackSound } from './ui/feedback.js';
 import { cameraErrorMessage, createCameraSession } from './ui/session.js';
 import { createGraphicsRecovery } from './ui/recovery.js';
@@ -66,7 +67,6 @@ let threeCanvas = /** @type {HTMLCanvasElement} */ (document.getElementById('thr
 const debugCanvas = /** @type {HTMLCanvasElement} */ (document.getElementById('debug2d'));
 const stageEl = /** @type {HTMLElement} */ (document.getElementById('stage'));
 const emptyEl = /** @type {HTMLElement} */ (document.getElementById('empty'));
-if (!DEBUG) emptyEl.hidden = true; // user mode: the start screen (ขั้น 28) replaces this hint
 const pipEl = /** @type {HTMLElement} */ (document.getElementById('pip'));
 pipEl.classList.toggle('show', DEBUG);
 
@@ -135,11 +135,24 @@ const anatomy = createAnatomyLevel({
     creditEl.hidden = !on;
   },
 });
+// ด่านเครือข่าย (ขั้น 29): all made in code; the stage code loads only on the first enter.
+const network = createNetworkLevel({
+  scene: vrScene,
+  load: () => import('./adapters/network-stage.js').then((m) => m.createNetworkStage()),
+  // the plug goes into a port by itself (no pinch event): its sound and message come from here
+  onCue(c) {
+    sound.play(c.kind);
+    ui.notify(c.text, c.kind);
+  },
+});
 const vr = createVrController({
   scene: vrScene,
   sound,
   onRecenter: () => look.recenter(),
-  level: anatomy,
+  levels: [
+    { id: 'anatomy', label: 'ด่านกายวิภาค', level: anatomy, loadingText: 'กำลังเปิดด่านกายวิภาค…', openText: 'ด่านกายวิภาค: หยิกสั้น = ดูรายละเอียด หยิกค้าง = จับเลื่อน' },
+    { id: 'network', label: 'ด่านเครือข่าย: เสียบสาย LAN', level: network, loadingText: 'กำลังเปิดห้องเซิร์ฟเวอร์…', openText: 'ด่านเครือข่าย: หยิกค้างที่หัวสายสีฟ้า แล้วพาไปเสียบพอร์ตที่มีวงแหวน' },
+  ],
   startOpen: true, // the menu bar is there from the start and stays open
   onCue(c) {
     sound.play(c.kind);
@@ -257,8 +270,6 @@ const ui = createDashboard(/** @type {HTMLElement} */ (document.getElementById('
     selectCamera(id);
     ui.setError(null);
   },
-  onSkipCalibration: () => calibration.skip(),
-  onPlay: (level) => vr.playLevel(level),
 });
 
 const calibration = createCalibrationFlow({
@@ -523,7 +534,7 @@ const session = createCameraSession({
     vr.releaseAll();
     vrScene.clearHands();
     skeleton.clear();
-    emptyEl.hidden = !DEBUG; // user mode: the start screen says it all
+    emptyEl.hidden = false;
     ui.setCameraInfo(null);
     ui.setStatus(inference ? 'พร้อม' : 'กำลังโหลดโมเดล…', inference ? 'idle' : 'busy');
     ui.setRunning(!!inference, false);
@@ -713,6 +724,7 @@ if (DEV) {
         /** @type {number[] | null | undefined} */
         let world;
         if (kind === 'bone' || kind === 'stand') world = vrScene.levelWorld(kind, id);
+        else if (kind === 'plug' || kind === 'port') world = vrScene.levelWorld('bone', kind === 'plug' ? 'plug' : id);
         else {
           const m = vrScene.getMenu();
           const list = kind === 'menu' ? [...m.items, m.handle, m.bar] : vrScene.getTargets();
@@ -732,6 +744,13 @@ if (DEV) {
         yaw: () => /** @type {any} */ (anatomy.getStage())?.getYaw() ?? null,
         question: () => anatomy.getState().quiz?.asked ?? null,
         handling: () => /** @type {any} */ (anatomy.getStage())?.getHandling() ?? null,
+      },
+      // ขั้น 29 evidence: the network level (plug, ports, score)
+      network: {
+        getState: () => network.getState(),
+        enter: () => network.enter(),
+        handling: () => /** @type {any} */ (network.getStage())?.getHandling() ?? null,
+        stage: () => network.getStage(),
       },
     },
     get delegate() {
