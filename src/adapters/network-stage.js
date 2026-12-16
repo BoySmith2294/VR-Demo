@@ -23,6 +23,9 @@ export const NET = Object.freeze({
   rest: { x: 0.2, y: 1.36 }, // where the free plug hangs, just under the ports
   feed: { x: 0.32, y: 0, z: 1.75 }, // where the free cable comes up from the floor
   snap: 0.03, // the plug this close (on the face of the switch) to a port's centre reaches it
+  snapTarget: 0.045, // ...and this close to the asked port (ขั้น 30: shaky fingers still land on it)
+  releaseIn: 0.07, // fingers open this close to the asked port: the plug goes in anyway
+  returnDelayMs: 500, // fingers open elsewhere: the plug waits this long where it is (a flickering pinch takes it again)
   hold: { minX: -0.55, maxX: 0.5, minY: 1.15, maxY: 1.95 },
   insertMs: 220, returnMs: 380, bannerMs: 1700, ringMs: 700, wrongMs: 600,
 });
@@ -448,7 +451,7 @@ export function createNetworkStage(opts = {}) {
     const p = heldPoint(holder);
     if (!p) return;
     plug.position.lerp(p, 0.6);
-    const n = portNear(plug.position);
+    const n = target !== null && !isPlugged(target) && distTo(target) < NET.snapTarget ? target : portNear(plug.position);
     if (refused !== null && portNear(plug.position, NET.snap * 1.6) !== refused) refused = null;
     if (n === null || n === refused || isPlugged(n)) {
       over = null;
@@ -462,6 +465,15 @@ export function createNetworkStage(opts = {}) {
   /** The port the plug is over now, since when (a plug passing over a port on its way is not a try). @type {{n: number, since: number} | null} */
   let over = null;
   const isPlugged = (/** @type {number} */ n) => plugged.some((c) => c.n === n);
+  /** How far the plug is from port n's centre, on the face of the switch. @param {number} n */
+  const distTo = (n) => {
+    const c = portXY(n);
+    return Math.hypot(plug.position.x - c.x, plug.position.y - c.y);
+  };
+  /** The plug waits a moment where it is, then glides back to where it hangs. */
+  const sendBack = () => {
+    glide = { from: plug.position.clone(), to: restAt(), t0: now() + NET.returnDelayMs, ms: NET.returnMs, port: null };
+  };
 
   function clearPlugged() {
     for (const c of plugged) {
@@ -546,23 +558,26 @@ export function createNetworkStage(opts = {}) {
     },
     /** @param {Slot} slot */
     beginHold(slot) {
-      if (holder || !plugReady || !plug.visible) return false;
+      // a plug on its way back (or waiting) can be taken again; one going into a port cannot
+      if (holder || !plugReady || !plug.visible || glide?.port != null) return false;
       holder = slot;
       glide = null;
       refused = null;
+      over = null;
       return true;
     },
-    /** The fingers opened: the plug goes back to where it hangs. @param {Slot} slot */
+    /** The fingers opened: near the asked port the plug goes in, else it goes back to where it hangs. @param {Slot} slot */
     endHold(slot) {
       if (holder !== slot) return false;
       holder = null;
-      glide = { from: plug.position.clone(), to: restAt(), t0: now(), ms: NET.returnMs, port: null };
+      if (target !== null && !isPlugged(target) && distTo(target) < NET.releaseIn && reachFn(target, Infinity) === true) return true;
+      sendBack();
       return true;
     },
     letGo() {
       if (!holder) return;
       holder = null;
-      glide = { from: plug.position.clone(), to: restAt(), t0: now(), ms: NET.returnMs, port: null };
+      sendBack();
     },
     /**
      * The held plug is over a port (overMs: for how long). true = it goes in (call connect), false = no (not asked again
@@ -635,7 +650,7 @@ export function createNetworkStage(opts = {}) {
       const t = now();
       let animating = false;
       if (glide) {
-        const k = Math.min(1, (t - glide.t0) / glide.ms);
+        const k = Math.min(1, Math.max(0, (t - glide.t0) / glide.ms)); // t0 may be ahead: the plug waits first
         const e = 1 - (1 - k) ** 3;
         plug.position.lerpVectors(glide.from, glide.to, e);
         if (k >= 1) {

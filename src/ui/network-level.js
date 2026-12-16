@@ -1,9 +1,11 @@
 // ด่านเครือข่าย: เสียบสาย LAN (ขั้น 29). What the hands do in the level, over the rules (network-game.js) and the 3D
 // stage (src/adapters/network-stage.js, loaded lazily on the first enter):
-//   pinch held on the cable's plug -> take it: the plug follows the fingers over the front of the switch
+//   pinch held (anywhere)          -> take the plug: it flies to the fingers and follows them over the front of the switch
+//                                     (ขั้น 30; it used to need the pinch right on the small plug, which was hard)
 //   plug reaches the asked port    -> it goes in by itself: the ring turns green, "PORT CONNECTED +100 XP"
 //   plug reaches another port      -> red flash, no points; the plug stays in the hand
-//   fingers open                   -> the plug goes back to where the cable hangs
+//   fingers open                   -> close to the asked port: it goes in. Elsewhere the plug waits a moment where it is
+//                                     (a pinch that flickers open can take it again), then goes back to where it hangs
 //   short pinch on a port          -> its number and VLAN; on the plug: how to take it
 //   buttons                        -> new round, leave the level
 // Used by src/ui/vr-controller.js (option `levels`). Pure logic, tested in node with a fake stage.
@@ -144,7 +146,7 @@ export function createNetworkLevel({ scene, load, onCue = () => {}, onActive = (
         game.reset();
         stage.reset();
         refresh();
-        return { kind: 'menu_pick', text: 'เริ่มรอบใหม่: หยิกค้างที่หัวสายสีฟ้าแล้วพาไปที่พอร์ตที่มีวงแหวน' };
+        return { kind: 'menu_pick', text: 'เริ่มรอบใหม่: หยิกค้างไว้ สายจะลอยมาที่นิ้ว แล้วพาไปที่พอร์ตที่มีวงแหวน' };
       }
       if (id === 'net_exit') {
         exit();
@@ -154,30 +156,34 @@ export function createNetworkLevel({ scene, load, onCue = () => {}, onActive = (
     },
     /** Short pinch. @param {Hover} h @returns {LevelCue} */
     tap(h) {
-      if (h?.kind === 'plug') return { kind: 'menu_pick', text: 'หยิกค้างไว้ที่หัวสายเพื่อหยิบ' };
+      if (h?.kind === 'plug') return { kind: 'menu_pick', text: 'หยิกค้างไว้ครู่หนึ่งเพื่อหยิบสาย' };
       if (h?.kind === 'port') {
         const port = Number(h.id.replace(/^p/, ''));
         const state = game.isConnected(port) ? 'เชื่อมแล้ว' : 'ว่าง';
         return { kind: 'menu_pick', text: `Port ${port} · ${vlanOfPort(port)} · ${state}` };
       }
       const cur = game.current();
-      return { kind: 'miss', text: cur ? `หยิกค้างที่หัวสาย แล้วพาไปเสียบ Port ${cur.port}` : 'ครบทุกพอร์ตแล้ว กด เริ่มรอบใหม่ เพื่อเล่นอีกครั้ง' };
+      return { kind: 'miss', text: cur ? `หยิกค้างไว้ครู่หนึ่ง (ตรงไหนก็ได้) สายจะลอยมาที่นิ้ว แล้วพาไปเสียบ Port ${cur.port}` : 'ครบทุกพอร์ตแล้ว กด เริ่มรอบใหม่ เพื่อเล่นอีกครั้ง' };
     },
     /** @param {Slot} slot @param {Hover} h @returns {LevelCue | null} */
     holdStart(slot, h) {
-      if (!active || !stage || holder || h?.kind !== 'plug') return null;
+      // ขั้น 30: a held pinch anywhere (the menu bar is handled before this) takes the plug: it flies to the fingers.
+      // Aiming a pinch at a small plug low in the view was the hard part, so it is not asked for.
+      if (!active || !stage || holder) return null;
       const cur = game.current();
       if (!cur || !stage.beginHold(slot)) return null;
       holder = slot;
       game.start();
-      return { kind: 'grab', text: `หยิบสายแล้ว พาไปเสียบ Port ${cur.port} (${cur.vlan})` };
+      return { kind: 'grab', text: `หยิบสายแล้ว${h?.kind === 'plug' ? '' : ' (สายลอยมาที่นิ้ว)'} พาไปเสียบ Port ${cur.port} (${cur.vlan})` };
     },
     /** @param {Slot} slot */
     holdEnd(slot) {
       if (holder !== slot || !stage) return false;
       holder = null;
+      const before = game.getState().index;
       stage.endHold(slot);
-      return true;
+      // the plug went in as the fingers opened: its own cue (+XP) already played, no "let go" cue over it
+      return game.getState().index === before;
     },
     isBusy: () => !!holder,
     stopAll,

@@ -151,7 +151,7 @@ const vr = createVrController({
   onRecenter: () => look.recenter(),
   levels: [
     { id: 'anatomy', label: 'ด่านกายวิภาค', level: anatomy, loadingText: 'กำลังเปิดด่านกายวิภาค…', openText: 'ด่านกายวิภาค: หยิกสั้น = ดูรายละเอียด หยิกค้าง = จับเลื่อน' },
-    { id: 'network', label: 'ด่านเครือข่าย: เสียบสาย LAN', level: network, loadingText: 'กำลังเปิดห้องเซิร์ฟเวอร์…', openText: 'ด่านเครือข่าย: หยิกค้างที่หัวสายสีฟ้า แล้วพาไปเสียบพอร์ตที่มีวงแหวน' },
+    { id: 'network', label: 'ด่านเครือข่าย: เสียบสาย LAN', level: network, loadingText: 'กำลังเปิดห้องเซิร์ฟเวอร์…', openText: 'ด่านเครือข่าย: หยิกค้างไว้ สายจะลอยมาที่นิ้ว แล้วพาไปเสียบพอร์ตที่มีวงแหวน' },
   ],
   startOpen: true, // the menu bar is there from the start and stays open
   onCue(c) {

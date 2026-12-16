@@ -203,6 +203,54 @@ describe('network level + controller', () => {
     expect(t.level.isBusy()).toBe(false);
   });
 
+  it('ขั้น 30: a held pinch anywhere takes the plug, and it flies to the fingers', async () => {
+    const t = await setup();
+    await t.level.enter();
+    t.setHover(null); // not on the plug at all
+    t.pinch('start');
+    expect(t.wait(PINCH_HOLD_MS + 10).map((x) => x.kind)).toEqual(['grab']);
+    const target = /** @type {number[]} */ (t.stage.boneWorld('p6'));
+    t.move(t.pinchToward(target), 2); // not yet over any port: on its way
+    t.move(t.pinchToward(/** @type {number[]} */ (t.stage.boneWorld('p6'))), 1);
+    const plug = new THREE.Vector3(.../** @type {number[]} */ (t.stage.boneWorld('plug')));
+    expect(plug.distanceTo(new THREE.Vector3(...target))).toBeLessThan(0.08);
+  });
+
+  it('ขั้น 30: fingers opening close to the asked port plug it in; elsewhere the plug waits, can be taken again, then goes back', async () => {
+    const t = await setup();
+    await t.level.enter();
+    t.setHover({ kind: 'plug', id: 'plug' });
+    t.pinch('start');
+    t.wait(PINCH_HOLD_MS + 10);
+    // 5.5 cm above the asked port (outside its snap radius, inside releaseIn), coming from higher up: no plug-in while held
+    const c = portXY(TASKS[0].port);
+    const at = (/** @type {number} */ dy) => t.stage.root.localToWorld(new THREE.Vector3(c.x, c.y + dy, NET.sw.front + 0.035)).toArray();
+    t.move(t.pinchToward(at(0.11)), 10);
+    t.move(t.pinchToward(at(0.055)), 10);
+    expect(t.level.getState().xp).toBe(0);
+    expect(t.pinch('end')).toEqual([]); // went in: only the level's own +XP cue
+    expect(t.levelCues.at(-1)).toMatchObject({ kind: 'shoot' });
+    expect(t.level.getState()).toMatchObject({ xp: XP_PER_PORT, connected: [TASKS[0].port] });
+    // next task: let go far from the ports
+    t.clock.t += NET.insertMs + 50;
+    t.stage.tick(t.camera);
+    t.pinch('start');
+    t.wait(PINCH_HOLD_MS + 10);
+    const far = t.stage.root.localToWorld(new THREE.Vector3(-0.4, 1.8, NET.sw.front + 0.035)).toArray();
+    t.move(t.pinchToward(far), 8);
+    expect(t.pinch('end').map((x) => x.kind)).toEqual(['release']);
+    const waited = /** @type {number[]} */ (t.stage.getHandling().plug);
+    t.clock.t += NET.returnDelayMs / 2;
+    t.stage.tick(t.camera);
+    expect(t.stage.getHandling().plug).toEqual(waited); // still where the fingers left it
+    t.pinch('start');
+    expect(t.wait(PINCH_HOLD_MS + 10).map((x) => x.kind)).toEqual(['grab']); // taken again
+    t.pinch('end');
+    t.clock.t += NET.returnDelayMs + NET.returnMs + 50;
+    t.stage.tick(t.camera);
+    expect(t.stage.getHandling().plug[1]).toBeCloseTo(NET.rest.y, 5); // back where it hangs
+  });
+
   it('a short pinch on a port tells its VLAN; leaving the level hides it', async () => {
     const t = await setup();
     await t.level.enter();
