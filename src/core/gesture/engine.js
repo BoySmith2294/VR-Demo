@@ -45,11 +45,12 @@ const NAMES = Object.freeze([...POSES, 'fist_hold']);
  * @property {string} prevPose  classifyPose result of the previous observed frame of this track
  * @property {Run|null} run
  * @property {Readonly<ActiveGesture>|null} active
+ * @property {number} [leaving]  observed frames in a row of another pose while `active` runs (cfg.releaseFrames)
  * @property {Readonly<Record<string, number>>} cooldownUntil  per name, ms
  */
 
 /** @returns {SlotState} */
-const emptySlot = () => ({ trackId: null, prevPose: 'none', run: null, active: null, cooldownUntil: Object.freeze({}) });
+const emptySlot = () => ({ trackId: null, prevPose: 'none', run: null, active: null, leaving: 0, cooldownUntil: Object.freeze({}) });
 
 const emptyMetrics = () => ({
   frames: 0,
@@ -202,9 +203,21 @@ function stepSlot(slot, prev, hand, frame, cfg, fns, events, m) {
   s.prevPose = pose;
   const conf = clamp01(hand.confidence);
 
-  if (s.active && pose !== s.active.name) endActive('released');
+  // Rule 2b (ขั้น 30): a gesture ends after cfg.releaseFrames observed frames in a row of another pose, the way it
+  // starts after confirmFrames. One misread frame (a pinch read open for a frame) then does not drop what it carries.
+  // The next pose counts its confirm run meanwhile, so waiting for the end does not also delay the next start.
+  if (s.active && pose !== s.active.name) {
+    const leaving = (s.leaving ?? 0) + 1;
+    if (leaving >= cfg.releaseFrames) {
+      s.leaving = 0;
+      endActive('released');
+    } else s.leaving = leaving;
+  } else {
+    s.leaving = 0;
+    if (s.active) s.run = null;
+  }
 
-  if (!s.active) {
+  if (!s.active || pose !== s.active.name) {
     if (pose === 'none') {
       s.run = null;
     } else if (s.run && s.run.pose === pose) {
@@ -212,7 +225,7 @@ function stepSlot(slot, prev, hand, frame, cfg, fns, events, m) {
     } else {
       s.run = { pose, count: 1, firstMs: ts, minConf: conf, blocked: false };
     }
-    if (s.run && s.run.count >= cfg.confirmFrames) {
+    if (!s.active && s.run && s.run.count >= cfg.confirmFrames) {
       const until = s.cooldownUntil[pose];
       if (until !== undefined && ts < until) {
         if (!s.run.blocked) {

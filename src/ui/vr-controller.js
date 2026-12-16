@@ -13,6 +13,8 @@
 //            level buttons, a short pinch is level.tap, a held one level.holdStart/holdEnd.
 //   ขั้น 24: closing the fingers can push the ray off a small target. A pinch that starts on nothing uses what that
 //            hand pointed at a moment before (watchAim, AIM_MEMORY_MS).
+//   ขั้น 29: option `levels` gives more than one level, one button each (ด่านเครือข่าย: src/ui/network-level.js). Only one is
+//            open at a time; `level` alone is the anatomy level as before.
 //   ขั้น 27: "pointed at" is first what the fingertips cover on screen, then what the ray hits (the scene decides). The
 //            index finger resting on a button for POKE_MS presses it, once per visit, without a pinch.
 //
@@ -22,7 +24,17 @@
 import { quantile } from '../core/metrics/index.js';
 
 /** @typedef {'Left'|'Right'} Slot */
-/** @typedef {{kind: 'target'|'menu'|'bone'|'stand'|'model', id: string} | null} Hover */
+/** @typedef {{kind: 'target'|'menu'|'bone'|'stand'|'model'|'plug'|'port', id: string} | null} Hover */
+/**
+ * What vr-controller needs from a level (anatomy-level.js, network-level.js).
+ * @typedef {{isActive: () => boolean, isLoading: () => boolean, enter: () => Promise<void>, menuItems: () => {id: string, label: string, off?: boolean}[],
+ *   menu: (id: string) => {kind: any, text: string} | null, tap: (h: Hover) => {kind: any, text: string},
+ *   holdStart: (slot: Slot, h: Hover) => {kind: any, text: string} | null, holdEnd: (slot: Slot) => boolean,
+ *   isBusy: () => boolean, stopAll: () => any, getState: () => any}} Level
+ * @typedef {{id: string, label: string, level: Level, loadingText?: string, openText?: string}} LevelEntry
+ */
+/** Hover kinds that belong to a level: remembered as an aim only while a level is open. */
+const LEVEL_KINDS = new Set(['bone', 'stand', 'plug', 'port']);
 /**
  * @typedef {Object} VrSceneApi
  * @property {(slot: Slot) => Hover} hoverOf
@@ -67,10 +79,20 @@ export const MENU_IDS = Object.freeze(['recenter', 'relayout', 'sound', 'close']
  * @param {{isOn: () => boolean, setOn: (v: boolean) => void}} [o.sound]
  * @param {() => void} [o.onRecenter]  "face forward" button on the menu bar (left out when not given)
  * @param {boolean} [o.startOpen]  the bar is open from the start; picks keep it open (ปุ่มปิด / กำค้าง ยังปิดได้)
- * @param {ReturnType<typeof import('./anatomy-level.js').createAnatomyLevel>} [o.level]  ด่านกายวิภาค (button left out when not given)
+ * @param {Level} [o.level]  ด่านกายวิภาค (button left out when not given)
+ * @param {LevelEntry[]} [o.levels]  every level with its menu button (instead of `level`)
  * @param {() => number} [o.now]
  */
-export function createVrController({ scene, onCue = () => {}, sound, onRecenter, startOpen = false, level, now = () => performance.now() }) {
+export function createVrController({ scene, onCue = () => {}, sound, onRecenter, startOpen = false, level, levels, now = () => performance.now() }) {
+  /** @type {LevelEntry[]} */
+  const entries =
+    levels ??
+    (level
+      ? [{ id: 'anatomy', label: 'ด่านกายวิภาค', level, loadingText: 'กำลังเปิดด่านกายวิภาค…', openText: 'ด่านกายวิภาค: หยิกสั้น = ดูรายละเอียด หยิกค้าง = จับเลื่อน' }]
+      : []);
+  /** The level that is open now, or null. */
+  const current = () => entries.find((e) => e.level.isActive())?.level ?? null;
+  const anyBusy = () => entries.some((e) => e.level.isBusy());
   /** @type {Record<Slot, string | null>} what each hand holds */
   const held = { Left: null, Right: null };
   let menuOpen = false;
@@ -98,33 +120,32 @@ export function createVrController({ scene, onCue = () => {}, sound, onRecenter,
 
   const menuItems = () => [
     ...(onRecenter ? [{ id: 'recenter', label: 'หันกลับด้านหน้า' }] : []),
-    ...(level?.isActive()
-      ? level.menuItems()
-      : [
-          { id: 'relayout', label: 'จัดฉากใหม่' },
-          { id: 'sound', label: sound?.isOn() === false ? 'เปิดเสียง' : 'ปิดเสียง', off: sound?.isOn() === false },
-          ...(level ? [{ id: 'anatomy', label: 'ด่านกายวิภาค' }] : []),
-        ]),
+    ...(current()?.menuItems() ?? [
+      { id: 'relayout', label: 'จัดฉากใหม่' },
+      { id: 'sound', label: sound?.isOn() === false ? 'เปิดเสียง' : 'ปิดเสียง', off: sound?.isOn() === false },
+      ...entries.map((e) => ({ id: e.id, label: e.label })),
+    ]),
     { id: 'close', label: 'ปิดเมนู' },
   ];
 
-  /** Open the level (the model loads the first time). The "in" cue comes when it is on screen. @param {Slot} slot */
-  function enterLevel(slot) {
-    if (!level || level.isActive()) return;
+  /** Open a level (the model loads the first time). The "in" cue comes when it is on screen. @param {LevelEntry} e @param {Slot} slot */
+  function enterLevel(e, slot) {
+    const level = e.level;
+    if (current()) return;
     if (level.isLoading()) {
       onCue({ kind: 'miss', text: 'กำลังโหลดด่าน รอสักครู่', hand: slot });
       return;
     }
     for (const s of /** @type {Slot[]} */ (['Left', 'Right'])) releaseHand(s, false); // the boxes go away in the level
     pressed.Left = pressed.Right = null;
-    onCue({ kind: 'menu_pick', text: 'กำลังเปิดด่านกายวิภาค…', hand: slot });
+    onCue({ kind: 'menu_pick', text: e.loadingText ?? `กำลังเปิด${e.label}…`, hand: slot });
     level.enter().then(
       () => {
         if (menuOpen) scene.setMenu(true, menuItems());
-        onCue({ kind: 'menu_open', text: 'ด่านกายวิภาค: หยิกสั้น = ดูรายละเอียด หยิกค้าง = จับเลื่อน', hand: slot });
+        onCue({ kind: 'menu_open', text: e.openText ?? e.label, hand: slot });
       },
-      (e) => {
-        console.error('[vr] anatomy level failed to load', e);
+      (err) => {
+        console.error(`[vr] level ${e.id} failed to load`, err);
         onCue({ kind: 'miss', text: 'โหลดด่านไม่สำเร็จ ลองใหม่อีกครั้ง', hand: slot });
       },
     );
@@ -155,7 +176,7 @@ export function createVrController({ scene, onCue = () => {}, sound, onRecenter,
     if (last.hover.kind === 'menu' && !menuOpen) return h;
     if (h?.kind === 'menu' && last.hover.kind !== 'menu') return h; // on the bar now: never act on something behind it
     if (last.hover.kind === 'target' && lastShot?.id === last.hover.id && ts - lastShot.ts < SHOT_FORGET_MS) return h;
-    if ((last.hover.kind === 'bone' || last.hover.kind === 'stand') !== !!level?.isActive() && last.hover.kind !== 'menu') return h;
+    if (LEVEL_KINDS.has(last.hover.kind) !== !!current() && last.hover.kind !== 'menu') return h;
     return last.hover;
   }
 
@@ -188,7 +209,8 @@ export function createVrController({ scene, onCue = () => {}, sound, onRecenter,
   /** The fingers opened before PINCH_HOLD_MS. @param {Hover} h @param {number} ts @returns {{kind: CueKind, text: string}} */
   function tap(h, ts) {
     if (h?.kind === 'menu') return { kind: 'miss', text: 'จิ้มปุ่มด้วยนิ้วชี้ หรือหยิกที่ปุ่ม (หยิกแถบใต้เมนูเพื่อย้าย)' };
-    if (level?.isActive()) return level.tap(h);
+    const lv = current();
+    if (lv) return lv.tap(h);
     if (h?.kind === 'target' && held.Left !== h.id && held.Right !== h.id && scene.shoot(h.id)) {
       lastShot = { id: h.id, ts };
       counts.shoot += 1;
@@ -201,7 +223,8 @@ export function createVrController({ scene, onCue = () => {}, sound, onRecenter,
   /** The fingers stayed closed for PINCH_HOLD_MS. @param {Slot} slot @param {Hover} h @returns {{kind: CueKind, text: string} | null} */
   function holdStart(slot, h) {
     if (h?.kind === 'menu') return menuOpen ? carryMenu(slot) : null;
-    if (level?.isActive()) return level.holdStart(slot, h);
+    const lv = current();
+    if (lv) return lv.holdStart(slot, h);
     if (h?.kind !== 'target' || held.Left === h.id || held.Right === h.id || !scene.grab(h.id, slot)) return null;
     held[slot] = h.id;
     counts.grab += 1;
@@ -223,12 +246,13 @@ export function createVrController({ scene, onCue = () => {}, sound, onRecenter,
    */
   function pressButton(id, slot, ts, confirm, cue) {
     counts.menuPicks += 1;
-    if (level && id === 'anatomy') {
+    const entry = entries.find((e) => e.id === id);
+    if (entry) {
       measure(ts, confirm);
-      enterLevel(slot);
+      enterLevel(entry, slot);
       return;
     }
-    const lc = level?.menu(id);
+    const lc = current()?.menu(id) ?? null;
     if (lc) {
       if (menuOpen) scene.setMenu(true, menuItems());
       measure(ts, confirm);
@@ -268,7 +292,7 @@ export function createVrController({ scene, onCue = () => {}, sound, onRecenter,
    */
   function watchPoke(slot, ts, cue) {
     const p = poke[slot];
-    const id = menuOpen && !menuMove && !held[slot] && !pressed[slot] && !level?.isBusy() ? (scene.pokeOf?.(slot) ?? null) : null;
+    const id = menuOpen && !menuMove && !held[slot] && !pressed[slot] && !anyBusy() ? (scene.pokeOf?.(slot) ?? null) : null;
     if (id) p.seen = ts;
     if (p.pressed) {
       // one press per visit: the fingertip must leave the buttons first, whatever the hand does meanwhile
@@ -345,14 +369,14 @@ export function createVrController({ scene, onCue = () => {}, sound, onRecenter,
         else if (menuMove === slot) {
           dropMenu();
           c = { kind: 'release', text: 'วางเมนูแล้ว' };
-        } else if (level?.holdEnd(slot)) c = { kind: 'release', text: 'ปล่อยแล้ว' };
+        } else if (entries.some((e) => e.level.holdEnd(slot))) c = { kind: 'release', text: 'ปล่อยแล้ว' };
         else if (releaseHand(slot, lost)) c = lost ? { kind: 'drop', text: 'มือหาย ของหลุดมือ' } : { kind: 'release', text: 'ปล่อยแล้ว' };
         if (c) {
           measure(frame.timestampMs, 0);
           cue(c.kind, c.text, slot);
         }
       } else if (key === 'fist_hold:start') {
-        if (held.Left || held.Right || menuMove || level?.isBusy()) {
+        if (held.Left || held.Right || menuMove || anyBusy()) {
           counts.ignoredHoldWhileHolding += 1;
           continue; // the other hand holds something
         }
@@ -391,7 +415,7 @@ export function createVrController({ scene, onCue = () => {}, sound, onRecenter,
     /** Drop everything without counting it as a loss (engine replaced, tracking reset, camera stopped). */
     releaseAll() {
       dropMenu();
-      level?.stopAll();
+      for (const e of entries) e.level.stopAll();
       pressed.Left = pressed.Right = null;
       for (const s of /** @type {Slot[]} */ (['Left', 'Right'])) {
         pokeReset(s);
@@ -403,7 +427,13 @@ export function createVrController({ scene, onCue = () => {}, sound, onRecenter,
     closeMenu() {
       if (menuOpen) setMenu(false);
     },
-    getState: () => ({ held: { ...held }, menuOpen, ...(menuMove ? { menuMovedBy: menuMove } : {}), ...(level ? { level: level.getState() } : {}) }),
+    getState: () => ({
+      held: { ...held },
+      menuOpen,
+      ...(menuMove ? { menuMovedBy: menuMove } : {}),
+      // the open level, else the first one (the anatomy level when it is the only one)
+      ...(entries.length ? { level: (current() ?? entries[0].level).getState(), levels: Object.fromEntries(entries.map((e) => [e.id, e.level.getState()])) } : {}),
+    }),
     getStats() {
       return {
         ...counts,
