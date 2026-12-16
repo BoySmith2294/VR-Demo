@@ -17,6 +17,8 @@
  * @property {number} openExitMinExtended  While the previous pose was open_palm, this many of index..pinky extended is
  *   enough (integer 1..4). 3 = one finger may flicker to "curled" for a frame.
  * @property {number} confirmFrames  Same pose this many frames in a row before 'start' (engine).
+ * @property {number} releaseFrames  Another pose this many observed frames in a row before 'end' (engine, integer >= 1).
+ *   1 = the first other frame ends it.
  * @property {number} cooldownMs  After 'end', same gesture on the same hand is ignored this long (engine).
  * @property {number} fistHoldMs  Fist held this long -> fist_hold (engine).
  * @property {number} calibrationMs  Open, still palm time needed by the calibrator.
@@ -33,6 +35,7 @@ export const DEFAULT_GESTURE_CONFIG = Object.freeze({
   fistExitMinCurled: 3,
   openExitMinExtended: 3,
   confirmFrames: 3,
+  releaseFrames: 1,
   cooldownMs: 250,
   fistHoldMs: 500,
   calibrationMs: 3000,
@@ -64,6 +67,9 @@ function checkConfig(cfg) {
   }
   if (!(cfg.pinchExit > cfg.pinchEnter)) throw new RangeError('pinchExit must be > pinchEnter');
   if (!(cfg.fistExitScoreMax >= cfg.fistScoreMax)) throw new RangeError('fistExitScoreMax must be >= fistScoreMax');
+  if (!Number.isInteger(cfg.releaseFrames) || cfg.releaseFrames < 1) {
+    throw new RangeError(`gesture config releaseFrames must be an integer >= 1, got ${String(cfg.releaseFrames)}`);
+  }
   for (const k of ['fistExitMinCurled', 'openExitMinExtended']) {
     if (!Number.isInteger(cfg[k]) || cfg[k] < 1 || cfg[k] > 4) {
       throw new RangeError(`gesture config ${k} must be an integer 1..4, got ${String(cfg[k])}`);

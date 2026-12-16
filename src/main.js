@@ -180,7 +180,7 @@ function runGestures(frame) {
     gestureErrors += 1;
     console.error('[main] gesture engine failed on a frame', e);
   }
-  vrScene.updateHands(frame, gesture.getActive(), gesture.getPointing());
+  vrScene.updateHands(gesture.getSeenFrame() ?? frame, gesture.getActive(), gesture.getPointing());
   showVisibleHands();
   vr.handle(frame, events, { confirmDelayMs: gesture.getMetrics().lastConfirmDelayMs ?? 0 });
   vr.watchAim(frame.timestampMs);

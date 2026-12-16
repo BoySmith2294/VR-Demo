@@ -10,6 +10,7 @@
 // Only x,y are used, as in the core. Numbers before/after: README ขั้น 24.
 
 import { classifyPose, computeHandFeatures, createGestureEngine, DEFAULT_GESTURE_CONFIG } from '../core/gesture/index.js';
+import { shapeJump, SHAPE_SPIKE } from '../core/tracking/index.js';
 
 /** @typedef {import('../core/contract/types.js').TrackingFrame} TrackingFrame */
 /** @typedef {import('../core/contract/types.js').HandOutput} HandOutput */
@@ -41,8 +42,12 @@ export const COMMAND_GESTURES = Object.freeze({
   pokeIndexKeep: 0.75,
   pokeOverMiddle: 0.35,
   confirmFrames: 2,
+  /** ขั้น 30: a gesture ends after 2 frames of another pose. With 1, one misread frame dropped a carried plug every time
+   *  (docs/qa/evidence/m30-plug-stability: 45-60 false drops a minute with one flicker every 40 frames). */
+  releaseFrames: 2,
   cooldownMs: 120,
-  /** The camera may miss a hand this long without a running gesture ending (nothing can start meanwhile). */
+  /** The camera may miss a hand this long without a running gesture ending (nothing can start meanwhile). It is drawn on
+   *  its last points meanwhile (getSeenFrame). */
   bridgeMs: 200,
 });
 
@@ -122,17 +127,22 @@ export function createCommandGestures() {
   const rawOf = new Map();
   /** The filter settles so slowly on the last bit of a closing pinch that a quick one (0.25 s at 15 fps) was over
    *  before it read as closed. So the pinch counts the smaller distance: closed as soon as the camera saw it,
-   *  open only when both agree, so one shaky frame does not drop what a held pinch carries. */
+   *  open only when both agree, so one shaky frame does not drop what a held pinch carries.
+   *  ขั้น 31: when the tracker held a jump of the shape back (SHAPE_SPIKE), the camera's points are the pose: the
+   *  gestures do not wait for that frame (releaseFrames already keeps one misread frame from ending a gesture). */
   function features(/** @type {any} */ landmarks, /** @type {any} */ opts) {
-    const f = commandFeatures(landmarks, opts);
     const raw = rawOf.get(landmarks);
+    if (raw?.length === 21 && landmarks.length === 21 && shapeJump(landmarks, raw) > SHAPE_SPIKE) return commandFeatures(raw, opts);
+    const f = commandFeatures(landmarks, opts);
     return raw?.length === 21 ? { ...f, pinchRatio: Math.min(f.pinchRatio, computeHandFeatures(raw, opts).pinchRatio) } : f;
   }
 
   /** @type {{Left: boolean, Right: boolean}} */
   let pointing = { Left: false, Right: false };
+  /** @type {TrackingFrame | null} */
+  let seen = null;
   const engine = createGestureEngine(
-    Object.freeze({ ...DEFAULT_GESTURE_CONFIG, pinchEnter: C.pinchEnter, pinchExit: C.pinchExit, confirmFrames: C.confirmFrames, cooldownMs: C.cooldownMs }),
+    Object.freeze({ ...DEFAULT_GESTURE_CONFIG, pinchEnter: C.pinchEnter, pinchExit: C.pinchExit, confirmFrames: C.confirmFrames, releaseFrames: C.releaseFrames, cooldownMs: C.cooldownMs }),
     { computeHandFeatures: features, classifyPose: pose },
   );
   return {
@@ -142,14 +152,19 @@ export function createCommandGestures() {
       for (const h of [frame.left, frame.right]) rawOf.set(h.landmarks, h.rawLandmarks);
       const was = pointing;
       pointing = { Left: false, Right: false };
-      const events = engine.update({ ...frame, left: bridge(frame.left, frame.timestampMs), right: bridge(frame.right, frame.timestampMs) });
+      seen = { ...frame, left: bridge(frame.left, frame.timestampMs), right: bridge(frame.right, frame.timestampMs) };
+      const events = engine.update(seen);
       const opts = { aspect: frame.frameWidth / frame.frameHeight };
-      const now = (/** @type {HandOutput} */ h, /** @type {boolean} */ w) => h.isObserved && h.landmarks?.length === 21 && isPointing(commandFeatures(h.landmarks, opts), w);
-      pointing = { Left: now(frame.left, was.Left), Right: now(frame.right, was.Right) };
+      // a hand missed for a moment keeps pointing as it did (its last points are drawn meanwhile, see getSeenFrame)
+      const now = (/** @type {HandOutput} */ h, /** @type {boolean} */ w) => (h.isObserved ? h.landmarks?.length === 21 && isPointing(commandFeatures(h.landmarks, opts), w) : w);
+      pointing = { Left: seen.left.isObserved && now(frame.left, was.Left), Right: seen.right.isObserved && now(frame.right, was.Right) };
       return events;
     },
     /** Which hands show a pointing index finger in the last frame. */
     getPointing: () => pointing,
+    /** ขั้น 31: the last frame as the gestures saw it: a hand the camera missed for up to bridgeMs is still there, on its
+     *  last points. Draw and aim with this one, so a missed frame does not blink the hand, its ray and what it points at. */
+    getSeenFrame: () => seen,
     getActive: engine.getActive,
     getMetrics: engine.getMetrics,
     /** Takes effect at once and keeps running gestures. @param {{openPinchRatio: number} | null} c */
