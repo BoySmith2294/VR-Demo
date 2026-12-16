@@ -403,6 +403,14 @@ export function createVrController({ scene, onCue = () => {}, sound, onRecenter,
     closeMenu() {
       if (menuOpen) setMenu(false);
     },
+    /** Start screen picked a level (ขั้น 28): open it as the menu button would, or leave it for the boxes. @param {'cubes'|'anatomy'} id */
+    playLevel(id) {
+      if (id === 'anatomy') return enterLevel('Right');
+      if (level?.isActive()) {
+        level.exit();
+        if (menuOpen) scene.setMenu(true, menuItems());
+      }
+    },
     getState: () => ({ held: { ...held }, menuOpen, ...(menuMove ? { menuMovedBy: menuMove } : {}), ...(level ? { level: level.getState() } : {}) }),
     getStats() {
       return {

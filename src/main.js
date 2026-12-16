@@ -66,6 +66,7 @@ let threeCanvas = /** @type {HTMLCanvasElement} */ (document.getElementById('thr
 const debugCanvas = /** @type {HTMLCanvasElement} */ (document.getElementById('debug2d'));
 const stageEl = /** @type {HTMLElement} */ (document.getElementById('stage'));
 const emptyEl = /** @type {HTMLElement} */ (document.getElementById('empty'));
+if (!DEBUG) emptyEl.hidden = true; // user mode: the start screen (ขั้น 28) replaces this hint
 const pipEl = /** @type {HTMLElement} */ (document.getElementById('pip'));
 pipEl.classList.toggle('show', DEBUG);
 
@@ -256,6 +257,8 @@ const ui = createDashboard(/** @type {HTMLElement} */ (document.getElementById('
     selectCamera(id);
     ui.setError(null);
   },
+  onSkipCalibration: () => calibration.skip(),
+  onPlay: (level) => vr.playLevel(level),
 });
 
 const calibration = createCalibrationFlow({
@@ -520,7 +523,7 @@ const session = createCameraSession({
     vr.releaseAll();
     vrScene.clearHands();
     skeleton.clear();
-    emptyEl.hidden = false;
+    emptyEl.hidden = !DEBUG; // user mode: the start screen says it all
     ui.setCameraInfo(null);
     ui.setStatus(inference ? 'พร้อม' : 'กำลังโหลดโมเดล…', inference ? 'idle' : 'busy');
     ui.setRunning(!!inference, false);

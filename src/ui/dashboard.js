@@ -4,6 +4,7 @@
 // Debug metric text refreshes at most UI_HZ times per second so the DOM never competes with tracking.
 
 import { HAND_STATES } from '../core/contract/index.js';
+import { createStartScreen } from './start-screen.js';
 
 /** @typedef {import('../core/contract/types.js').TrackingFrame} TrackingFrame */
 /** @typedef {import('../core/contract/types.js').HandOutput} HandOutput */
@@ -58,6 +59,7 @@ export const CALIBRATION_TEXT = {
   waiting: 'ชูมือข้างไหนก็ได้ กางนิ้วทั้งห้า แล้วถือนิ่ง ๆ',
   collecting: 'ดีมาก ถือนิ่งไว้อีกนิด…',
   timeout: 'ใช้ค่าตั้งต้นแทน ใช้งานต่อได้เลย (กด "รีเซ็ต" เพื่อคาลิเบรตใหม่)',
+  skipped: 'ข้ามการคาลิเบรต ใช้ค่าตั้งต้น (กด "รีเซ็ต" เพื่อคาลิเบรตใหม่)',
 };
 
 /** @param {string} tag @param {Record<string, any>} [props] @param {(Node|string)[]} [kids] */
@@ -85,6 +87,8 @@ function el(tag, props = {}, kids = []) {
  *   onDevFront: (on: boolean) => void,
  *   onResolution: (w: number, h: number) => void,
  *   onCameraSelect: (deviceId: string | null) => void,
+ *   onSkipCalibration: () => void,
+ *   onPlay: (level: import('./start-screen.js').Level) => void,
  *   autoCameraLabel?: string,
  * }} opts
  */
@@ -110,8 +114,9 @@ export function createDashboard(root, opts) {
   const calHint = el('span', { class: 'calib-hint', text: CALIBRATION_TEXT.waiting });
   const calFill = el('span', { class: 'calib-fill' });
   const calBar = el('span', { class: 'calib-bar', role: 'progressbar', 'aria-label': 'ความคืบหน้าการคาลิเบรต', 'aria-valuemin': '0', 'aria-valuemax': '100', 'aria-valuenow': '0' }, [calFill]);
+  const calSkip = el('button', { class: 'btn ghost calib-skip', type: 'button', text: 'ข้ามไปเล่นเลย', onclick: () => opts.onSkipCalibration() });
   const calibration = el('div', { class: 'calib', id: 'calibration', hidden: '', 'aria-live': 'polite' }, [
-    el('div', { class: 'calib-ring', 'aria-hidden': 'true' }), el('div', { class: 'calib-card' }, [calTitle, calHint, calBar]),
+    el('div', { class: 'calib-ring', 'aria-hidden': 'true' }), el('div', { class: 'calib-card' }, [calTitle, calHint, calBar, calSkip]),
   ]);
   const toast = el('div', { class: 'toast', role: 'status', hidden: '' });
   /** @type {ReturnType<typeof setTimeout> | undefined} */ let toastTimer;
@@ -128,6 +133,22 @@ export function createDashboard(root, opts) {
   /** @type {ReturnType<typeof setTimeout> | undefined} */ let cmdTimer;
 
   root.append(header, errorBox, calibration, toast, cmdNote, ...(debug ? [debug.panel] : []));
+  // User mode starts from the 3-step start screen (ขั้น 28); it owns the camera choice and the start press.
+  const start = debug
+    ? null
+    : createStartScreen(root, calibration, {
+        onStart: () => opts.onStart(),
+        onPlay: (level) => opts.onPlay(level),
+        onCameraSelect: (id) => {
+          camSelect.value = id ?? '';
+          opts.onCameraSelect(id);
+        },
+        autoCameraLabel: opts.autoCameraLabel?.replace(/^กล้อง: /, ''),
+      });
+  if (start) {
+    root.classList.add('user-mode');
+    errorBox.classList.add('over-start');
+  }
 
   return {
     /** @param {string} text @param {'ok'|'warn'|'busy'|'idle'} [kind] */
@@ -148,6 +169,7 @@ export function createDashboard(root, opts) {
       stopBtn.hidden = !running;
       resetBtn.hidden = !running; // reset recalibrates a live camera; nothing to reset without one
       camSelect.disabled = running; // the choice applies on the next start
+      start?.setRunning(ready, running);
     },
     /** @param {FlowState} s */
     setCalibration(s) {
@@ -160,8 +182,10 @@ export function createDashboard(root, opts) {
       if (active) calHint.textContent = CALIBRATION_TEXT[s.phase];
       if (s.phase === 'done') showToast('คาลิเบรตเสร็จแล้ว');
       if (s.phase === 'timeout') showToast(CALIBRATION_TEXT.timeout);
+      if (s.phase === 'skipped') showToast(CALIBRATION_TEXT.skipped);
       if (s.phase === 'off' || active) toast.hidden = true; // never cover the calibration card
       debug?.setCalibration(s);
+      start?.setCalibration(s.phase);
     },
     /** @param {import('../core/contract/types.js').CameraInfo | null} info @param {string} [extra] */
     setCameraInfo(info, extra = '') {
@@ -178,6 +202,7 @@ export function createDashboard(root, opts) {
         ...cameras.map((c) => opt(c.deviceId, `กล้อง: ${c.label}`)),
       );
       camSelect.value = selected && cameras.some((c) => c.deviceId === selected) ? selected : '';
+      start?.setCameras(cameras, selected);
     },
     /** @param {string} text */
     setDelegate(text) {
