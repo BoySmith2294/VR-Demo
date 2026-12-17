@@ -149,3 +149,89 @@ export function trace(state, from, to) {
   if (leg2.ok) return { ok: true, hops: merge(hops) };
   return stop(hops, leg2.device ?? rId, leg2.reason ?? 'no_path');
 }
+
+/** @typedef {{type:'plug', device:string, port:string|number, toDevice:string, toPort:string|number}
+ *  | {type:'set_gateway', device:string, gateway:string}
+ *  | {type:'set_access_vlan', device:string, port:number, vlan:number}
+ *  | {type:'toggle_trunk_vlan', device:string, port:number, vlan:number}
+ *  | {type:'move_acl', device:string, from:number, to:number}
+ *  | {type:'flip_acl', device:string, index:number}} FixAction */
+/** @typedef {Partial<Record<FixAction['type'], string[]>>} Fixables  type -> device ids the player may change that way */
+/** @typedef {{from:string, to:string, expect:'reach'|'blocked'}} Check */
+
+/**
+ * One repair. Never changes `state`: the result carries a changed copy. Setting a value it already has is ok but not a change.
+ * @param {NetState} state @param {FixAction} action @param {Fixables} fixables
+ * @returns {{ok:true, state:NetState, changed:boolean} | {ok:false, reason:'not_allowed'|'bad_target'}}
+ */
+export function applyAction(state, action, fixables) {
+  if (!fixables[action.type]?.includes(action.device)) return { ok: false, reason: 'not_allowed' };
+  const s = structuredClone(state);
+  const d = /** @type {any} */ (s.devices[action.device]);
+  const bad = /** @type {const} */ ({ ok: false, reason: 'bad_target' });
+  const done = (/** @type {boolean} */ changed) => ({ ok: /** @type {const} */ (true), state: changed ? s : state, changed });
+  if (!d) return bad;
+  switch (action.type) {
+    case 'plug': {
+      const to = /** @type {any} */ (s.devices[action.toDevice]);
+      if (!to || (to.kind === 'switch' && !to.ports[action.toPort]) || (to.kind === 'router' && !to.ifaces[action.toPort])) return bad;
+      const at = (/** @type {[string, string|number]} */ e, /** @type {string} */ dev, /** @type {string|number} */ p) => e[0] === dev && String(e[1]) === String(p);
+      const mine = s.links.find((l) => at(l.a, action.device, action.port) || at(l.b, action.device, action.port));
+      const busy = s.links.find((l) => at(l.a, action.toDevice, action.toPort) || at(l.b, action.toDevice, action.toPort));
+      if (busy && busy === mine) return done(false);
+      if (busy) return bad;
+      if (mine) {
+        const end = at(mine.a, action.device, action.port) ? 'b' : 'a';
+        mine[end] = [action.toDevice, action.toPort];
+      } else s.links.push({ a: [action.device, action.port], b: [action.toDevice, action.toPort] });
+      return done(true);
+    }
+    case 'set_gateway':
+      if (d.kind !== 'pc' && d.kind !== 'server') return bad;
+      if (d.gateway === action.gateway) return done(false);
+      d.gateway = action.gateway;
+      return done(true);
+    case 'set_access_vlan': {
+      const p = d.ports?.[action.port];
+      if (!p || p.mode !== 'access') return bad;
+      if (p.vlan === action.vlan) return done(false);
+      p.vlan = action.vlan;
+      return done(true);
+    }
+    case 'toggle_trunk_vlan': {
+      const p = d.ports?.[action.port];
+      if (!p || p.mode !== 'trunk') return bad;
+      p.allowed = p.allowed.includes(action.vlan) ? p.allowed.filter((/** @type {number} */ v) => v !== action.vlan) : [...p.allowed, action.vlan];
+      p.allowed.sort((/** @type {number} */ x, /** @type {number} */ y) => x - y);
+      return done(true);
+    }
+    case 'move_acl': {
+      const acl = d.acl;
+      const n = acl?.length ?? 0;
+      if (!(action.from >= 0 && action.from < n && action.to >= 0 && action.to < n)) return bad;
+      if (action.from === action.to) return done(false);
+      acl.splice(action.to, 0, ...acl.splice(action.from, 1));
+      return done(true);
+    }
+    case 'flip_acl': {
+      const rule = d.acl?.[action.index];
+      if (!rule) return bad;
+      rule.action = rule.action === 'permit' ? 'deny' : 'permit';
+      return done(true);
+    }
+  }
+  return bad;
+}
+
+/**
+ * Judge the network by what packets do, not by what the player did: every check must hold.
+ * @param {NetState} state @param {Check[]} checks
+ * @returns {{pass:boolean, results:{check:Check, trace:TraceResult, ok:boolean}[]}}
+ */
+export function checkMission(state, checks) {
+  const results = checks.map((check) => {
+    const t = trace(state, check.from, check.to);
+    return { check, trace: t, ok: check.expect === 'reach' ? t.ok : !t.ok };
+  });
+  return { pass: results.every((r) => r.ok), results };
+}
