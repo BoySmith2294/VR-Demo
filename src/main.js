@@ -25,6 +25,7 @@ import { createCalibrator } from './core/gesture/index.js';
 import { createCommandGestures, COMMAND_TRACKING } from './ui/gesture-profile.js';
 import { createVrScene, BASE_PITCH } from './adapters/vr-scene.js';
 import { createLookControl, SNAP_TURN } from './ui/look-control.js';
+import { createMoveControl } from './ui/move-control.js';
 import { createVrController } from './ui/vr-controller.js';
 import { createAnatomyLevel } from './ui/anatomy-level.js';
 import { MODEL_CREDIT } from './ui/anatomy-game.js';
@@ -107,6 +108,25 @@ for (const [id, fn] of /** @type {const} */ ([
   ['look-right', () => look.turn(-SNAP_TURN)],
   ['look-center', () => look.recenter()],
 ])) document.getElementById(id)?.addEventListener('click', fn);
+// Move around (simulated 6DoF): W/A/S/D + E/Q + wheel on PC, hold the move buttons or pinch two fingers on a
+// phone. The eye moves, the world stays; hands and rays hang off the eye. R or ⌂ goes back home.
+const move = createMoveControl({
+  surface: stageEl,
+  getView: () => vrScene.getLook(),
+  getObstacles: () => vrScene.getObstacles(),
+  onChange: (x, y, z) => vrScene.setPosition(x, y, z),
+});
+for (const btn of document.querySelectorAll('[data-move]')) {
+  const dir = /** @type {import('./ui/move-control.js').MoveDir} */ (/** @type {HTMLElement} */ (btn).dataset.move);
+  const stop = () => move.press(dir, false);
+  btn.addEventListener('pointerdown', (e) => {
+    /** @type {HTMLElement} */ (btn).setPointerCapture?.(/** @type {PointerEvent} */ (e).pointerId);
+    move.press(dir, true);
+  });
+  for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) btn.addEventListener(t, stop);
+  btn.addEventListener('contextmenu', (e) => e.preventDefault()); // a long press must not open the menu
+}
+document.getElementById('move-reset')?.addEventListener('click', () => move.reset());
 const fullscreen = createFullscreenToggle({ button: /** @type {HTMLButtonElement} */ (document.getElementById('fullscreen')), isPhone: IS_PHONE });
 const landscape = createLandscapeToggle({
   button: /** @type {HTMLButtonElement} */ (document.getElementById('landscape')),
@@ -716,6 +736,10 @@ if (DEV) {
       /** @param {number} rad positive = turn left */
       turn: (rad) => look.turn(rad),
       recenter: () => look.recenter(),
+      getPosition: () => vrScene.getPosition(),
+      /** @param {number} metres positive = closer along the view */
+      dolly: (metres) => move.dolly(metres),
+      resetPosition: () => move.reset(),
       /**
        * Frame point where a hand's anchor must be so its ray hits a target or menu item (3D world).
        * @param {'target'|'menu'} kind @param {string} id @param {'Left'|'Right'} slot

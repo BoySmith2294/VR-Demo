@@ -734,3 +734,22 @@ describe('lazy: the model and its loader are not in the main bundle', () => {
     expect(readFileSync(join(APP, 'src/main.js'), 'utf8')).toMatch(/import\('\.\/adapters\/anatomy-stage\.js'\)/);
   });
 });
+
+describe('walking up to the skeleton (simulated 6DoF, src/ui/move-control.js)', () => {
+  it('the level gives a column around the model; walking straight at it stops just outside', async () => {
+    const { MOVE, stepPosition } = await import('../src/ui/move-control.js');
+    const s = createVrScene({ now: () => 1000, setTimer: () => 0 });
+    s.setViewport(VIEW);
+    const stage = createAnatomyStage(await parseModel(), { document: null });
+    s.setLevel(stage);
+    const [col] = /** @type {any[]} */ (s.getObstacles());
+    expect(col.kind).toBe('column');
+    expect(col.c[1]).toBeCloseTo(-LEVEL_DIST, 5); // the stage stands LEVEL_DIST in front of home
+    expect(col.y1).toBeGreaterThan(MOVE.home[1]); // taller than the eye: walking into it is blocked, not stepped over
+    /** @type {[number, number, number]} */
+    let p = [...MOVE.home];
+    for (let i = 0; i < 100; i++) p = stepPosition(p, { forward: 1 }, 0, 0.05, s.getObstacles());
+    expect(Math.hypot(p[0] - col.c[0], p[2] - col.c[1])).toBeCloseTo(col.r + MOVE.pad, 5);
+    expect(-p[2]).toBeGreaterThan(1); // got well over a metre closer than where the level opened
+  });
+});

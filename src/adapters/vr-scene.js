@@ -21,7 +21,9 @@ import { createVirtualHand } from './virtual-hand.js';
  *   pick: (r: THREE.Raycaster) => {kind: 'bone'|'stand'|'model', id: string, point: THREE.Vector3, distance: number} | null,
  *   update: (hands: Record<Slot, {hover: Hover, screen: [number, number] | null, ray: THREE.Ray | null}>, viewWidth: number, viewHeight: number, camera: THREE.PerspectiveCamera) => void,
  *   setPortrait: (v: boolean, halfAngle: number) => void, tick: (camera: THREE.Camera) => boolean,
- *   boneWorld: (id: string) => number[] | null, standWorld: () => number[]}} SceneLevel
+ *   boneWorld: (id: string) => number[] | null, standWorld: () => number[],
+ *   obstacles?: () => import('../ui/move-control.js').Obstacle[]}} SceneLevel
+ * obstacles: what the eye may not walk into (move-control.js); left out = the box around the level's root.
  */
 /** The level stands this far in front of where the user looks (metres, on the floor). */
 export const LEVEL_DIST = 2.3;
@@ -664,11 +666,17 @@ export function createVrScene(opts = {}) {
   camera.position.set(0, EYE, 0);
   camera.rotation.order = 'YXZ';
   let lookYaw = 0;
-  /** Placement frame: the eye facing `yaw` at the default downward tilt (objects are placed in it). */
+  /** Home: where the eye starts and where "reset position" brings it back (move-control.js MOVE.home). */
+  const HOME = new THREE.Vector3(0, EYE, 0);
+  /**
+   * Placement frame: an eye at `origin` facing `yaw` at the default downward tilt (objects are placed in it).
+   * The origin is where the eye was when the object was placed, so walking away does not drag objects along.
+   */
   const frame = new THREE.Object3D();
   frame.position.copy(camera.position);
   frame.rotation.order = 'YXZ';
-  function setFrame(/** @type {number} */ yaw) {
+  function setFrame(/** @type {number} */ yaw, /** @type {THREE.Vector3} */ origin = camera.position) {
+    frame.position.copy(origin);
     frame.rotation.set(BASE_PITCH, yaw, 0);
     frame.updateMatrixWorld();
     return frame;
@@ -692,8 +700,8 @@ export function createVrScene(opts = {}) {
   /**
    * @typedef {{id: string, mesh: THREE.Mesh, mat: THREE.MeshStandardMaterial, edgeMat: THREE.LineBasicMaterial,
    *   shadow: THREE.Mesh, shadowMat: THREE.ShaderMaterial,
-   *   frac: [number, number], dist: number, yaw: number, heldBy: Slot | null, hitUntil: number, hits: number}} Target
-   * frac/dist are relative to the placement frame facing `yaw` (not to the current view): the object is
+   *   frac: [number, number], dist: number, yaw: number, origin: THREE.Vector3, heldBy: Slot | null, hitUntil: number, hits: number}} Target
+   * frac/dist are relative to the placement frame at `origin` facing `yaw` (not to the current view): the object is
    * world-locked and only moves when it is placed, dragged or respawned.
    */
   /** @type {Target[]} */
@@ -708,7 +716,7 @@ export function createVrScene(opts = {}) {
     const shadow = new THREE.Mesh(shadowGeo, shadowMat);
     shadow.renderOrder = 1;
     scene.add(mesh, shadow);
-    targets.push({ id: `t${i}`, mesh, mat, edgeMat, shadow, shadowMat, frac: [0, 0], dist: 2.5, yaw: 0, heldBy: null, hitUntil: 0, hits: 0 });
+    targets.push({ id: `t${i}`, mesh, mat, edgeMat, shadow, shadowMat, frac: [0, 0], dist: 2.5, yaw: 0, origin: camera.position.clone(), heldBy: null, hitUntil: 0, hits: 0 });
   }
   const byId = (/** @type {string} */ id) => targets.find((t) => t.id === id) ?? null;
   const tmp = new THREE.Vector3();
@@ -717,12 +725,13 @@ export function createVrScene(opts = {}) {
   function place(/** @type {Target} */ tg) {
     const halfH = tg.dist * halfTan;
     tmp.set(tg.frac[0] * halfH * camera.aspect, tg.frac[1] * halfH, -tg.dist);
-    tg.mesh.position.copy(setFrame(tg.yaw).localToWorld(tmp));
+    tg.mesh.position.copy(setFrame(tg.yaw, tg.origin).localToWorld(tmp));
     syncShadow(tg);
   }
   /** Back from world to frame fractions after a drag, so a resize keeps the object where it was dropped. */
   function unplace(/** @type {Target} */ tg) {
     tg.yaw = lookYaw;
+    tg.origin.copy(camera.position);
     setFrame(tg.yaw).worldToLocal(tmp.copy(tg.mesh.position));
     tg.dist = Math.max(0.6, -tmp.z);
     const halfH = tg.dist * halfTan;
@@ -760,7 +769,8 @@ export function createVrScene(opts = {}) {
     }
     tg.frac = /** @type {[number, number]} */ (best);
     tg.dist = 2.1 + rand() * 1.1;
-    tg.yaw = lookYaw; // new spots appear where the user looks now
+    tg.yaw = lookYaw; // new spots appear where the user looks now, in front of where the user stands now
+    tg.origin.copy(camera.position);
     place(tg);
   }
   function layout() {
@@ -1120,6 +1130,41 @@ export function createVrScene(opts = {}) {
       else requestRender();
     },
     getLook: () => ({ yaw: lookYaw, pitch: camera.rotation.x }),
+    /**
+     * Move the eye (simulated 6DoF, src/ui/move-control.js clamps it first). Like setLook: objects stay where they
+     * are in the world; hands, rays and anything held come along, because they hang off the camera.
+     * @param {number} x @param {number} y @param {number} z  metres, world
+     */
+    setPosition(x, y, z) {
+      camera.position.set(x, y, z);
+      sky.position.copy(camera.position); // the sky dome is "at infinity": it travels with the eye
+      camera.updateMatrixWorld();
+      if (lastHands) api.updateHands(lastHands.frame, lastHands.active, lastHands.pointing);
+      else requestRender();
+    },
+    /** @returns {[number, number, number]} */
+    getPosition: () => /** @type {[number, number, number]} */ (camera.position.toArray()),
+    /** @returns {[number, number, number]} */
+    getHome: () => /** @type {[number, number, number]} */ (HOME.toArray()),
+    /**
+     * What the eye may not walk into: the boxes (not one being carried), or the open level's model.
+     * @returns {import('../ui/move-control.js').Obstacle[]}
+     */
+    getObstacles() {
+      if (level) {
+        if (level.obstacles) return level.obstacles();
+        level.root.updateMatrixWorld(true);
+        const b = new THREE.Box3().setFromObject(level.root);
+        return b.isEmpty() ? [] : [{ kind: 'box', min: b.min.toArray(), max: b.max.toArray() }];
+      }
+      const h = BOX * 0.75; // a turning box reaches past its half side
+      return targets
+        .filter((tg) => !tg.heldBy && tg.mesh.visible)
+        .map((tg) => {
+          const p = tg.mesh.position;
+          return { kind: 'box', min: [p.x - h, p.y - h, p.z - h], max: [p.x + h, p.y + h, p.z + h] };
+        });
+    },
     /** @param {import('../core/contract/types.js').ViewportMapping} mapping */
     setViewport(mapping) {
       transform = computeTransform(mapping);
@@ -1259,7 +1304,7 @@ export function createVrScene(opts = {}) {
       level = lv;
       menuMat.depthTest = !lv; // in a level the bar is drawn over a model pulled close
       if (lv) {
-        lv.root.position.set(-Math.sin(lookYaw) * LEVEL_DIST, 0, -Math.cos(lookYaw) * LEVEL_DIST);
+        lv.root.position.set(camera.position.x - Math.sin(lookYaw) * LEVEL_DIST, 0, camera.position.z - Math.cos(lookYaw) * LEVEL_DIST);
         lv.root.rotation.set(0, lookYaw, 0);
         lv.setPortrait(camera.aspect < 1, halfView());
         scene.add(lv.root);

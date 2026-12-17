@@ -1,5 +1,5 @@
 // Look around a world-locked scene (ขั้น 10). The world stays put; only the view turns.
-// Turning only (3DoF: yaw + pitch, no roll, no walking): a single webcam cannot tell where it is.
+// Turning only (yaw + pitch, no roll): a single webcam cannot tell where it is. Walking is move-control.js.
 //   phone: the device orientation sensor (gyro). Yaw is relative to where the phone pointed at start or at
 //          "recenter"; pitch is absolute (phone upright = horizon).
 //   PC (and a phone without the sensor): drag on the world, arrow keys, or the turn buttons.
@@ -98,6 +98,10 @@ export function createLookControl(opts) {
   let drag = null;
   opts.surface.addEventListener('pointerdown', (e) => {
     if (e.button !== 0 || e.target !== opts.surface) return; // not on buttons/panels
+    if (drag && e.pointerId !== drag.id) {
+      drag = null; // a second finger: that is a pinch (move-control.js dollies), not a turn
+      return;
+    }
     drag = { id: e.pointerId, x: e.clientX, y: e.clientY };
     opts.surface.setPointerCapture?.(e.pointerId);
   });
