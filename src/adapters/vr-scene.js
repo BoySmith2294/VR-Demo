@@ -22,8 +22,8 @@ import { createVirtualHand } from './virtual-hand.js';
  *   update: (hands: Record<Slot, {hover: Hover, screen: [number, number] | null, ray: THREE.Ray | null}>, viewWidth: number, viewHeight: number, camera: THREE.PerspectiveCamera) => void,
  *   setPortrait: (v: boolean, halfAngle: number) => void, tick: (camera: THREE.Camera) => boolean,
  *   boneWorld: (id: string) => number[] | null, standWorld: () => number[],
- *   obstacles?: () => import('../ui/move-control.js').Obstacle[]}} SceneLevel
- * obstacles: what the eye may not walk into (move-control.js); left out = the box around the level's root.
+ *   obstacles?: () => import('../core/vio/bounds.js').Obstacle[]}} SceneLevel
+ * obstacles: what the eye may not walk into (src/core/vio/bounds.js); left out = the box around the level's root.
  */
 /** The level stands this far in front of where the user looks (metres, on the floor). */
 export const LEVEL_DIST = 2.3;
@@ -666,7 +666,7 @@ export function createVrScene(opts = {}) {
   camera.position.set(0, EYE, 0);
   camera.rotation.order = 'YXZ';
   let lookYaw = 0;
-  /** Home: where the eye starts and where "reset position" brings it back (move-control.js MOVE.home). */
+  /** Home: where the eye starts and where a VIO reset brings it back (VIO_CONFIG.bounds.home). */
   const HOME = new THREE.Vector3(0, EYE, 0);
   /**
    * Placement frame: an eye at `origin` facing `yaw` at the default downward tilt (objects are placed in it).
@@ -1131,7 +1131,7 @@ export function createVrScene(opts = {}) {
     },
     getLook: () => ({ yaw: lookYaw, pitch: camera.rotation.x }),
     /**
-     * Move the eye (simulated 6DoF, src/ui/move-control.js clamps it first). Like setLook: objects stay where they
+     * Move the eye (visual-inertial movement, src/core/vio/; clamped first). Like setLook: objects stay where they
      * are in the world; hands, rays and anything held come along, because they hang off the camera.
      * @param {number} x @param {number} y @param {number} z  metres, world
      */
@@ -1148,7 +1148,7 @@ export function createVrScene(opts = {}) {
     getHome: () => /** @type {[number, number, number]} */ (HOME.toArray()),
     /**
      * What the eye may not walk into: the boxes (not one being carried), or the open level's model.
-     * @returns {import('../ui/move-control.js').Obstacle[]}
+     * @returns {import('../core/vio/bounds.js').Obstacle[]}
      */
     getObstacles() {
       if (level) {

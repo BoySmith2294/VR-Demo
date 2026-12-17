@@ -6,7 +6,9 @@
 // Camera frames stay in this page: nothing is uploaded or stored.
 
 import './ui/styles.css';
-import { resolveConfig } from './core/contract/index.js';
+import { resolveConfig, hasLandmarks } from './core/contract/index.js';
+import { VIO_CONFIG, clampPosition } from './core/vio/index.js';
+import { createVioSource } from './adapters/vio-source.js';
 import { createLandmarkFilter } from './core/filter/index.js';
 import { checkPlausibility } from './core/validation/index.js';
 import { createHandTracker } from './core/tracking/index.js';
@@ -25,7 +27,6 @@ import { createCalibrator } from './core/gesture/index.js';
 import { createCommandGestures, COMMAND_TRACKING } from './ui/gesture-profile.js';
 import { createVrScene, BASE_PITCH } from './adapters/vr-scene.js';
 import { createLookControl, SNAP_TURN } from './ui/look-control.js';
-import { createMoveControl } from './ui/move-control.js';
 import { createVrController } from './ui/vr-controller.js';
 import { createAnatomyLevel } from './ui/anatomy-level.js';
 import { MODEL_CREDIT } from './ui/anatomy-game.js';
@@ -103,30 +104,36 @@ const look = createLookControl({
   useSensor: isMobileDevice(navigator),
   onChange: (yaw, pitch) => vrScene.setLook(yaw, pitch),
 });
+// Move with the phone (visual-inertial): moving the phone closer/farther or sideways moves the eye. The motion
+// sensor plus the background flow in the SAME camera frames the hand tracker reads (hands masked out). No buttons.
+// A desktop webcam has no motion sensor and stands still: there the eye stays home.
+const home = vrScene.getHome();
+const vio = createVioSource({
+  video,
+  getView: () => vrScene.getLook(),
+  getLens: () => lastCamera?.getLens() ?? null,
+  getHands() {
+    const f = output.getLatest();
+    return f ? [f.left, f.right].filter((h) => hasLandmarks(h) && h.landmarks).map((h) => h.landmarks) : [];
+  },
+  clamp(o) {
+    const p = clampPosition([home[0] + o[0], home[1] + o[1], home[2] + o[2]], vrScene.getObstacles(), VIO_CONFIG.bounds);
+    return [p[0] - home[0], p[1] - home[1], p[2] - home[2]];
+  },
+  onOffset: (o) => vrScene.setPosition(home[0] + o[0], home[1] + o[1], home[2] + o[2]),
+});
+// ?debug=1 only: flow vectors, masked hands, acceleration, X/Y/Z and drift state (loaded only in debug)
+if (DEBUG) void import('./ui/vio-debug.js').then((m) => m.createVioDebug(stageEl, vio));
+/** Face the front again, from where the user started. */
+function recenterAll() {
+  look.recenter();
+  vio.reset();
+}
 for (const [id, fn] of /** @type {const} */ ([
   ['look-left', () => look.turn(SNAP_TURN)],
   ['look-right', () => look.turn(-SNAP_TURN)],
-  ['look-center', () => look.recenter()],
+  ['look-center', recenterAll],
 ])) document.getElementById(id)?.addEventListener('click', fn);
-// Move around (simulated 6DoF): W/A/S/D + E/Q + wheel on PC, hold the move buttons or pinch two fingers on a
-// phone. The eye moves, the world stays; hands and rays hang off the eye. R or ⌂ goes back home.
-const move = createMoveControl({
-  surface: stageEl,
-  getView: () => vrScene.getLook(),
-  getObstacles: () => vrScene.getObstacles(),
-  onChange: (x, y, z) => vrScene.setPosition(x, y, z),
-});
-for (const btn of document.querySelectorAll('[data-move]')) {
-  const dir = /** @type {import('./ui/move-control.js').MoveDir} */ (/** @type {HTMLElement} */ (btn).dataset.move);
-  const stop = () => move.press(dir, false);
-  btn.addEventListener('pointerdown', (e) => {
-    /** @type {HTMLElement} */ (btn).setPointerCapture?.(/** @type {PointerEvent} */ (e).pointerId);
-    move.press(dir, true);
-  });
-  for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) btn.addEventListener(t, stop);
-  btn.addEventListener('contextmenu', (e) => e.preventDefault()); // a long press must not open the menu
-}
-document.getElementById('move-reset')?.addEventListener('click', () => move.reset());
 const fullscreen = createFullscreenToggle({ button: /** @type {HTMLButtonElement} */ (document.getElementById('fullscreen')), isPhone: IS_PHONE });
 const landscape = createLandscapeToggle({
   button: /** @type {HTMLButtonElement} */ (document.getElementById('landscape')),
@@ -168,7 +175,7 @@ const network = createNetworkLevel({
 const vr = createVrController({
   scene: vrScene,
   sound,
-  onRecenter: () => look.recenter(),
+  onRecenter: recenterAll,
   levels: [
     { id: 'anatomy', label: 'ด่านกายวิภาค', level: anatomy, loadingText: 'กำลังเปิดด่านกายวิภาค…', openText: 'ด่านกายวิภาค: หยิกสั้น = ดูรายละเอียด หยิกค้าง = จับเลื่อน' },
     { id: 'network', label: 'ด่านเครือข่าย: เสียบสาย LAN', level: network, loadingText: 'กำลังเปิดห้องเซิร์ฟเวอร์…', openText: 'ด่านเครือข่าย: หยิกค้างไว้ สายจะลอยมาที่นิ้ว แล้วพาไปเสียบพอร์ตที่มีวงแหวน' },
@@ -254,6 +261,7 @@ const ui = createDashboard(/** @type {HTMLElement} */ (document.getElementById('
   onStart() {
     sound.unlock(); // the click is the user gesture the autoplay policy needs
     void look.enableSensor(); // iOS asks for motion permission inside this same click
+    void vio.enableMotion(); // ...and for the accelerometer, in the same click (no extra button)
     autoRetried = false;
     void session.start();
   },
@@ -261,6 +269,7 @@ const ui = createDashboard(/** @type {HTMLElement} */ (document.getElementById('
   // Reset = clear tracker + calibration, then calibrate again. The camera stays on.
   onReset() {
     resetTracking('USER');
+    vio.reset();
     if (isRunning()) startCalibration();
   },
   onConfig(overrides) {
@@ -546,9 +555,11 @@ const session = createCameraSession({
     ui.setRunning(true, true);
     updateViewport();
     startCalibration();
+    vio.start();
   },
   onStopped() {
     calibration.stop();
+    vio.stop();
     resetTracking('CAMERA_STOPPED'); // publishes LOST/LOST: the dashboard never throttles a state change away
     stage.clear();
     vr.releaseAll();
@@ -737,9 +748,7 @@ if (DEV) {
       turn: (rad) => look.turn(rad),
       recenter: () => look.recenter(),
       getPosition: () => vrScene.getPosition(),
-      /** @param {number} metres positive = closer along the view */
-      dolly: (metres) => move.dolly(metres),
-      resetPosition: () => move.reset(),
+      getVio: () => vio.get(),
       /**
        * Frame point where a hand's anchor must be so its ray hits a target or menu item (3D world).
        * @param {'target'|'menu'} kind @param {string} id @param {'Left'|'Right'} slot

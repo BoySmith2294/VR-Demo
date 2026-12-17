@@ -693,9 +693,9 @@ export function createAnatomyStage(model, opts = {}) {
       return e.node.getWorldPosition(new THREE.Vector3()).toArray();
     },
     /**
-     * What the eye may not walk into (src/ui/move-control.js): an upright column around the stand and the skeleton,
+     * What the eye may not walk into (src/core/vio/bounds.js): an upright column around the stand and the skeleton,
      * at the model's place and size. The info panel and the name tag are left out: the eye may go up to them.
-     * @returns {import('../ui/move-control.js').Obstacle[]}
+     * @returns {import('../core/vio/bounds.js').Obstacle[]}
      */
     obstacles() {
       root.updateMatrixWorld(true);

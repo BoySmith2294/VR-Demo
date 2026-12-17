@@ -21,16 +21,6 @@
           <video id="video" playsinline muted autoplay></video>
           <canvas id="debug2d" hidden></canvas>
         </div>
-        <!-- Move around (simulated 6DoF, src/ui/move-control.js): hold to move, ⌂ = back to the start -->
-        <div class="move" role="group" aria-label="เคลื่อนที่">
-          <button class="btn look-btn" data-move="up" type="button" aria-label="ลอยขึ้น" title="ลอยขึ้น (E)">⤒</button>
-          <button class="btn look-btn" data-move="forward" type="button" aria-label="เดินหน้า เข้าใกล้" title="เดินหน้า (W / ล้อเมาส์)">▲</button>
-          <button class="btn look-btn" data-move="down" type="button" aria-label="ลงต่ำ" title="ลงต่ำ (Q)">⤓</button>
-          <button class="btn look-btn" data-move="left" type="button" aria-label="เดินไปซ้าย" title="ไปซ้าย (A)">◀</button>
-          <button class="btn look-btn" id="move-reset" type="button" aria-label="กลับจุดเริ่มต้น" title="กลับจุดเริ่มต้น (R)">⌂</button>
-          <button class="btn look-btn" data-move="right" type="button" aria-label="เดินไปขวา" title="ไปขวา (D)">▶</button>
-          <button class="btn look-btn move-back" data-move="back" type="button" aria-label="ถอยหลัง ออกห่าง" title="ถอยหลัง (S)">▼</button>
-        </div>
         <div class="look" role="group" aria-label="หันมุมมอง">
           <button class="btn look-btn" id="fullscreen" type="button" hidden aria-label="เต็มจอ" title="เต็มจอ">⛶</button>
           <button class="btn look-btn" id="landscape" type="button" hidden aria-label="หมุนเป็นแนวนอนเต็มจอ" title="แนวนอนเต็มจอ">⇆</button>
@@ -38,7 +28,7 @@
           <button class="btn look-btn" id="look-center" type="button" aria-label="หันกลับด้านหน้า" title="กลับด้านหน้า (Home)">◎</button>
           <button class="btn look-btn" id="look-right" type="button" aria-label="หันขวา 30 องศา" title="หันขวา (→)">⟳</button>
         </div>
-        <div class="empty" id="empty">กด “เริ่มกล้อง” แล้วแบมือค้างไว้ตรงกลาง 3 วินาที<br />กล้องใช้จับตำแหน่งมือเท่านั้น จอจะแสดงโลก VR กับมือเสมือนแทนภาพจริง<br />มองรอบตัว: มือถือให้หันตัวเครื่อง · คอมให้ลากเมาส์บนฉากหรือกดปุ่มลูกศร<br />เดิน: คอมกด W A S D (E/Q ขึ้นลง, ล้อเมาส์เข้าใกล้, R กลับจุดเดิม) · มือถือกดปุ่มซ้ายล่างค้างไว้หรือถ่างสองนิ้ว<br />ภาพจากกล้องประมวลผลในเครื่องนี้เท่านั้น ไม่ถูกส่งออกหรือบันทึก<br /><small>เวอร์ชันที่เผยแพร่จริงบล็อกการส่งสถิติการใช้งานของ MediaPipe ไปภายนอกด้วย CSP</small></div>
+        <div class="empty" id="empty">กด “เริ่มกล้อง” แล้วแบมือค้างไว้ตรงกลาง 3 วินาที<br />กล้องใช้จับตำแหน่งมือเท่านั้น จอจะแสดงโลก VR กับมือเสมือนแทนภาพจริง<br />มองรอบตัว: มือถือให้หันตัวเครื่อง · คอมให้ลากเมาส์บนฉากหรือกดปุ่มลูกศร<br />ภาพจากกล้องประมวลผลในเครื่องนี้เท่านั้น ไม่ถูกส่งออกหรือบันทึก<br /><small>เวอร์ชันที่เผยแพร่จริงบล็อกการส่งสถิติการใช้งานของ MediaPipe ไปภายนอกด้วย CSP</small></div>
       </div>
       <div id="ui"></div>
     </div>
