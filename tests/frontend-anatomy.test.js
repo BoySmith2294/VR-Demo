@@ -734,3 +734,21 @@ describe('lazy: the model and its loader are not in the main bundle', () => {
     expect(readFileSync(join(APP, 'src/main.js'), 'utf8')).toMatch(/import\('\.\/adapters\/anatomy-stage\.js'\)/);
   });
 });
+
+describe('walking up to the skeleton (visual-inertial movement, src/core/vio/)', () => {
+  it('the level gives a column around the model; the eye is kept just outside it', async () => {
+    const { VIO_CONFIG, clampPosition } = await import('../src/core/vio/index.js');
+    const b = VIO_CONFIG.bounds;
+    const s = createVrScene({ now: () => 1000, setTimer: () => 0 });
+    s.setViewport(VIEW);
+    const stage = createAnatomyStage(await parseModel(), { document: null });
+    s.setLevel(stage);
+    const [col] = /** @type {any[]} */ (s.getObstacles());
+    expect(col.kind).toBe('column');
+    expect(col.c[1]).toBeCloseTo(-LEVEL_DIST, 5); // the stage stands LEVEL_DIST in front of home
+    expect(col.y1).toBeGreaterThan(b.home[1]); // taller than the eye: walking into it is blocked, not stepped over
+    // the phone carried into the side of the model: the eye is put back at its padded side
+    const p = clampPosition([col.c[0] + 0.25, b.home[1], col.c[1] + 0.3], s.getObstacles(), { ...b, radius: 5 });
+    expect(Math.hypot(p[0] - col.c[0], p[2] - col.c[1])).toBeCloseTo(col.r + b.pad, 5);
+  });
+});

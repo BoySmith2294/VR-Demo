@@ -54,6 +54,7 @@ import { nextHandState } from './state.js';
  * @property {Readonly<Point3>} palmCenter  Of filtered landmarks.
  * @property {Readonly<Point3>} velocity  Of filtered palmCenter, normalized units / s.
  * @property {number} lastSeenTimestamp
+ * @property {boolean} [spikeHeld]  The last observation's shape jumped and was held back one frame (SHAPE_SPIKE).
  */
 
 const { LOST } = HAND_STATES;
@@ -61,6 +62,22 @@ const { LEFT, RIGHT } = HANDEDNESS;
 /** @type {ReadonlyArray<Handedness>} */
 const SLOTS = Object.freeze([LEFT, RIGHT]);
 const ZERO = Object.freeze({ x: 0, y: 0, z: 0 });
+
+/**
+ * ขั้น 31: a one-frame jump of the hand's shape larger than this is held back one frame (see ingest). Mean move of the
+ * five fingertips relative to the wrist, in wrist -> middle-knuckle lengths. Chosen on the synthetic sweep
+ * (docs/qa/evidence/m31-stability-sweep): point noise of 0.3 % + 0.2 % of the frame stays under 0.075, a pinch read
+ * as open jumps 0.24, a fist read as open 1.06. NOT measured on a camera.
+ */
+export const SHAPE_SPIKE = 0.15;
+const TIPS = [4, 8, 12, 16, 20];
+/** How far the hand's shape moved from a to b (see SHAPE_SPIKE). @param {ReadonlyArray<{x: number, y: number}>} a @param {ReadonlyArray<{x: number, y: number}>} b */
+export function shapeJump(a, b) {
+  const len = Math.hypot(b[9].x - b[0].x, b[9].y - b[0].y) || 1e-6;
+  let s = 0;
+  for (const i of TIPS) s += Math.hypot(b[i].x - b[0].x - (a[i].x - a[0].x), b[i].y - b[0].y - (a[i].y - a[0].y));
+  return s / TIPS.length / len;
+}
 
 /** @param {Handedness} s @returns {Handedness} */
 const otherSlot = (s) => (s === LEFT ? RIGHT : LEFT);
@@ -111,7 +128,13 @@ export function createHandTracker(cfg, deps) {
   function ingest(t, det, ts, resetFilter) {
     if (resetFilter) t.filter.reset();
     const raw = freezePoints(det.landmarks);
-    const filtered = freezePoints(t.filter.apply(raw, ts));
+    // ขั้น 31: a hand shape that jumps in one frame (MediaPipe misreads a pinch as open for a frame) waits one frame
+    // before it is smoothed in: meanwhile the last shape moves along with the wrist. A real change is still there on the
+    // next frame and goes in then. rawLandmarks stay the camera's own points.
+    const prev = !resetFilter && !t.spikeHeld && t.rawLandmarks?.length === 21 && raw.length === 21 ? t.rawLandmarks : null;
+    t.spikeHeld = !!prev && shapeJump(prev, raw) > SHAPE_SPIKE;
+    const input = t.spikeHeld && prev ? prev.map((p) => ({ x: p.x + raw[0].x - prev[0].x, y: p.y + raw[0].y - prev[0].y, z: p.z + raw[0].z - prev[0].z })) : raw;
+    const filtered = freezePoints(t.filter.apply(input, ts));
     const palm = Object.freeze(computePalmCenter(filtered));
     let velocity = ZERO;
     if (t.palmCenter) {

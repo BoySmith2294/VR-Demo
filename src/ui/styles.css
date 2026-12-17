@@ -182,4 +182,10 @@ select { min-height: 36px; border-radius: 8px; border: 1px solid var(--line); ba
 .cmd-note[data-kind='drop'], .cmd-note[data-kind='miss'] { border-color: var(--bad); color: #fecaca; }
 .cmd-note[data-kind^='menu'] { border-color: #a855f7; color: #e9d5ff; }
 @keyframes cmd-pop { from { transform: translateX(-50%) scale(0.8); opacity: 0.4; } to { transform: translateX(-50%) scale(1); opacity: 1; } }
-@media (prefers-reduced-motion: reduce) { .cmd-note.pop { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .cmd-note.pop { animation: none; } }/* ?debug=1 only: visual-inertial movement readout (src/ui/vio-debug.js), top left under the bar */
+.vio-debug {
+  position: absolute; z-index: 5; left: 8px; top: 72px; display: grid; gap: 4px; pointer-events: none;
+  padding: 6px; border-radius: 8px; background: rgba(7, 10, 18, 0.78); border: 1px solid var(--line);
+}
+.vio-debug canvas { position: static; inset: auto; width: 256px; height: auto; image-rendering: pixelated; border-radius: 4px; }
+.vio-debug pre { margin: 0; font: 11px/1.35 ui-monospace, Menlo, Consolas, monospace; color: #e2e8f0; white-space: pre; }

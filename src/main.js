@@ -6,7 +6,9 @@
 // Camera frames stay in this page: nothing is uploaded or stored.
 
 import './ui/styles.css';
-import { resolveConfig } from './core/contract/index.js';
+import { resolveConfig, hasLandmarks } from './core/contract/index.js';
+import { VIO_CONFIG, clampPosition } from './core/vio/index.js';
+import { createVioSource } from './adapters/vio-source.js';
 import { createLandmarkFilter } from './core/filter/index.js';
 import { checkPlausibility } from './core/validation/index.js';
 import { createHandTracker } from './core/tracking/index.js';
@@ -28,6 +30,7 @@ import { createLookControl, SNAP_TURN } from './ui/look-control.js';
 import { createVrController } from './ui/vr-controller.js';
 import { createAnatomyLevel } from './ui/anatomy-level.js';
 import { MODEL_CREDIT } from './ui/anatomy-game.js';
+import { createNetworkLevel } from './ui/network-level.js';
 import { createFeedbackSound } from './ui/feedback.js';
 import { cameraErrorMessage, createCameraSession } from './ui/session.js';
 import { createGraphicsRecovery } from './ui/recovery.js';
@@ -101,10 +104,35 @@ const look = createLookControl({
   useSensor: isMobileDevice(navigator),
   onChange: (yaw, pitch) => vrScene.setLook(yaw, pitch),
 });
+// Move with the phone (visual-inertial): moving the phone closer/farther or sideways moves the eye. The motion
+// sensor plus the background flow in the SAME camera frames the hand tracker reads (hands masked out). No buttons.
+// A desktop webcam has no motion sensor and stands still: there the eye stays home.
+const home = vrScene.getHome();
+const vio = createVioSource({
+  video,
+  getView: () => vrScene.getLook(),
+  getLens: () => lastCamera?.getLens() ?? null,
+  getHands() {
+    const f = output.getLatest();
+    return f ? [f.left, f.right].filter((h) => hasLandmarks(h) && h.landmarks).map((h) => h.landmarks) : [];
+  },
+  clamp(o) {
+    const p = clampPosition([home[0] + o[0], home[1] + o[1], home[2] + o[2]], vrScene.getObstacles(), VIO_CONFIG.bounds);
+    return [p[0] - home[0], p[1] - home[1], p[2] - home[2]];
+  },
+  onOffset: (o) => vrScene.setPosition(home[0] + o[0], home[1] + o[1], home[2] + o[2]),
+});
+// ?debug=1 only: flow vectors, masked hands, acceleration, X/Y/Z and drift state (loaded only in debug)
+if (DEBUG) void import('./ui/vio-debug.js').then((m) => m.createVioDebug(stageEl, vio));
+/** Face the front again, from where the user started. */
+function recenterAll() {
+  look.recenter();
+  vio.reset();
+}
 for (const [id, fn] of /** @type {const} */ ([
   ['look-left', () => look.turn(SNAP_TURN)],
   ['look-right', () => look.turn(-SNAP_TURN)],
-  ['look-center', () => look.recenter()],
+  ['look-center', recenterAll],
 ])) document.getElementById(id)?.addEventListener('click', fn);
 const fullscreen = createFullscreenToggle({ button: /** @type {HTMLButtonElement} */ (document.getElementById('fullscreen')), isPhone: IS_PHONE });
 const landscape = createLandscapeToggle({
@@ -134,11 +162,24 @@ const anatomy = createAnatomyLevel({
     creditEl.hidden = !on;
   },
 });
+// ด่านเครือข่าย (ขั้น 29): all made in code; the stage code loads only on the first enter.
+const network = createNetworkLevel({
+  scene: vrScene,
+  load: () => import('./adapters/network-stage.js').then((m) => m.createNetworkStage()),
+  // the plug goes into a port by itself (no pinch event): its sound and message come from here
+  onCue(c) {
+    sound.play(c.kind);
+    ui.notify(c.text, c.kind);
+  },
+});
 const vr = createVrController({
   scene: vrScene,
   sound,
-  onRecenter: () => look.recenter(),
-  level: anatomy,
+  onRecenter: recenterAll,
+  levels: [
+    { id: 'anatomy', label: 'ด่านกายวิภาค', level: anatomy, loadingText: 'กำลังเปิดด่านกายวิภาค…', openText: 'ด่านกายวิภาค: หยิกสั้น = ดูรายละเอียด หยิกค้าง = จับเลื่อน' },
+    { id: 'network', label: 'ด่านเครือข่าย: เสียบสาย LAN', level: network, loadingText: 'กำลังเปิดห้องเซิร์ฟเวอร์…', openText: 'ด่านเครือข่าย: หยิกค้างไว้ สายจะลอยมาที่นิ้ว แล้วพาไปเสียบพอร์ตที่มีวงแหวน' },
+  ],
   startOpen: true, // the menu bar is there from the start and stays open
   onCue(c) {
     sound.play(c.kind);
@@ -166,7 +207,7 @@ function runGestures(frame) {
     gestureErrors += 1;
     console.error('[main] gesture engine failed on a frame', e);
   }
-  vrScene.updateHands(frame, gesture.getActive(), gesture.getPointing());
+  vrScene.updateHands(gesture.getSeenFrame() ?? frame, gesture.getActive(), gesture.getPointing());
   showVisibleHands();
   vr.handle(frame, events, { confirmDelayMs: gesture.getMetrics().lastConfirmDelayMs ?? 0 });
   vr.watchAim(frame.timestampMs);
@@ -220,6 +261,7 @@ const ui = createDashboard(/** @type {HTMLElement} */ (document.getElementById('
   onStart() {
     sound.unlock(); // the click is the user gesture the autoplay policy needs
     void look.enableSensor(); // iOS asks for motion permission inside this same click
+    void vio.enableMotion(); // ...and for the accelerometer, in the same click (no extra button)
     autoRetried = false;
     void session.start();
   },
@@ -227,6 +269,7 @@ const ui = createDashboard(/** @type {HTMLElement} */ (document.getElementById('
   // Reset = clear tracker + calibration, then calibrate again. The camera stays on.
   onReset() {
     resetTracking('USER');
+    vio.reset();
     if (isRunning()) startCalibration();
   },
   onConfig(overrides) {
@@ -512,9 +555,11 @@ const session = createCameraSession({
     ui.setRunning(true, true);
     updateViewport();
     startCalibration();
+    vio.start();
   },
   onStopped() {
     calibration.stop();
+    vio.stop();
     resetTracking('CAMERA_STOPPED'); // publishes LOST/LOST: the dashboard never throttles a state change away
     stage.clear();
     vr.releaseAll();
@@ -702,6 +747,8 @@ if (DEV) {
       /** @param {number} rad positive = turn left */
       turn: (rad) => look.turn(rad),
       recenter: () => look.recenter(),
+      getPosition: () => vrScene.getPosition(),
+      getVio: () => vio.get(),
       /**
        * Frame point where a hand's anchor must be so its ray hits a target or menu item (3D world).
        * @param {'target'|'menu'} kind @param {string} id @param {'Left'|'Right'} slot
@@ -710,6 +757,7 @@ if (DEV) {
         /** @type {number[] | null | undefined} */
         let world;
         if (kind === 'bone' || kind === 'stand') world = vrScene.levelWorld(kind, id);
+        else if (kind === 'plug' || kind === 'port') world = vrScene.levelWorld('bone', kind === 'plug' ? 'plug' : id);
         else {
           const m = vrScene.getMenu();
           const list = kind === 'menu' ? [...m.items, m.handle, m.bar] : vrScene.getTargets();
@@ -729,6 +777,13 @@ if (DEV) {
         yaw: () => /** @type {any} */ (anatomy.getStage())?.getYaw() ?? null,
         question: () => anatomy.getState().quiz?.asked ?? null,
         handling: () => /** @type {any} */ (anatomy.getStage())?.getHandling() ?? null,
+      },
+      // ขั้น 29 evidence: the network level (plug, ports, score)
+      network: {
+        getState: () => network.getState(),
+        enter: () => network.enter(),
+        handling: () => /** @type {any} */ (network.getStage())?.getHandling() ?? null,
+        stage: () => network.getStage(),
       },
     },
     get delegate() {

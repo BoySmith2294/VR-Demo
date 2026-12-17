@@ -692,6 +692,17 @@ export function createAnatomyStage(model, opts = {}) {
       root.updateMatrixWorld(true);
       return e.node.getWorldPosition(new THREE.Vector3()).toArray();
     },
+    /**
+     * What the eye may not walk into (src/core/vio/bounds.js): an upright column around the stand and the skeleton,
+     * at the model's place and size. The info panel and the name tag are left out: the eye may go up to them.
+     * @returns {import('../core/vio/bounds.js').Obstacle[]}
+     */
+    obstacles() {
+      root.updateMatrixWorld(true);
+      const c = mover.getWorldPosition(new THREE.Vector3());
+      const s = mover.scale.x;
+      return [{ kind: 'column', c: [c.x, c.z], r: STAGE.standR * s, y0: c.y, y1: c.y + (STAGE.standH + STAGE.height) * s }];
+    },
     /** A point on the front of the stand (evidence). */
     standWorld() {
       root.updateMatrixWorld(true);
