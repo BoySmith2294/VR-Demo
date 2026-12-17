@@ -5,11 +5,15 @@
 // The held plug follows the fingers: it sits where the eye's line through the pinch point meets the front of the switch,
 // so it is under the fingertips on screen and moves only over the face of the switch. When it comes within SNAP of a port
 // the level decides (onReach): the asked port takes it in, another one flashes red.
+// ด่านซ่อมเน็ต (missions 1–5): the plug round's switch, router and plug hide; the mission's devices (network-devices.js)
+// stand in a row, a glowing packet ball walks the hops of a trace, a glass card shows what is inside a device, the HUD
+// shows stars. Floating panels are light frosted glass, blue on white (spec §5.5).
 // Loaded only when the user enters the level (dynamic import in src/main.js). No rules here: those live in
 // src/ui/network-level.js and src/ui/network-game.js.
 
 import * as THREE from 'three';
 import { PORT_COUNT, VLANS, vlanOfPort } from '../ui/network-game.js';
+import { buildDevices, makeCanvasPlane, glassPanel, PACKET_MS_PER_HOP, INK, BLUE } from './network-devices.js';
 
 /** @typedef {'Left'|'Right'} Slot */
 
@@ -28,6 +32,10 @@ export const NET = Object.freeze({
   returnDelayMs: 500, // fingers open elsewhere: the plug waits this long where it is (a flickering pinch takes it again)
   hold: { minX: -0.55, maxX: 0.5, minY: 1.15, maxY: 1.95 },
   insertMs: 220, returnMs: 380, bannerMs: 1700, ringMs: 700, wrongMs: 600,
+  /** where carried mission items can go (wider than the plug: the devices stand in a long row) */
+  carry: { minX: -0.9, maxX: 0.9, minY: 1.0, maxY: 2.0 },
+  tray: { y: 1.27, pitch: 0.13 }, // gateway cards and VLAN tags wait in a row under the switch
+  rules: { dx: -0.36, dy: 0.05, pitch: 0.05 }, // ACL rule cards: a column left of their router, first rule on top
 });
 const CABLE = 0x2f7df6;
 const FONT = "system-ui, 'Segoe UI', 'Noto Sans Thai', sans-serif";
@@ -62,7 +70,7 @@ export function createNetworkStage(opts = {}) {
   floor.rotation.x = -Math.PI / 2;
   floor.position.set(0, 0.002, -3.5);
   room.add(floor);
-  const ceil = new THREE.Mesh(own(new THREE.PlaneGeometry(4.2, 16)), own(new THREE.MeshStandardMaterial({ color: 0x1b2433, roughness: 0.9 })));
+  const ceil = new THREE.Mesh(own(new THREE.PlaneGeometry(4.2, 16)), own(new THREE.MeshStandardMaterial({ color: 0xeef4fb, roughness: 0.9 })));
   ceil.rotation.x = Math.PI / 2;
   ceil.position.set(0, 3.1, -3.5);
   room.add(ceil);
@@ -75,13 +83,13 @@ export function createNetworkStage(opts = {}) {
       room.add(l);
     }
   }
-  const back = new THREE.Mesh(own(new THREE.PlaneGeometry(4.2, 3.1)), own(new THREE.MeshStandardMaterial({ color: 0x223047, roughness: 0.8 })));
+  const back = new THREE.Mesh(own(new THREE.PlaneGeometry(4.2, 3.1)), own(new THREE.MeshStandardMaterial({ color: 0xdce8f6, roughness: 0.8 })));
   back.position.set(0, 1.55, -11.5);
   room.add(back);
   // racks: a dark box each, its face (toward the aisle) a canvas of server units and LEDs
   const rackTex = own(rackTexture(doc));
   const rackFace = own(new THREE.MeshStandardMaterial({ color: 0xffffff, map: rackTex, emissive: 0xffffff, emissiveMap: rackTex, emissiveIntensity: 0.55, roughness: 0.6 }));
-  const rackBody = own(new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.7, metalness: 0.3 }));
+  const rackBody = own(new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.6, metalness: 0.3 }));
   const rackGeo = own(new THREE.BoxGeometry(0.9, 2.2, 1.15));
   for (let z = 3.6; z > -11; z -= 1.2) {
     for (const side of [-1, 1]) {
@@ -98,12 +106,15 @@ export function createNetworkStage(opts = {}) {
   const S = NET.sw;
   const bench = new THREE.Group(); // switch + router + cables + panels: moved as one for a portrait view
   root.add(bench);
+  /** The plug round's switch, router, plug and cables: hidden while a mission shows its own devices. */
+  const round = new THREE.Group();
+  bench.add(round);
   const metal = own(new THREE.MeshStandardMaterial({ color: 0x9aa4b2, roughness: 0.35, metalness: 0.75 }));
   const faceTex = own(switchFaceTexture(doc));
   const faceMat = own(new THREE.MeshStandardMaterial({ color: 0xffffff, map: faceTex, emissive: 0xffffff, emissiveMap: faceTex, emissiveIntensity: 0.35, roughness: 0.5, metalness: 0.2 }));
   const sw = new THREE.Mesh(own(new THREE.BoxGeometry(S.w, S.h, S.d)), [metal, metal, metal, metal, faceMat, metal]);
   sw.position.set(S.x, S.y, S.front - S.d / 2);
-  bench.add(sw);
+  round.add(sw);
   /** @type {{n: number, mesh: THREE.Mesh, mat: THREE.MeshStandardMaterial, led: THREE.MeshBasicMaterial, flashUntil: number}[]} */
   const ports = [];
   const portGeo = own(new THREE.BoxGeometry(NET.port.w, NET.port.h, 0.02));
@@ -114,11 +125,11 @@ export function createNetworkStage(opts = {}) {
     const mesh = new THREE.Mesh(portGeo, mat);
     mesh.position.set(x, y, S.front - 0.008);
     mesh.userData.port = n;
-    bench.add(mesh);
+    round.add(mesh);
     const led = own(new THREE.MeshBasicMaterial({ color: 0x334155 }));
     const l = new THREE.Mesh(ledGeo, led);
     l.position.set(x + NET.port.w / 2 - 0.007, y + NET.port.h / 2 + 0.008, S.front + 0.001);
-    bench.add(l);
+    round.add(l);
     ports.push({ n, mesh, mat, led, flashUntil: 0 });
   }
 
@@ -126,7 +137,7 @@ export function createNetworkStage(opts = {}) {
   const router = new THREE.Group();
   router.position.set(0.78, 1.32, 0.8);
   router.rotation.y = -0.5;
-  bench.add(router);
+  round.add(router);
   const rBody = new THREE.Mesh(own(new THREE.BoxGeometry(0.42, 0.075, 0.26)), own(new THREE.MeshStandardMaterial({ color: 0xb8c0cc, roughness: 0.4, metalness: 0.6 })));
   router.add(rBody);
   const antGeo = own(new THREE.CylinderGeometry(0.007, 0.009, 0.26, 10));
@@ -165,7 +176,7 @@ export function createNetworkStage(opts = {}) {
     return g;
   }
   const plug = makePlug();
-  bench.add(plug);
+  round.add(plug);
   /** Easy to take: a ball around the plug the ray can hit (not drawn). */
   const plugHit = new THREE.Mesh(own(new THREE.SphereGeometry(0.05, 12, 8)), own(new THREE.MeshBasicMaterial({ visible: false })));
   plug.add(plugHit);
@@ -188,13 +199,13 @@ export function createNetworkStage(opts = {}) {
     if (key === cableKey) return;
     cableKey = key;
     if (cable) {
-      bench.remove(cable);
+      round.remove(cable);
       cable.geometry.dispose();
       cable = null;
     }
     if (!plug.visible) return;
     cable = new THREE.Mesh(new THREE.TubeGeometry(cableCurve(plug.position, feed), 48, 0.0065, 6, false), cableMat);
-    bench.add(cable);
+    round.add(cable);
   }
   /** Cables left in the ports: plug + cable each. @type {{n: number, group: THREE.Group}[]} */
   let plugged = [];
@@ -212,10 +223,10 @@ export function createNetworkStage(opts = {}) {
     ring.add(t);
   }
   ring.visible = false;
-  bench.add(ring);
+  round.add(ring);
   const label = makeCanvasPlane(doc, 256, 80, 0.12);
   label.mesh.visible = false;
-  bench.add(label.mesh);
+  round.add(label.mesh);
   /** @type {number | null} */
   let target = null;
   let targetColor = '#38bdf8';
@@ -224,15 +235,223 @@ export function createNetworkStage(opts = {}) {
   const okRingMat = own(new THREE.MeshBasicMaterial({ color: 0x4ade80, transparent: true, opacity: 1, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
   const okRingMesh = new THREE.Mesh(own(new THREE.RingGeometry(0.038, 0.05, 48)), okRingMat);
   okRingMesh.visible = false;
-  bench.add(okRingMesh);
+  round.add(okRingMesh);
 
   // ── panels ──
   const objective = makeCanvasPlane(doc, 640, 470, 0.46);
   const hud = makeCanvasPlane(doc, 560, 120, 0.36);
   const banner = makeCanvasPlane(doc, 760, 190, 0.5);
   banner.mesh.visible = false;
-  bench.add(objective.mesh, hud.mesh, banner.mesh);
-  owned.push(label, objective, hud, banner);
+  const inside = makeCanvasPlane(doc, 640, 120, 0.34);
+  inside.mesh.visible = false;
+  bench.add(objective.mesh, hud.mesh, banner.mesh, inside.mesh);
+  owned.push(label, objective, hud, banner, inside);
+
+  // ── missions: devices, the packet ball ──
+  /** @type {ReturnType<typeof buildDevices> | null} */
+  let devices = null;
+  /** @type {any} */ let curMission = null;
+  /** @type {any} */ let curState = null;
+  /** @type {string | null} */ let insideId = null;
+  /** @type {number | null} */ let stars = null;
+  /** @type {number | null} */ let bestStars = null;
+  const ballMat = own(new THREE.MeshBasicMaterial({ color: 0x38bdf8 }));
+  const haloMat = own(new THREE.MeshBasicMaterial({ color: 0x7dd3fc, transparent: true, opacity: 0.35, blending: THREE.AdditiveBlending, depthWrite: false }));
+  const ball = new THREE.Mesh(own(new THREE.SphereGeometry(0.016, 20, 14)), ballMat);
+  ball.add(new THREE.Mesh(own(new THREE.SphereGeometry(0.03, 20, 14)), haloMat));
+  ball.visible = false;
+  bench.add(ball);
+  /** @type {{points: THREE.Vector3[], t0: number, stopped: boolean, done: boolean} | null} */
+  let packet = null;
+  // ── missions: things the hands carry (cards, VLAN tags, ACL rules, a cable's plug) ──
+  /** @type {{id: string, kind: string, label: string, color?: string}[]} */
+  let pickList = [];
+  /** @type {Map<string, {item: any, mesh: THREE.Group, hit: THREE.Mesh, rest: THREE.Vector3, glide: {from: THREE.Vector3, t0: number} | null}>} */
+  const items = new Map();
+  /** @type {THREE.Mesh[]} */ let badges = [];
+  /** @type {{dispose: () => void}[]} */ let itemOwned = [];
+  /** @type {THREE.Group | null} */ let itemGroup = null;
+  /** @type {{slot: Slot, id: string} | null} */ let carry = null;
+  /** @type {(id: string, target: any) => any} */ let dropFn = () => null;
+  /** the cable of a plug that is out of its port, drawn each frame @type {THREE.Mesh | null} */ let liveCable = null;
+  let liveKey = '';
+  const ruleSlot = (/** @type {string} */ router, /** @type {number} */ i) =>
+    new THREE.Vector3(curMission.layout[router].x + NET.rules.dx, curMission.layout[router].y + NET.rules.dy - i * NET.rules.pitch, S.front + 0.035);
+  function clearItems() {
+    for (const o of itemOwned) o.dispose();
+    itemOwned = [];
+    itemGroup?.removeFromParent();
+    itemGroup = null;
+    items.clear();
+    badges = [];
+    carry = null;
+    if (liveCable) {
+      liveCable.geometry.dispose();
+      liveCable.removeFromParent();
+      liveCable = null;
+    }
+    liveKey = '';
+  }
+  /** The items of pickList as 3D things at their places. */
+  function buildItems() {
+    clearItems();
+    if (!devices || !pickList.length) return;
+    const dv = devices;
+    const g = new THREE.Group();
+    itemGroup = g;
+    bench.add(g);
+    const keep = (/** @type {any} */ x) => (itemOwned.push(x), x);
+    const hitMat = keep(new THREE.MeshBasicMaterial({ visible: false }));
+    const tray = pickList.filter((it) => it.kind === 'gateway_card' || it.kind === 'vlan_tag');
+    for (const it of pickList) {
+      const mesh = new THREE.Group();
+      let rest;
+      let size = [0.1, 0.045, 0.006];
+      /** a thin box with a label plane on its face */
+      const slab = (/** @type {number[]} */ wh, /** @type {number | string} */ color, /** @type {string} */ text, /** @type {string} */ ink) => {
+        const m = new THREE.Mesh(keep(new THREE.BoxGeometry(wh[0], wh[1], wh[2])), keep(new THREE.MeshStandardMaterial({ color, roughness: 0.25, metalness: 0.1 })));
+        mesh.add(m);
+        const lab = keep(makeCanvasPlane(doc, 400, Math.round((400 * wh[1]) / wh[0]), wh[0] * 0.94));
+        lab.draw((c, W, H) => {
+          c.textBaseline = 'middle';
+          c.textAlign = 'center';
+          c.fillStyle = ink;
+          c.font = `700 ${Math.round(H * 0.42)}px ${FONT}`;
+          c.fillText(text, W / 2, H / 2 + 2, W - 16);
+        });
+        lab.mesh.position.z = wh[2] / 2 + 0.001;
+        mesh.add(lab.mesh);
+      };
+      if (it.kind === 'cable') {
+        const host = it.id.slice('cable:'.length);
+        const l = curState.links.find((/** @type {any} */ x) => (x.a[0] === host && x.a[1] === 'eth0') || (x.b[0] === host && x.b[1] === 'eth0'));
+        const sw = l ? (l.a[0] === host ? l.b : l.a) : null;
+        rest = sw ? dv.port(sw[0], Number(sw[1])).setZ(S.front + 0.035) : dv.anchor(host).add(new THREE.Vector3(0, -0.14, 0));
+        const head = new THREE.Mesh(keep(new THREE.BoxGeometry(0.026, 0.02, 0.034)), plugMat);
+        head.position.z = 0.017;
+        const boot = new THREE.Mesh(keep(new THREE.BoxGeometry(0.022, 0.017, 0.03)), bootMat);
+        boot.position.z = 0.049;
+        mesh.add(head, boot);
+        size = [0.05, 0.05, 0.07];
+      } else if (it.kind === 'acl_rule') {
+        const [, router, idx] = it.id.split(':');
+        rest = ruleSlot(router, Number(idx));
+        size = [0.17, 0.036, 0.006];
+        slab(size, 0xf8fbff, `${Number(idx) + 1}  ${it.label}`, INK);
+        const permit = curState.devices[router]?.acl?.[Number(idx)]?.action === 'permit';
+        const badge = new THREE.Mesh(keep(new THREE.BoxGeometry(0.03, 0.026, 0.008)), keep(new THREE.MeshStandardMaterial({ color: permit ? 0x16a34a : 0xdc2626, emissive: permit ? 0x16a34a : 0xdc2626, emissiveIntensity: 0.35 })));
+        badge.position.set(-0.105, 0, 0.012);
+        badge.userData.badge = `${router}:${idx}`;
+        mesh.add(badge);
+        badges.push(badge);
+      } else {
+        const i = tray.indexOf(it);
+        rest = new THREE.Vector3((i - (tray.length - 1) / 2) * NET.tray.pitch, NET.tray.y, S.front + 0.035);
+        if (it.kind === 'vlan_tag') {
+          size = [0.07, 0.034, 0.01];
+          slab(size, it.color ?? '#94a3b8', it.label, '#ffffff');
+        } else slab(size, 0xf8fbff, it.label, BLUE);
+      }
+      // the ray takes the whole item, a little bigger than it is
+      const hit = new THREE.Mesh(keep(new THREE.BoxGeometry(size[0] + 0.02, size[1] + 0.02, 0.02)), hitMat);
+      hit.userData.item = it.id;
+      mesh.add(hit);
+      mesh.position.copy(rest);
+      g.add(mesh);
+      items.set(it.id, { item: it, mesh, hit, rest: rest.clone(), glide: null });
+    }
+  }
+  /** Where the carried item would go: the nearest target within NET.releaseIn on the front plane, or null. @param {string} id */
+  function dropTarget(id) {
+    const e = items.get(id);
+    if (!e || !devices) return null;
+    const dv = devices;
+    /** @type {{t: any, at: THREE.Vector3}[]} */
+    const cands = [];
+    const kind = e.item.kind;
+    for (const [dev, d] of Object.entries(curState.devices)) {
+      const x = /** @type {any} */ (d);
+      if ((kind === 'cable' || kind === 'vlan_tag') && x.kind === 'switch') {
+        for (const n of Object.keys(x.ports)) {
+          if (kind === 'vlan_tag' && x.ports[n].mode !== 'access') continue;
+          cands.push({ t: { device: dev, port: Number(n) }, at: dv.port(dev, Number(n)) });
+        }
+      }
+      if (kind === 'gateway_card' && (x.kind === 'pc' || x.kind === 'server')) cands.push({ t: { device: dev }, at: dv.anchor(dev) });
+    }
+    if (kind === 'acl_rule') {
+      const router = id.split(':')[1];
+      const n = curState.devices[router]?.acl?.length ?? 0;
+      for (let i = 0; i < n; i++) cands.push({ t: { device: router, index: i }, at: ruleSlot(router, i) });
+    }
+    const p = e.mesh.position;
+    let best = null;
+    let bd = NET.releaseIn;
+    for (const c of cands) {
+      const dd = Math.hypot(c.at.x - p.x, c.at.y - p.y);
+      if (dd < bd) {
+        bd = dd;
+        best = c.t;
+      }
+    }
+    return best;
+  }
+  /** @param {string} id */
+  function sendItemBack(id) {
+    const e = items.get(id);
+    if (e) e.glide = { from: e.mesh.position.clone(), t0: now() };
+  }
+  /** A plug out of its port draws its own cable from its PC; the fixed one is hidden meanwhile. */
+  function syncLiveCable() {
+    if (!devices) return;
+    for (const [id, e] of items) {
+      if (e.item.kind !== 'cable') continue;
+      const host = id.slice('cable:'.length);
+      const away = carry?.id === id || !!e.glide;
+      for (const o of devices.group.children) {
+        const l = o.userData.cable;
+        if (l && (l.a[0] === host || l.b[0] === host)) o.visible = !away;
+      }
+      const key = away ? e.mesh.position.toArray().map((v) => v.toFixed(3)).join(',') : 'off';
+      if (key === liveKey) continue;
+      liveKey = key;
+      if (liveCable) {
+        liveCable.geometry.dispose();
+        liveCable.removeFromParent();
+        liveCable = null;
+      }
+      if (!away) continue;
+      const a = devices.cableEnd(host, 'eth0');
+      const b = e.mesh.position.clone().add(new THREE.Vector3(0, 0, 0.064));
+      const curve = new THREE.CatmullRomCurve3([a, a.clone().add(new THREE.Vector3(0, -0.05, 0.03)), new THREE.Vector3((a.x + b.x) / 2, Math.min(a.y, b.y) - 0.1, S.front + 0.04), b]);
+      liveCable = new THREE.Mesh(new THREE.TubeGeometry(curve, 32, 0.0055, 6, false), cableMat);
+      bench.add(liveCable);
+    }
+  }
+
+  function clearMission() {
+    clearItems();
+    devices?.dispose();
+    devices = null;
+    packet = null;
+    ball.visible = false;
+    inside.mesh.visible = false;
+    insideId = null;
+  }
+  /** Build the devices of the current mission for this network state. */
+  function buildMission() {
+    clearMission();
+    if (!curMission) return;
+    devices = buildDevices(curState, curMission.layout, { document: doc, chips: curMission.fixables?.toggle_trunk_vlan ?? [] });
+    bench.add(devices.group);
+    buildItems();
+  }
+  /** turn a panel toward the eye, in root-local terms (the root itself may stand anywhere in the world) */
+  function faceEye(/** @type {THREE.Object3D} */ o) {
+    const dx = -bench.position.x - o.position.x;
+    const dz = NET.eye.z - o.position.z;
+    o.rotation.set(-Math.atan2(NET.eye.y - o.position.y, Math.hypot(dx, dz)), Math.atan2(dx, dz), 0, 'YXZ');
+  }
   let portrait = false;
   /** Half the horizontal field of view (radians): side panels stay inside a narrow landscape view. */
   let halfView = Math.atan(Math.tan(Math.PI / 6) * (16 / 9));
@@ -241,12 +460,6 @@ export function createNetworkStage(opts = {}) {
     const side = Math.min(0.68, Math.tan(halfView) * (NET.eye.z - 1.08) - 0.3);
     // a narrow view: the row of ports goes to the middle, so port 1 and port 8 are both in view
     bench.position.x = portrait ? -(portXY(1).x + portXY(PORT_COUNT).x) / 2 : 0;
-    // turn a panel toward the eye, in root-local terms (the root itself may stand anywhere in the world)
-    const face = (/** @type {THREE.Object3D} */ o) => {
-      const dx = -bench.position.x - o.position.x;
-      const dz = NET.eye.z - o.position.z;
-      o.rotation.set(-Math.atan2(NET.eye.y - o.position.y, Math.hypot(dx, dz)), Math.atan2(dx, dz), 0, 'YXZ');
-    };
     if (portrait) {
       // a narrow view: everything above the switch, smaller
       // under the page's own buttons at the top of a phone screen: the clock just above the switch, the tasks above it
@@ -267,7 +480,7 @@ export function createNetworkStage(opts = {}) {
       banner.mesh.scale.setScalar(1);
       router.visible = true;
     }
-    for (const p of [objective, hud, banner]) face(p.mesh);
+    for (const p of [objective, hud, banner]) faceEye(p.mesh);
   }
   placePanels();
   /** @type {{text: string, done?: boolean, now?: boolean, color?: string}[]} */
@@ -275,26 +488,26 @@ export function createNetworkStage(opts = {}) {
   let objTitle = '';
   function drawObjective() {
     objective.draw((g, W, H) => {
-      holoPanel(g, W, H);
+      glassPanel(g, W, H);
       g.textBaseline = 'middle';
-      g.fillStyle = '#e0f2fe';
+      g.fillStyle = INK;
       g.font = `700 40px ${FONT}`;
       g.fillText('Objective:', 34, 52);
       g.font = `600 28px ${FONT}`;
-      g.fillStyle = '#7dd3fc';
+      g.fillStyle = BLUE;
       g.textAlign = 'right';
       g.fillText(objTitle, W - 34, 54);
       g.textAlign = 'left';
       objLines.forEach((l, i) => {
         const y = 128 + i * 78;
         if (l.now) {
-          g.fillStyle = 'rgba(56,189,248,0.16)';
+          g.fillStyle = 'rgba(0,96,223,0.1)';
           g.beginPath();
           g.roundRect(20, y - 34, W - 40, 68, 12);
           g.fill();
         }
         // check box
-        g.strokeStyle = l.done ? '#4ade80' : '#e0f2fe';
+        g.strokeStyle = l.done ? '#16a34a' : INK;
         g.lineWidth = 4;
         g.strokeRect(36, y - 17, 34, 34);
         if (l.done) {
@@ -306,7 +519,7 @@ export function createNetworkStage(opts = {}) {
         }
         g.fillStyle = l.color ?? '#94a3b8';
         g.fillRect(86, y - 17, 8, 34);
-        g.fillStyle = l.done ? '#86efac' : l.now ? '#ffffff' : '#cbd5e1';
+        g.fillStyle = l.done ? '#15803d' : l.now ? INK : '#334155';
         g.font = `${l.now ? 700 : 500} 32px ${FONT}`;
         g.fillText(l.text, 108, y + 1);
       });
@@ -317,13 +530,13 @@ export function createNetworkStage(opts = {}) {
   let hudKey = '';
   function drawHud() {
     const v = hudFn();
-    const key = `${v.clock}|${v.xp}`;
+    const key = `${v.clock}|${v.xp}|${stars}|${bestStars}`;
     if (key === hudKey) return;
     hudKey = key;
     hud.draw((g, W, H) => {
-      holoPanel(g, W, H);
+      glassPanel(g, W, H);
       g.textBaseline = 'middle';
-      g.strokeStyle = '#e0f2fe';
+      g.strokeStyle = INK;
       g.lineWidth = 5;
       g.beginPath();
       g.arc(58, H / 2, 24, 0, Math.PI * 2);
@@ -332,18 +545,28 @@ export function createNetworkStage(opts = {}) {
       g.moveTo(58, H / 2);
       g.lineTo(70, H / 2 + 6);
       g.stroke();
-      g.fillStyle = '#ffffff';
+      g.fillStyle = INK;
       g.font = `600 52px ${FONT}`;
       g.fillText(v.clock, 98, H / 2 + 2);
-      g.fillStyle = 'rgba(224,242,254,0.5)';
+      g.fillStyle = 'rgba(0,96,223,0.25)';
       g.fillRect(268, 28, 3, H - 56);
       g.textAlign = 'right';
-      g.fillStyle = '#ffffff';
-      g.font = `700 54px ${FONT}`;
-      g.fillText(String(v.xp), W - 90, H / 2 + 2);
-      g.font = `600 28px ${FONT}`;
-      g.fillStyle = '#7dd3fc';
-      g.fillText('XP', W - 34, H / 2 + 6);
+      if (stars !== null) {
+        // a mission: stars of this run, the best one kept on this device under them
+        g.font = `700 50px ${FONT}`;
+        g.fillStyle = BLUE;
+        g.fillText('★'.repeat(stars) + '☆'.repeat(3 - stars), W - 34, H / 2 - 8);
+        g.font = `600 22px ${FONT}`;
+        g.fillStyle = '#334155';
+        g.fillText(bestStars === null ? 'ยังไม่เคยผ่าน' : `ดีที่สุด ${'★'.repeat(bestStars)}`, W - 34, H / 2 + 34);
+      } else {
+        g.fillStyle = INK;
+        g.font = `700 54px ${FONT}`;
+        g.fillText(String(v.xp), W - 90, H / 2 + 2);
+        g.font = `600 28px ${FONT}`;
+        g.fillStyle = BLUE;
+        g.fillText('XP', W - 34, H / 2 + 6);
+      }
       g.textAlign = 'left';
     });
   }
@@ -407,7 +630,7 @@ export function createNetworkStage(opts = {}) {
   const tmpD = new THREE.Vector3();
 
   /** Where the held plug goes: the eye's line through the pinch point, on a plane just in front of the switch. */
-  function heldPoint(/** @type {Slot} */ slot) {
+  function heldPoint(/** @type {Slot} */ slot, clamp = NET.hold) {
     const h = hands[slot];
     bench.updateMatrixWorld(true);
     if (h.pinch && cam) {
@@ -425,8 +648,8 @@ export function createNetworkStage(opts = {}) {
     const t = (z - tmpO.z) / tmpD.z;
     if (!(t > 0)) return null;
     const p = tmpO.addScaledVector(tmpD, t);
-    p.x = Math.min(NET.hold.maxX, Math.max(NET.hold.minX, p.x));
-    p.y = Math.min(NET.hold.maxY, Math.max(NET.hold.minY, p.y));
+    p.x = Math.min(clamp.maxX, Math.max(clamp.minX, p.x));
+    p.y = Math.min(clamp.maxY, Math.max(clamp.minY, p.y));
     p.z = z;
     return p.clone();
   }
@@ -477,7 +700,7 @@ export function createNetworkStage(opts = {}) {
 
   function clearPlugged() {
     for (const c of plugged) {
-      bench.remove(c.group);
+      round.remove(c.group);
       c.group.traverse((o) => {
         if (o instanceof THREE.Mesh && o.geometry !== plugGeo && o.geometry !== bootGeo) o.geometry.dispose();
       });
@@ -528,9 +751,20 @@ export function createNetworkStage(opts = {}) {
     /**
      * Plug, ports, switch or router along the ray.
      * @param {THREE.Raycaster} raycaster
-     * @returns {{kind: 'plug'|'port'|'model', id: string, point: THREE.Vector3, distance: number} | null}
+     * @returns {{kind: 'plug'|'port'|'model'|'device'|'pickable'|'chip'|'rule', id: string, point: THREE.Vector3, distance: number} | null}
      */
     pick(raycaster) {
+      if (devices) {
+        const free = [...items.values()].filter((e) => e.item.id !== carry?.id).map((e) => e.hit);
+        const hit = raycaster.intersectObjects([...badges, ...free, ...devices.chips, ...devices.hits], false)[0];
+        if (!hit) return null;
+        const u = hit.object.userData;
+        const at = { point: hit.point, distance: hit.distance };
+        if (u.badge) return { kind: 'rule', id: u.badge, ...at };
+        if (u.item) return { kind: 'pickable', id: u.item, ...at };
+        if (u.chip) return { kind: 'chip', id: u.chip, ...at };
+        return { kind: 'device', id: u.device, ...at };
+      }
       const list = /** @type {THREE.Object3D[]} */ ([...ports.map((p) => p.mesh), sw, rBody]);
       if (plug.visible && plugReady && !holder && !glide) list.unshift(plugHit);
       const hit = raycaster.intersectObjects(list, false)[0];
@@ -553,6 +787,11 @@ export function createNetworkStage(opts = {}) {
         hands[s].pinch = h[s].pinch ?? null;
       }
       follow();
+      if (carry) {
+        const p = heldPoint(carry.slot, NET.carry);
+        if (p) items.get(carry.id)?.mesh.position.lerp(p, 0.6);
+      }
+      syncLiveCable();
       rebuildCable();
       applyLooks(now());
     },
@@ -568,6 +807,15 @@ export function createNetworkStage(opts = {}) {
     },
     /** The fingers opened: near the asked port the plug goes in, else it goes back to where it hangs. @param {Slot} slot */
     endHold(slot) {
+      if (carry) {
+        // a mission item: the level decides what it does where it is; nothing = it goes back
+        if (carry.slot !== slot) return false;
+        const id = carry.id;
+        carry = null;
+        if (!dropFn(id, dropTarget(id))) sendItemBack(id);
+        syncLiveCable();
+        return true;
+      }
       if (holder !== slot) return false;
       holder = null;
       if (target !== null && !isPlugged(target) && distTo(target) < NET.releaseIn && reachFn(target, Infinity) === true) return true;
@@ -575,6 +823,11 @@ export function createNetworkStage(opts = {}) {
       return true;
     },
     letGo() {
+      if (carry) {
+        sendItemBack(carry.id);
+        carry = null;
+        return;
+      }
       if (!holder) return;
       holder = null;
       sendBack();
@@ -617,6 +870,95 @@ export function createNetworkStage(opts = {}) {
       glide = { from: plug.position.clone(), to: new THREE.Vector3(c.x, c.y, S.front - 0.018), t0: now(), ms: NET.insertMs, port: n };
       okRing = { at: new THREE.Vector3(c.x, c.y, S.front + 0.014), t0: now() };
     },
+    /**
+     * A mission's devices instead of the plug round (null: back to the plug round).
+     * @param {any} m @param {any} state
+     */
+    showMission(m, state) {
+      curMission = m;
+      curState = state;
+      round.visible = !m;
+      stars = bestStars = null;
+      pickList = [];
+      buildMission();
+      hudKey = '';
+      drawHud();
+    },
+    /** The network changed: draw the devices and cables again. @param {any} state */
+    setNetState(state) {
+      curState = state;
+      buildMission();
+    },
+    /**
+     * The packet ball walks the hops; with a stop it ends red at that device. Again = the running one is gone.
+     * @param {{device: string}[]} hops @param {{device: string}} [stop]
+     */
+    playPacket(hops, stop) {
+      if (!devices || !hops.length) return;
+      const ids = hops.map((h) => h.device);
+      if (stop && ids.at(-1) !== stop.device) ids.push(stop.device);
+      packet = { points: ids.map((id) => /** @type {any} */ (devices).anchor(id)), t0: now(), stopped: !!stop, done: false };
+      ballMat.color.setHex(0x38bdf8);
+      ball.position.copy(packet.points[0]);
+      ball.visible = true;
+    },
+    /** The glass card over a device: why the packet stopped there, or its settings. @param {string} deviceId @param {string} text */
+    showInside(deviceId, text) {
+      if (!devices) return;
+      insideId = deviceId;
+      inside.draw((g, W, H) => {
+        glassPanel(g, W, H, 30);
+        g.fillStyle = BLUE;
+        g.fillRect(26, 28, 8, H - 56);
+        g.textBaseline = 'middle';
+        g.fillStyle = INK;
+        g.font = `700 30px ${FONT}`;
+        g.fillText(deviceId, 52, 38);
+        g.font = `500 28px ${FONT}`;
+        g.fillText(text, 52, 82, W - 76);
+      });
+      inside.mesh.position.copy(devices.anchor(deviceId)).add(new THREE.Vector3(0, 0.17, 0.06));
+      faceEye(inside.mesh);
+      inside.mesh.visible = true;
+    },
+    /** @param {number} n @param {number | null} best */
+    setStars(n, best) {
+      stars = n;
+      bestStars = best;
+      hudKey = '';
+      drawHud();
+    },
+    /** What the hands can carry in this mission. @param {{id: string, kind: string, label: string, color?: string}[]} list */
+    setPickables(list) {
+      pickList = list.slice();
+      buildItems();
+    },
+    /** The item flies to the fingers of this hand (one at a time). @param {Slot} slot @param {string} id */
+    beginCarry(slot, id) {
+      const e = items.get(id);
+      if (carry || holder || !e) return false;
+      e.glide = null;
+      carry = { slot, id };
+      return true;
+    },
+    /** @param {(id: string, target: {device: string, port?: number, index?: number} | null) => any} fn */
+    onDrop(fn) {
+      dropFn = fn;
+    },
+    getCarry: () => (carry ? { ...carry } : null),
+    /** Where the packet ball passes a device (bench frame). @param {string} deviceId */
+    anchor: (deviceId) => devices?.anchor(deviceId) ?? null,
+    getPacket: () => ({ at: ball.position.toArray(), visible: ball.visible, done: !!packet?.done, stopped: !!packet?.stopped, color: ballMat.color.getHex() }),
+    getMission: () => ({
+      round: round.visible,
+      devices: devices ? devices.hits.map((h) => h.userData.device) : [],
+      cables: devices?.cables ?? 0,
+      meshes: devices?.meshes() ?? 0,
+      chips: Object.fromEntries((devices?.chips ?? []).map((c) => [c.userData.chip, c.userData.on])),
+      inside: inside.mesh.visible ? insideId : null,
+      stars,
+      best: bestStars,
+    }),
     /** @param {number} n */
     flashWrong(n) {
       const p = ports.find((x) => x.n === n);
@@ -664,13 +1006,40 @@ export function createNetworkStage(opts = {}) {
             const from = new THREE.Vector3(c.x * 1.2 + NET.sw.x * 0.2, 0, S.front + 0.5);
             const tube = new THREE.Mesh(new THREE.TubeGeometry(cableCurve(new THREE.Vector3(0, 0, 0), from.sub(plug.position)), 40, 0.0065, 6, false), cableMat);
             group.add(tube);
-            bench.add(group);
+            round.add(group);
             plugged.push({ n: port, group });
             plug.position.copy(restAt());
             if (!plugReady) plug.visible = false;
           }
           cableKey = '';
           rebuildCable();
+        }
+        animating = true;
+      }
+      for (const e of items.values()) {
+        if (!e.glide) continue;
+        const k = Math.min(1, (t - e.glide.t0) / NET.returnMs);
+        e.mesh.position.lerpVectors(e.glide.from, e.rest, 1 - (1 - k) ** 3);
+        if (k >= 1) {
+          e.mesh.position.copy(e.rest);
+          e.glide = null;
+        }
+        animating = true;
+      }
+      syncLiveCable();
+      if (packet) {
+        const n = packet.points.length;
+        const k = Math.max(0, (t - packet.t0) / PACKET_MS_PER_HOP);
+        if (k >= n - 1) {
+          ball.position.copy(packet.points[n - 1]);
+          if (!packet.done) ballMat.color.setHex(packet.stopped ? 0xef4444 : 0x22c55e);
+          packet.done = true;
+          // a stopped packet keeps blinking where it stopped
+          if (packet.stopped) ball.scale.setScalar(1 + 0.35 * Math.abs(Math.sin(t / 160)));
+        } else {
+          const i = Math.floor(k);
+          ball.position.lerpVectors(packet.points[i], packet.points[i + 1], k - i);
+          ball.scale.setScalar(1);
         }
         animating = true;
       }
@@ -712,6 +1081,24 @@ export function createNetworkStage(opts = {}) {
     boneWorld(id) {
       root.updateMatrixWorld(true);
       if (id === 'plug') return plug.localToWorld(new THREE.Vector3(0, 0, NET.plug.len / 2)).toArray();
+      const sid = String(id);
+      const rest = sid.slice(sid.indexOf(':') + 1);
+      const w = (/** @type {THREE.Vector3 | null | undefined} */ v) => (v ? bench.localToWorld(v.clone()).toArray() : null);
+      if (sid.startsWith('dev:')) return w(devices?.anchor(rest));
+      if (sid.startsWith('item:')) return w(items.get(rest)?.mesh.position);
+      if (sid.startsWith('port:')) {
+        const [dev, n] = rest.split(':');
+        return w(devices?.port(dev, Number(n)));
+      }
+      if (sid.startsWith('slot:')) {
+        const [dev, i] = rest.split(':');
+        return w(curMission ? ruleSlot(dev, Number(i)) : null);
+      }
+      if (sid.startsWith('badge:') || sid.startsWith('chip:')) {
+        const key = sid.startsWith('badge:') ? 'badge' : 'chip';
+        const m = [...badges, ...(devices?.chips ?? [])].find((o) => o.userData[key] === rest);
+        return m ? m.getWorldPosition(new THREE.Vector3()).toArray() : null;
+      }
       const n = Number(String(id).replace(/^p/, ''));
       if (!(n >= 1 && n <= PORT_COUNT)) return null;
       const c = portXY(n);
@@ -723,6 +1110,7 @@ export function createNetworkStage(opts = {}) {
     getHandling: () => ({ holder, glide: !!glide, plug: plug.position.toArray(), plugged: plugged.map((c) => c.n), target, refused }),
     vlanOf: vlanOfPort,
     dispose() {
+      clearMission();
       clearPlugged();
       if (cable) cable.geometry.dispose();
       for (const o of owned) o.dispose();
@@ -733,26 +1121,6 @@ export function createNetworkStage(opts = {}) {
 
 // ── canvas drawings (all ours) ──
 
-/** Dark glass with a thin bright frame and corner ticks, like a hologram. */
-function holoPanel(/** @type {CanvasRenderingContext2D} */ g, /** @type {number} */ W, /** @type {number} */ H) {
-  g.fillStyle = 'rgba(8,20,38,0.72)';
-  g.beginPath();
-  g.roundRect(6, 6, W - 12, H - 12, 16);
-  g.fill();
-  g.strokeStyle = 'rgba(125,211,252,0.55)';
-  g.lineWidth = 3;
-  g.stroke();
-  g.strokeStyle = '#e0f2fe';
-  g.lineWidth = 5;
-  const k = 26;
-  for (const [x, y, dx, dy] of [[6, 6, 1, 1], [W - 6, 6, -1, 1], [6, H - 6, 1, -1], [W - 6, H - 6, -1, -1]]) {
-    g.beginPath();
-    g.moveTo(x, y + dy * k);
-    g.lineTo(x, y);
-    g.lineTo(x + dx * k, y);
-    g.stroke();
-  }
-}
 
 function canvasTexture(/** @type {Document | null} */ doc, /** @type {number} */ W, /** @type {number} */ H, /** @type {(g: CanvasRenderingContext2D) => void} */ fn) {
   if (!doc) return new THREE.Texture();
@@ -862,39 +1230,3 @@ function switchFaceTexture(/** @type {Document | null} */ doc) {
   });
 }
 
-/**
- * A plane with a canvas texture (no canvas in node: the plane stays blank, drawing is skipped).
- * @param {Document | null} doc @param {number} W @param {number} H @param {number} widthM
- */
-function makeCanvasPlane(doc, W, H, widthM) {
-  const canvas = doc ? doc.createElement('canvas') : null;
-  if (canvas) {
-    canvas.width = W;
-    canvas.height = H;
-  }
-  const tex = canvas ? new THREE.CanvasTexture(canvas) : null;
-  if (tex) {
-    tex.colorSpace = THREE.SRGBColorSpace;
-    tex.anisotropy = 4;
-  }
-  const geo = new THREE.PlaneGeometry(widthM, (widthM * H) / W);
-  const mat = new THREE.MeshBasicMaterial({ map: tex, transparent: true, fog: false, depthWrite: false, side: THREE.DoubleSide });
-  const mesh = new THREE.Mesh(geo, mat);
-  mesh.renderOrder = 16;
-  return {
-    mesh,
-    /** @param {(g: CanvasRenderingContext2D, W: number, H: number) => void} fn */
-    draw(fn) {
-      if (!canvas || !tex) return;
-      const g = /** @type {CanvasRenderingContext2D} */ (canvas.getContext('2d'));
-      g.clearRect(0, 0, W, H);
-      fn(g, W, H);
-      tex.needsUpdate = true;
-    },
-    dispose() {
-      geo.dispose();
-      mat.dispose();
-      tex?.dispose();
-    },
-  };
-}

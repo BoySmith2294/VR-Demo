@@ -176,7 +176,7 @@ describe('network level + controller', () => {
     await Promise.resolve();
     expect(t.level.isActive()).toBe(true);
     expect(t.shown()).toBe(t.stage);
-    expect(t.menu().map((i) => i.id)).toEqual(['recenter', 'net_reset', 'net_exit', 'close']);
+    expect(t.menu().map((i) => i.id)).toEqual(['recenter', 'net_reset', 'net_next', 'net_exit', 'close']);
     expect(t.c.getState().level).toMatchObject({ active: true, index: 0, asked: TASKS[0].port });
   });
 
