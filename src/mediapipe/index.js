@@ -1,8 +1,10 @@
 // Inference Engine (CONTRACT.md §7). The ONLY module that imports @mediapipe/tasks-vision.
-// Web API: runningMode 'VIDEO' + detectForVideo(source, timestampMs) (synchronous in 1.3.0).
+// Web API: GestureRecognizer, runningMode 'VIDEO' + recognizeForVideo(source, timestampMs) (synchronous in 1.3.0).
+// Google's pretrained gesture_recognizer.task = the same hand landmark model as HandLandmarker plus a gesture
+// classifier, in one pass: 21 points per hand as before, and the name of the pose (Closed_Fist, Open_Palm, ...).
 // wasm + model are served from public/ by this app: no CDN at runtime, frames never leave the page.
 
-import { FilesetResolver, HandLandmarker } from '@mediapipe/tasks-vision';
+import { FilesetResolver, GestureRecognizer } from '@mediapipe/tasks-vision';
 import { normalizeResult } from './normalize.js';
 
 /** @typedef {import('../core/contract/types.js').AppConfig} AppConfig */
@@ -19,7 +21,7 @@ let filesetPromise = null;
  * @param {HTMLCanvasElement | null} glCanvas  Our canvas, so its webglcontextlost is observable (B3).
  */
 function create(inf, fileset, delegate, glCanvas) {
-  return HandLandmarker.createFromOptions(fileset, {
+  return GestureRecognizer.createFromOptions(fileset, {
     baseOptions: { modelAssetPath: inf.modelAssetPath, delegate },
     runningMode: 'VIDEO',
     numHands: inf.numHands,
@@ -70,7 +72,7 @@ function releaseCanvas(canvas) {
 }
 
 /**
- * Warm-up: the first detectForVideo compiles shaders / allocates, and is much slower than the rest.
+ * Warm-up: the first recognizeForVideo compiles shaders / allocates, and is much slower than the rest.
  * Run it on a blank canvas before the camera starts so the user never sees that stall.
  * Uses timestamps 1 and 2: every real frame timestamp (performance.now domain, after page load) is larger.
  * @param {any} landmarker
@@ -86,10 +88,10 @@ function warmUp(landmarker) {
     g.fillRect(0, 0, 256, 256);
   }
   let t0 = performance.now();
-  landmarker.detectForVideo(c, 1);
+  landmarker.recognizeForVideo(c, 1);
   const firstMs = performance.now() - t0;
   t0 = performance.now();
-  landmarker.detectForVideo(c, 2);
+  landmarker.recognizeForVideo(c, 2);
   const secondMs = performance.now() - t0;
   return { firstMs, secondMs };
 }
@@ -165,7 +167,7 @@ export async function createInferenceEngine(cfg, opts = {}) {
     async detect(source, timestampMs) {
       if (closed) throw new Error('inference engine closed');
       const t0 = performance.now();
-      const result = landmarker.detectForVideo(/** @type {any} */ (source), timestampMs);
+      const result = landmarker.recognizeForVideo(/** @type {any} */ (source), timestampMs);
       const inferenceMs = performance.now() - t0;
       const { detections, rejected } = normalizeResult(result, handednessCfg, validationCfg);
       return { timestampMs, inferenceMs, detections, rejected };

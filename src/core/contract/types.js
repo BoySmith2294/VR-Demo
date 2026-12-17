@@ -47,6 +47,7 @@
  *   landmarks: Point3[],
  *   rawLandmarks: Point3[],
  *   worldLandmarks: Point3[] | null,
+ *   gesture?: {name: string, score: number} | null,
  *   wrist: Point3,
  *   palmCenter: Point3,
  *   velocity: Point3,
@@ -161,6 +162,8 @@
  * @property {number} handednessScore  Category.score of the top handedness category, 0..1 (0 if missing).
  * @property {Point3} wrist  landmarks[0].
  * @property {Point3} palmCenter  computePalmCenter(landmarks).
+ * @property {{name: string, score: number} | null} [gesture]  Top pose of MediaPipe's pretrained gesture classifier
+ *   (None, Closed_Fist, Open_Palm, Pointing_Up, Thumb_Down, Thumb_Up, Victory, ILoveYou), score 0..1; null if none.
  */
 
 /**

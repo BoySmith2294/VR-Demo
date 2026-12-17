@@ -46,6 +46,9 @@ export const COMMAND_GESTURES = Object.freeze({
    *  (docs/qa/evidence/m30-plug-stability: 45-60 false drops a minute with one flicker every 40 frames). */
   releaseFrames: 2,
   cooldownMs: 120,
+  /** MediaPipe's pretrained gesture classifier decides fist / open palm / neither when it is at least this sure
+   *  (its Closed_Fist, Open_Palm, other poses). Pinch stays with the rules: the classifier has no pinch. */
+  modelMinScore: 0.6,
   /** The camera may miss a hand this long without a running gesture ending (nothing can start meanwhile). It is drawn on
    *  its last points meanwhile (getSeenFrame). */
   bridgeMs: 200,
@@ -113,8 +116,21 @@ export function createCommandGestures() {
   const C = COMMAND_GESTURES;
   let pinch = pinchLimits(null);
 
-  /** @param {ReturnType<typeof commandFeatures>} f @param {string | null | undefined} prev */
+  /** The rules, then the pretrained classifier's say on fist and open palm.
+   *  @param {ReturnType<typeof commandFeatures> & {model?: {name: string, score: number} | null}} f @param {string | null | undefined} prev */
   function pose(f, prev) {
+    const rule = rulePose(f, prev);
+    const g = f.model && f.model.score >= C.modelMinScore ? f.model.name : 'None';
+    // A pinch (and a held one, which carries things) is the rules': the classifier has no pinch and calls many a
+    // pinch with curled fingers a fist. 'None' = the classifier does not know: the rules decide.
+    if (rule === 'pinch' || g === 'None' || !Number.isFinite(f.pinchRatio)) return rule;
+    if (g === 'Closed_Fist') return 'fist';
+    if (g === 'Open_Palm') return 'open_palm';
+    return 'none'; // Pointing_Up, Thumb_Up, Thumb_Down, Victory, ILoveYou: not a command pose
+  }
+
+  /** @param {ReturnType<typeof commandFeatures>} f @param {string | null | undefined} prev */
+  function rulePose(f, prev) {
     if (!Number.isFinite(f.pinchRatio)) return 'none';
     const straight = f.extended.slice(1).filter(Boolean).length;
     if (prev === 'fist' ? straight <= 1 && f.indexCurl < C.fistExitIndexMax : straight === 0 && (prev === 'pinch' && f.pinchRatio < pinch.exit ? pinchBecameFist(f) : isFist(f))) return 'fist';
@@ -125,12 +141,18 @@ export function createCommandGestures() {
   /** Unfiltered points of the hands of this frame, by their filtered ones (the engine hands over only those).
    *  @type {Map<unknown, any>} */
   const rawOf = new Map();
+  /** The pretrained classifier's pose of the hands of this frame, by their filtered points. @type {Map<unknown, any>} */
+  const modelOf = new Map();
   /** The filter settles so slowly on the last bit of a closing pinch that a quick one (0.25 s at 15 fps) was over
    *  before it read as closed. So the pinch counts the smaller distance: closed as soon as the camera saw it,
    *  open only when both agree, so one shaky frame does not drop what a held pinch carries.
    *  ขั้น 31: when the tracker held a jump of the shape back (SHAPE_SPIKE), the camera's points are the pose: the
    *  gestures do not wait for that frame (releaseFrames already keeps one misread frame from ending a gesture). */
   function features(/** @type {any} */ landmarks, /** @type {any} */ opts) {
+    return { ...ruleFeatures(landmarks, opts), model: modelOf.get(landmarks) ?? null };
+  }
+
+  function ruleFeatures(/** @type {any} */ landmarks, /** @type {any} */ opts) {
     const raw = rawOf.get(landmarks);
     if (raw?.length === 21 && landmarks.length === 21 && shapeJump(landmarks, raw) > SHAPE_SPIKE) return commandFeatures(raw, opts);
     const f = commandFeatures(landmarks, opts);
@@ -149,7 +171,11 @@ export function createCommandGestures() {
     /** @param {TrackingFrame} frame */
     update(frame) {
       rawOf.clear();
-      for (const h of [frame.left, frame.right]) rawOf.set(h.landmarks, h.rawLandmarks);
+      modelOf.clear();
+      for (const h of [frame.left, frame.right]) {
+        rawOf.set(h.landmarks, h.rawLandmarks);
+        modelOf.set(h.landmarks, h.isObserved ? h.gesture : null);
+      }
       const was = pointing;
       pointing = { Left: false, Right: false };
       seen = { ...frame, left: bridge(frame.left, frame.timestampMs), right: bridge(frame.right, frame.timestampMs) };

@@ -2,7 +2,7 @@
 // camera → scheduler → mediapipe(normalize + validateLandmarks) → tracker(association + plausibility
 // + filter + state) → metrics → output → adapters/ui.
 // Runtime assets are local only: contract defaults inference.wasmBasePath '/wasm' and
-// modelAssetPath '/models/hand_landmarker.task' (public/ of this app). No CDN.
+// modelAssetPath '/models/gesture_recognizer.task' (public/ of this app). No CDN.
 // Camera frames stay in this page: nothing is uploaded or stored.
 
 import './ui/styles.css';
@@ -188,6 +188,11 @@ const vr = createVrController({
 });
 /** Gesture engine of the commands (ขั้น 24). It runs during calibration too, on the default limits. */
 let gesture = createCommandGestures();
+/** ?record=1: evaluation panel (hand seen %, pose read right %), loaded only then. @type {{push: (frame: any, active: any) => void} | null} */
+let evaluation = null;
+if (new URLSearchParams(location.search).get('record') === '1') {
+  void import('./ui/pose-recorder-panel.js').then((m) => (evaluation = m.mountPoseRecorder({ document, now: () => performance.now() })));
+}
 let gestureErrors = 0;
 let lastStatsUi = -Infinity;
 
@@ -210,6 +215,7 @@ function runGestures(frame) {
   vrScene.updateHands(gesture.getSeenFrame() ?? frame, gesture.getActive(), gesture.getPointing());
   showVisibleHands();
   vr.handle(frame, events, { confirmDelayMs: gesture.getMetrics().lastConfirmDelayMs ?? 0 });
+  evaluation?.push(frame, gesture.getActive());
   vr.watchAim(frame.timestampMs);
   if (DEBUG) {
     const now = performance.now();

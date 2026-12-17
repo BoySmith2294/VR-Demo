@@ -278,6 +278,15 @@ describe('normalize', () => {
     expect(r.rejected).toHaveLength(2);
   });
 
+  it('keeps the pretrained classifier\'s top pose per hand, null when there is none', () => {
+    const r = normalizeResult(
+      { landmarks: [handPoints(), handPoints()], handedness: [[{ categoryName: 'Left', score: 0.9 }], [{ categoryName: 'Right', score: 0.9 }]], gestures: [[{ categoryName: 'Closed_Fist', score: 0.83 }]] },
+      { invertReported: false }, v,
+    );
+    expect(r.detections[0].gesture).toEqual({ name: 'Closed_Fist', score: 0.83 });
+    expect(r.detections[1].gesture).toBe(null);
+  });
+
   it('empty or missing result gives no detections', () => {
     expect(normalizeResult(null, { invertReported: false }, v)).toEqual({ detections: [], rejected: [] });
   });

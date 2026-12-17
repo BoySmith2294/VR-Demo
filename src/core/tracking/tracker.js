@@ -51,6 +51,7 @@ import { nextHandState } from './state.js';
  * @property {ReadonlyArray<Point3>} landmarks  Filtered, frozen.
  * @property {ReadonlyArray<Point3>} rawLandmarks  Frozen copy of the detection.
  * @property {ReadonlyArray<Point3> | null} worldLandmarks
+ * @property {{name: string, score: number} | null} [gesture]  Pretrained classifier's pose of the last observation.
  * @property {Readonly<Point3>} palmCenter  Of filtered landmarks.
  * @property {Readonly<Point3>} velocity  Of filtered palmCenter, normalized units / s.
  * @property {number} lastSeenTimestamp
@@ -151,6 +152,7 @@ export function createHandTracker(cfg, deps) {
     t.palmCenter = palm;
     t.velocity = velocity;
     t.confidence = det.handednessScore;
+    t.gesture = det.gesture ?? null;
     t.lastSeenTimestamp = ts;
   }
 
@@ -282,6 +284,7 @@ export function createHandTracker(cfg, deps) {
         landmarks: t.landmarks,
         rawLandmarks: t.rawLandmarks,
         worldLandmarks: t.worldLandmarks,
+        gesture: observed ? t.gesture : null,
         wrist: t.landmarks[0],
         palmCenter: t.palmCenter,
         velocity: t.velocity,

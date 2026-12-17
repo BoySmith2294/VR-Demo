@@ -1,5 +1,6 @@
 // Copies the MediaPipe tasks-vision WASM fileset into public/wasm and downloads
-// hand_landmarker.task (float16) into public/models. Idempotent: rerunning it
+// Google's pretrained gesture_recognizer.task (float16, Apache-2.0) into public/models.
+// It holds the same hand landmark model as hand_landmarker.task plus a gesture classifier. Idempotent: rerunning it
 // only changes files that are missing or differ. Runs on `npm install`
 // (postinstall) and on `npm run setup-assets`.
 //
@@ -15,14 +16,15 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const WASM_DEST = join(ROOT, 'public', 'wasm');
-const MODEL_DEST = join(ROOT, 'public', 'models', 'hand_landmarker.task');
-// Pinned model: versioned path `float16/1/` (not `latest`). On 2026-12-11 it was
-// byte-identical to `latest` (GCS Last-Modified 2023-04-26). Changing the model
-// means changing all three values together, after testing the new file.
+const MODEL_DEST = join(ROOT, 'public', 'models', 'gesture_recognizer.task');
+// Pinned model: versioned path `float16/1/` (not `latest`). On 2026-12-17 it was
+// byte-identical to `latest` (same GCS md5, Last-Modified 2023-04-26) and to the
+// Hugging Face mirror litert-community/MediaPipe-GestureRecognizer (model card: apache-2.0).
+// Changing the model means changing all three values together, after testing the new file.
 const MODEL_URL =
-  'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task';
-const MODEL_SHA256 = 'fbc2a30080c3c557093b5ddfc334698132eb341044ccee322ccf8bcf3607cde1';
-const MODEL_BYTES = 7_819_105;
+  'https://storage.googleapis.com/mediapipe-models/gesture_recognizer/gesture_recognizer/float16/1/gesture_recognizer.task';
+const MODEL_SHA256 = '97952348cf6a6a4915c2ea1496b4b37ebabc50cbbf80571435643c455f2b0482';
+const MODEL_BYTES = 8_373_440;
 
 const log = (msg) => console.log(`[setup-assets] ${msg}`);
 

@@ -1,4 +1,4 @@
-// HandLandmarkerResult -> Detection[] (CONTRACT.md §1, §5). Pure, no MediaPipe import, so it is unit-testable.
+// GestureRecognizerResult (HandLandmarkerResult + gestures) -> Detection[] (CONTRACT.md §1, §5). Pure, no MediaPipe import, so it is unit-testable.
 // The only place that applies handedness.invertReported.
 
 import { computePalmCenter, HANDEDNESS, LANDMARK_COUNT } from '../core/contract/index.js';
@@ -39,7 +39,18 @@ function readHandedness(categories, invert) {
 }
 
 /**
- * @param {any} result  HandLandmarkerResult {landmarks, worldLandmarks, handedness}
+ * Top pose of the pretrained classifier for one hand, or null (HandLandmarker results have none).
+ * @param {any} categories  Category[] for one hand
+ * @returns {{name: string, score: number} | null}
+ */
+function readGesture(categories) {
+  const top = Array.isArray(categories) ? categories[0] : undefined;
+  if (typeof top?.categoryName !== 'string' || !Number.isFinite(top.score)) return null;
+  return { name: top.categoryName, score: Math.min(1, Math.max(0, top.score)) };
+}
+
+/**
+ * @param {any} result  GestureRecognizerResult {landmarks, worldLandmarks, handedness, gestures}
  * @param {{invertReported: boolean}} handednessCfg
  * @param {import('../core/contract/types.js').AppConfig['validation']} validationCfg
  * @returns {{detections: Detection[], rejected: RejectReason[]}}
@@ -66,6 +77,7 @@ export function normalizeResult(result, handednessCfg, validationCfg) {
       handednessScore,
       wrist: landmarks[0],
       palmCenter: computePalmCenter(landmarks),
+      gesture: readGesture(result.gestures?.[i]),
     });
   }
   return { detections, rejected };

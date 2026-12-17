@@ -20,13 +20,15 @@ export const DEFAULT_CONFIG = deepFreeze({
     // Platform layout: public/wasm/* and public/models/hand_landmarker.task, served locally, no CDN.
     // Absolute paths assume Vite base '/'. A non-root deploy must override both with BASE_URL + path.
     wasmBasePath: '/wasm', // passed to FilesetResolver.forVisionTasks()
-    modelAssetPath: '/models/hand_landmarker.task',
+    modelAssetPath: '/models/gesture_recognizer.task', // Google's pretrained GestureRecognizer: hand points + pose name
     delegate: 'GPU', // 'GPU' | 'CPU'
     allowCpuFallback: true,
     numHands: 2,
     minHandDetectionConfidence: 0.5, // MediaPipe default
-    minHandPresenceConfidence: 0.5, // MediaPipe default
-    minTrackingConfidence: 0.5, // MediaPipe default
+    // Lower than MediaPipe's 0.5: a blurred or tilted hand is kept instead of dropped and searched for again. A new
+    // hand still needs the detection score above; the owner gate and the tracker's checks still drop wrong points.
+    minHandPresenceConfidence: 0.3,
+    minTrackingConfidence: 0.3,
   },
   scheduler: {
     // Owner: Frontend. At most one inference in flight is a fixed rule, not config.

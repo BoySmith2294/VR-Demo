@@ -14,13 +14,13 @@ const h = vi.hoisted(() => ({
 
 vi.mock('@mediapipe/tasks-vision', () => ({
   FilesetResolver: { forVisionTasks: async () => ({}) },
-  HandLandmarker: {
+  GestureRecognizer: {
     async createFromOptions(_fileset, options) {
       if (h.failGpu && options.baseOptions.delegate === 'GPU') throw new Error('no GL for MediaPipe');
       const instance = {
         options,
         closed: false,
-        detectForVideo: () => ({ landmarks: [], worldLandmarks: [], handedness: [] }),
+        recognizeForVideo: () => ({ landmarks: [], worldLandmarks: [], handedness: [], gestures: [] }),
         async setOptions() {},
         close() {
           this.closed = true;

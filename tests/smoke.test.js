@@ -13,7 +13,7 @@ describe('scaffold smoke', () => {
 
   it('resolves the pinned runtime dependencies', async () => {
     const vision = await import('@mediapipe/tasks-vision');
-    expect(typeof vision.HandLandmarker).toBe('function');
+    expect(typeof vision.GestureRecognizer).toBe('function');
     const three = await import('three');
     expect(typeof three.WebGLRenderer).toBe('function');
   });
@@ -21,7 +21,7 @@ describe('scaffold smoke', () => {
   it('has local runtime assets (setup-assets ran)', () => {
     const wasm = readdirSync(at('public/wasm'));
     expect(wasm.some((f) => f.endsWith('.wasm'))).toBe(true);
-    const model = at('public/models/hand_landmarker.task');
+    const model = at('public/models/gesture_recognizer.task');
     expect(existsSync(model)).toBe(true);
     expect(statSync(model).size).toBeGreaterThan(1_000_000);
   });
