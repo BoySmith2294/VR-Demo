@@ -27,16 +27,19 @@ export const VIO_CONFIG = Object.freeze({
     maxDtS: 0.1, // a longer gap between motion events is not integrated across
   }),
   fusion: Object.freeze({
-    accelDeadZone: 0.18, // m/s^2: below this the phone is not accelerating (sensor noise)
+    accelDeadZone: 0.15, // m/s^2: more than this = the phone is being moved (it only opens the gate, never moves the eye)
+    holdMs: 350, // the gate stays open this long after the last push (or a confident moving flow)
     flowDeadZonePx: 0.25, // px per sample: below this the background did not move
     divDeadZone: 0.004, // scale change per sample below this = no forward/back motion
-    minConfidence: 0.3, // flow confidence needed to correct the velocity
-    visualGain: 8, // 1/s: how fast a confident flow pulls the velocity to what it saw
-    damping: 0.6, // 1/s: velocity always leaks a little (no infinite drift from a bias)
-    stillDamping: 14, // 1/s: zero-velocity update while the phone is still
-    stillMs: 180, // ms of no acceleration (and no flow, when there is flow) to count as still
-    driftMs: 1200, // ms without a confident flow while moving: IMU only, so slow down harder
-    driftDamping: 5, // 1/s
+    minConfidence: 0.3, // flow confidence needed to steer the velocity
+    sustainConfidence: 0.6, // flow confidence needed to keep the gate open on its own
+    turnGate: 0.5, // rad/s: turning faster than this, sideways flow is not used (only grow/shrink)
+    visualGain: 12, // 1/s: how fast a confident flow sets the velocity
+    maxSpeed: 1.2, // m/s: a hand-held phone does not go faster; a wild flow reading is capped here
+    damping: 1.0, // 1/s while moving with a fresh flow
+    lostDamping: 15, // 1/s while moving but the camera lost the background: stop soon instead of gliding on
+    lockMs: 150, // a flow older than this (2 missed samples) is not fresh
+    stopDamping: 30, // 1/s: the phone is still -> the eye stops at once
     minSpeed: 0.01, // m/s: slower than this is snapped to 0
     smoothing: Object.freeze({ minCutoff: 2.0, beta: 0.6, dCutoff: 1.0, maxGapMs: 300 }), // One Euro on the output
   }),

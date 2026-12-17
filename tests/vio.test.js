@@ -184,7 +184,8 @@ function drive(fusion, { seconds, acc = () => [0, 0, 0], rate = () => [0, 0, 0],
 }
 const FLOW = (tx = 0, ty = 0, d = 0, confidence = 0.9) => ({ ok: true, tx, ty, d, r: 0, confidence, inliers: 30, candidates: 60, masked: 0, vectors: [] });
 
-describe('fusion: dead zone, damping, drift, clamping', () => {
+describe('fusion: camera moves the eye, the sensor only gates it (no drift)', () => {
+  const PUSH = (t) => [0, 0, Math.sin(t / 60) * 0.6]; // a hand-held phone being carried: jiggly acceleration
   it('no IMU (desktop webcam): flow alone never moves the eye', () => {
     const fu = createVioFusion(CFG);
     let t = 0;
@@ -192,68 +193,82 @@ describe('fusion: dead zone, damping, drift, clamping', () => {
     expect(fu.getOffset()).toEqual([0, 0, 0]);
     expect(fu.get().state).toBe('no-imu');
   });
-  it('sensor noise inside the dead zone: the eye stays put and the state is still', () => {
+  it('THE FIELD BUG: an accelerometer bias with nothing seen does not move the eye at all (was 0.48 m in 10 s)', () => {
+    const fu = createVioFusion(CFG);
+    drive(fu, { seconds: 10, acc: () => [0.4, 0.1, -0.3] });
+    expect(fu.getOffset()).toEqual([0, 0, 0]);
+    const g = createVioFusion(CFG); // same bias, camera sees a still background
+    drive(g, { seconds: 10, acc: () => [0.4, 0.1, -0.3], flow: () => FLOW() });
+    expect(Math.hypot(...g.getOffset())).toBeLessThan(0.001);
+  });
+  it('phone held still, but the background moves (people walking by): the eye stays', () => {
     const fu = createVioFusion(CFG);
     let k = 0;
-    drive(fu, { seconds: 3, acc: () => [Math.sin(k++) * 0.1, Math.cos(k * 1.7) * 0.1, 0.05], flow: () => FLOW() });
-    expect(Math.hypot(...fu.getOffset())).toBeLessThan(0.001);
+    drive(fu, { seconds: 5, acc: () => [Math.sin(k++) * 0.08, 0.05, 0], flow: () => FLOW(-3, 1, 0.01, 0.9) });
+    expect(fu.getOffset()).toEqual([0, 0, 0]);
     expect(fu.get().state).toBe('still');
   });
-  it('push forward then stop (IMU): the eye moves forward, then the velocity decays to zero', () => {
+  it('carried sideways: background slides left -> eye moves right; stops when the phone stops', () => {
     const fu = createVioFusion(CFG);
-    // camera forward is -z: +1.5 m/s^2 toward -z for 0.4 s, then -1.5 for 0.4 s, then still
-    const t = drive(fu, { seconds: 0.8, acc: (t) => [0, 0, t < 400 ? -1.5 : 1.5] });
-    drive(fu, { seconds: 1.5, t0: t });
-    expect(fu.get().offset[2]).toBeLessThan(-0.05);
-    expect(Math.hypot(...fu.get().velocity)).toBeLessThan(0.01); // zero-velocity update
-    const z = fu.get().offset[2];
-    drive(fu, { seconds: 2, t0: t + 1500 });
-    close(fu.get().offset[2], z, 0.002); // and it stays
+    const t = drive(fu, { seconds: 1, acc: PUSH, flow: () => FLOW(-2, 0, 0) });
+    const x = fu.get().offset[0];
+    const xr = fu.get().raw[0];
+    // 2 px per 1/15 s at f=100 px and 1.5 m depth = 0.45 m/s for 1 s
+    expect(x).toBeGreaterThan(0.3);
+    expect(x).toBeLessThan(0.5);
+    expect(fu.get().state).toBe('moving');
+    drive(fu, { seconds: 2, t0: t, flow: () => FLOW() }); // put down: no push, background still
+    expect(fu.get().state).toBe('still');
+    close(fu.get().raw[0], fu.get().offset[0], 0.002);
+    expect(fu.get().raw[0] - xr).toBeLessThan(0.05); // hardly any glide after stopping
+    const after = fu.get().raw[0];
+    drive(fu, { seconds: 5, t0: t + 2000, flow: () => FLOW(-3, 0, 0) }); // still phone, moving scene: nothing
+    expect(fu.get().raw[0]).toBe(after);
   });
-  it('the IMU push is turned into the world by the current look (turned left 90deg: forward = -x)', () => {
+  it('a slow steady carry (hardly any acceleration) keeps going while the camera sees it', () => {
     const fu = createVioFusion(CFG);
-    drive(fu, { seconds: 0.6, acc: (t) => [0, 0, t < 300 ? -1.5 : 1.5], yaw: Math.PI / 2 });
-    expect(fu.get().offset[0]).toBeLessThan(-0.02);
+    let t = drive(fu, { seconds: 0.2, acc: () => [0.5, 0, 0], flow: () => FLOW(-1, 0, 0) }); // the start of the carry
+    t = drive(fu, { seconds: 2, t0: t, flow: () => FLOW(-1, 0, 0) }); // then no acceleration, flow goes on
+    expect(fu.get().raw[0]).toBeGreaterThan(0.35);
+  });
+  it('forward/backward: background grows = eye comes closer (-z); shrinks = goes back', () => {
+    const a = createVioFusion(CFG);
+    drive(a, { seconds: 1, acc: PUSH, flow: () => FLOW(0, 0, 0.01) });
+    expect(a.get().offset[2]).toBeLessThan(-0.1);
+    const b = createVioFusion(CFG);
+    drive(b, { seconds: 1, acc: PUSH, flow: () => FLOW(0, 0, -0.01) });
+    expect(b.get().offset[2]).toBeGreaterThan(0.1);
+  });
+  it('the move goes the way the look faces (turned left 90deg: forward = -x)', () => {
+    const fu = createVioFusion(CFG);
+    drive(fu, { seconds: 1, acc: PUSH, flow: () => FLOW(0, 0, 0.01), yaw: Math.PI / 2 });
+    expect(fu.get().offset[0]).toBeLessThan(-0.1);
     close(fu.get().offset[2], 0, 0.005);
   });
-  it('flow alone (phone at constant speed, accelerometer reads 0): background slides left = eye moves right', () => {
-    const fu = createVioFusion(CFG);
-    drive(fu, { seconds: 1, flow: () => FLOW(-2, 0, 0) });
-    expect(fu.get().offset[0]).toBeGreaterThan(0.05);
-    expect(fu.get().state).toBe('moving');
+  it('turning in place is not walking: compensated slow turns, and fast turns ignore sideways flow', () => {
+    const slow = createVioFusion(CFG);
+    const w = 0.3;
+    drive(slow, { seconds: 1.5, acc: PUSH, rate: () => [0, w, 0], flow: () => FLOW((100 * w) / 15, 0, 0) });
+    expect(Math.hypot(...slow.getOffset())).toBeLessThan(0.02);
+    // fast turn, and even with a gyro that disagrees with the picture (wrong axis), the eye does not slide
+    const fast = createVioFusion(CFG);
+    drive(fast, { seconds: 1.5, acc: PUSH, rate: () => [0, 0, 1.5], flow: () => FLOW(10, 0, 0) });
+    drive(fast, { seconds: 1.5, t0: 1500, acc: PUSH, rate: () => [0, 1.5, 0], flow: () => FLOW(-10, 3, 0) });
+    expect(Math.hypot(...fast.getOffset())).toBeLessThan(0.01);
   });
-  it('flow forward/backward: background grows = eye comes closer (-z); shrinks = goes back', () => {
-    const a = createVioFusion(CFG);
-    drive(a, { seconds: 1, flow: () => FLOW(0, 0, 0.01) });
-    expect(a.get().offset[2]).toBeLessThan(-0.05);
-    const b = createVioFusion(CFG);
-    drive(b, { seconds: 1, flow: () => FLOW(0, 0, -0.01) });
-    expect(b.get().offset[2]).toBeGreaterThan(0.05);
-  });
-  it('turning the phone in place is not walking: the flow that the gyro explains is taken out', () => {
+  it('camera loses the background while moving: the eye stops soon instead of gliding on', () => {
     const fu = createVioFusion(CFG);
-    const w = 0.6; // rad/s, turning left about the camera's y
-    // per flow sample (1/15 s) turning left by w/15 rad slides the background right by f * w/15 px
-    drive(fu, { seconds: 1.5, rate: () => [0, w, 0], flow: () => FLOW((100 * w) / 15, 0, 0) });
-    expect(Math.hypot(...fu.getOffset())).toBeLessThan(0.02);
-    // the same flow without the turn would have walked the eye a long way
-    const walk = createVioFusion(CFG);
-    drive(walk, { seconds: 1.5, flow: () => FLOW((100 * w) / 15, 0, 0) });
-    expect(Math.hypot(...walk.getOffset())).toBeGreaterThan(0.2);
+    const t = drive(fu, { seconds: 1, acc: PUSH, flow: () => FLOW(-2, 0, 0) });
+    const x = fu.get().raw[0];
+    drive(fu, { seconds: 2, t0: t, acc: PUSH, flow: () => FLOW(0, 0, 0, 0) }); // still shaking, nothing seen
+    expect(fu.get().state).toBe('drift');
+    expect(fu.get().raw[0] - x).toBeLessThan(0.1);
+    expect(Math.hypot(...fu.get().velocity)).toBeLessThan(0.02);
   });
-  it('flow below its dead zone does not creep', () => {
+  it('a wild flow reading is capped at maxSpeed', () => {
     const fu = createVioFusion(CFG);
-    drive(fu, { seconds: 3, flow: () => FLOW(0.15, -0.1, 0.002) });
-    expect(Math.hypot(...fu.getOffset())).toBeLessThan(0.001);
-  });
-  it('IMU bias with no flow lock (drift): it slows down instead of running away', () => {
-    const fu = createVioFusion(CFG);
-    drive(fu, { seconds: 10, acc: () => [0.4, 0, 0] }); // a constant bias above the dead zone, no camera
-    const s = fu.get();
-    expect(s.state).toBe('drift');
-    expect(Math.hypot(...s.velocity)).toBeLessThan(0.4 / (CFG.fusion.damping + CFG.fusion.driftDamping) + 0.01);
-    expect(Math.hypot(s.offset[0], s.offset[2])).toBeLessThanOrEqual(B.radius + 1e-6);
-    expect(s.offset[0]).toBeGreaterThan(0.05); // a gentle push (just over the dead zone) still moves the eye
+    drive(fu, { seconds: 1, acc: PUSH, flow: () => FLOW(-60, 0, 0) });
+    expect(fu.get().raw[0]).toBeLessThan(CFG.fusion.maxSpeed * 1.0 + 0.01);
   });
   it('bounds: carried far away it slows down near the edge and never passes the radius', () => {
     const fu = createVioFusion(CFG, {
@@ -262,20 +277,20 @@ describe('fusion: dead zone, damping, drift, clamping', () => {
         return [p[0] - B.home[0], p[1] - B.home[1], p[2] - B.home[2]];
       },
     });
-    drive(fu, { seconds: 20, flow: () => FLOW(-4, 0, 0) });
+    drive(fu, { seconds: 20, acc: PUSH, flow: () => FLOW(-4, 0, 0) });
     const r = Math.hypot(fu.get().raw[0], fu.get().raw[2]);
     expect(r).toBeLessThanOrEqual(B.radius + 1e-6);
     expect(r).toBeGreaterThan(B.radius * (1 - B.softZone));
   });
   it('the floor clamp stops a downward move', () => {
     const fu = createVioFusion(CFG, { clamp: (o) => [o[0], Math.max(o[1], B.minEye - B.home[1]), o[2]] });
-    drive(fu, { seconds: 5, flow: () => FLOW(0, -4, 0) }); // background slides up = camera goes down
+    drive(fu, { seconds: 5, acc: PUSH, flow: () => FLOW(0, -4, 0) }); // background slides up = camera goes down
     close(fu.get().raw[1], B.minEye - B.home[1], 1e-9);
-    close(fu.getOffset()[1], B.minEye - B.home[1], 1e-3); // the smoothed output settles there too
+    close(fu.getOffset()[1], B.minEye - B.home[1], 1e-3);
   });
   it('reset brings the eye home and forgets the motion', () => {
     const fu = createVioFusion(CFG);
-    drive(fu, { seconds: 1, flow: () => FLOW(-2, 0, 0.01) });
+    drive(fu, { seconds: 1, acc: PUSH, flow: () => FLOW(-2, 0, 0.01) });
     expect(Math.hypot(...fu.getOffset())).toBeGreaterThan(0.05);
     fu.reset();
     expect(fu.getOffset()).toEqual([0, 0, 0]);

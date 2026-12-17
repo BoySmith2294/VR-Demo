@@ -25,7 +25,7 @@ export function createVioDebug(parent, vio) {
       `VIO ${st.state}${st.imu ? '' : ' (ไม่มีเซนเซอร์)'}`,
       `XYZ ${st.offset.map(f2).join(' ')} m`,
       `acc ${st.accel.map(f2).join(' ')} m/s²`,
-      vis ? `flow ${vis.ok ? 'lock' : '----'} conf ${vis.confidence.toFixed(2)} rot ${vis.rotPx.map(f2).join(' ')}px` : 'flow -',
+      vis ? `flow ${vis.ok ? 'lock' : '----'}${vis.used ? ' used' : ''}${vis.turning ? ' turn' : ''} conf ${vis.confidence.toFixed(2)} rot ${vis.rotPx.map(f2).join(' ')}px` : 'flow -',
       lf ? `in ${lf.flow.inliers}/${lf.flow.vectors.length} mask ${lf.flow.masked}/${lf.flow.candidates} d ${lf.flow.d.toFixed(4)}` : '',
     ].join('\n');
     if (!ctx || !lf) return;

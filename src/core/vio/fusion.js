@@ -1,17 +1,22 @@
 // Fuse the phone's motion sensor with the background optical flow into a camera offset from home (metres, world).
-//   IMU (60+ Hz): acceleration -> velocity -> position. Fast, but it drifts within seconds on its own.
-//   Flow (~15 Hz): how the background moved -> velocity, minus what the phone's turning explains (gyro).
-//   Slow, scale is a guess (one camera cannot know the depth), but it does not drift: it pulls the velocity.
-// Drift control: dead zones on both, zero-velocity update when the phone is still, a constant small leak,
-// harder damping when only the IMU is left, a soft edge near the bounds, and a clamp from the caller (floor,
-// objects). No IMU at all (desktop webcam: it stands still) = the eye stays home.
+//
+// Camera first, sensor as a gate (v2, after the first phone test drifted away):
+//   - Position moves ONLY by what the camera sees (background flow -> velocity). Accelerometer readings are never
+//     integrated into position: a sensor bias of a few cm/s^2 integrated twice runs away within seconds.
+//   - The accelerometer only says WHETHER the phone is moving. A still phone (no acceleration for holdMs) stops the
+//     eye at once, whatever the flow says (people walking behind, a hand that was not masked, flicker).
+//   - Flow can keep a move going (a slow steady carry hardly accelerates) but can never start one.
+//   - Turning: the gyro takes out the flow a turn explains; while turning fast, sideways flow is not used at all
+//     (only the grow/shrink, which a turn does not cause), so looking around never walks the eye.
+//   - No fresh confident flow while moving: the velocity dies quickly instead of gliding on.
+// No IMU at all (desktop webcam: it stands still) = the eye stays home.
 // Pure: no DOM, time comes in with each call.
 
 import { OneEuroFilter } from '../filter/index.js';
 import { cameraToWorld } from './imu.js';
 
 /** @typedef {[number, number, number]} Vec3 */
-/** @typedef {'off'|'no-imu'|'still'|'moving'|'drift'} VioState */
+/** @typedef {'off'|'no-imu'|'still'|'moving'|'drift'} VioState  drift = moving, but the camera lost the background */
 /** @typedef {import('./flow.js').FlowResult} FlowResult */
 
 /**
@@ -23,28 +28,20 @@ export function createVioFusion(cfg, opts = {}) {
   const clamp = opts.clamp ?? ((/** @type {Vec3} */ o) => o);
   /** @type {Vec3} */ let pos = [0, 0, 0];
   /** @type {Vec3} */ let vel = [0, 0, 0];
-  /** @type {Vec3} */ let accWorld = [0, 0, 0];
+  /** linear acceleration, world (shown in ?debug=1 only; not integrated) @type {Vec3} */
+  let accWorld = [0, 0, 0];
   /** gyro rotation since the last flow sample, camera axes, rad @type {Vec3} */
   let turned = [0, 0, 0];
   let lastImuT = /** @type {number | null} */ (null);
   let imuSeen = false;
-  let quietSince = /** @type {number | null} */ (null); // no acceleration since
-  let flowStill = true; // the last confident flow saw no motion
-  let lastLockT = -Infinity; // last confident flow
-  let moveT = -Infinity; // when the phone last started to accelerate after being quiet
+  let activeUntil = -Infinity; // the phone counts as moving until then
+  let lastLockT = -Infinity; // last confident flow while moving
   let lastFlowT = /** @type {number | null} */ (null);
   /** @type {VioState} */ let state = 'off';
-  /** @type {{t: number, vCam: Vec3, confidence: number, rotPx: [number, number], ok: boolean} | null} */
+  /** @type {{t: number, vCam: Vec3, confidence: number, rotPx: [number, number], ok: boolean, used: boolean, turning: boolean} | null} */
   let lastVisual = null;
   const smooth = [0, 1, 2].map(() => new OneEuroFilter(F.smoothing));
   /** @type {Vec3} */ let out = [0, 0, 0];
-
-  const dead = (/** @type {Vec3} */ v, /** @type {number} */ dz) => {
-    const n = Math.hypot(v[0], v[1], v[2]);
-    if (n <= dz) return /** @type {Vec3} */ ([0, 0, 0]);
-    const k = (n - dz) / n; // continuous at the edge of the dead zone
-    return /** @type {Vec3} */ ([v[0] * k, v[1] * k, v[2] * k]);
-  };
 
   /** Outward speed fades to 0 over the last softZone of the radius (gentle edge). */
   function softEdge() {
@@ -61,21 +58,20 @@ export function createVioFusion(cfg, opts = {}) {
     vel[2] -= outward * (1 - keep) * nz;
   }
 
-  function integrate(/** @type {number} */ dt, /** @type {number} */ t) {
-    const still = quietSince !== null && t - quietSince >= F.stillMs && (flowStill || t - lastLockT > F.driftMs);
-    const drifting = !still && t - Math.max(lastLockT, moveT) > F.driftMs; // moving on the IMU alone for a while
-    const damp = F.damping + (still ? F.stillDamping : 0) + (drifting ? F.driftDamping : 0);
+  function step(/** @type {number} */ dt, /** @type {number} */ t) {
+    const moving = t <= activeUntil;
+    const locked = t - lastLockT <= F.lockMs;
+    const damp = !moving ? F.stopDamping : !locked ? F.lostDamping : F.damping;
     const k = Math.exp(-damp * dt);
-    for (let i = 0; i < 3; i++) vel[i] = (vel[i] + accWorld[i] * dt) * k;
-    const pushing = accWorld[0] || accWorld[1] || accWorld[2];
-    if (!pushing && Math.hypot(vel[0], vel[1], vel[2]) < F.minSpeed) vel = [0, 0, 0]; // not while it is speeding up
+    for (let i = 0; i < 3; i++) vel[i] *= k;
+    if (Math.hypot(vel[0], vel[1], vel[2]) < F.minSpeed) vel = [0, 0, 0];
     softEdge();
     /** @type {Vec3} */
     const want = [pos[0] + vel[0] * dt, pos[1] + vel[1] * dt, pos[2] + vel[2] * dt];
     const got = clamp(want);
     for (let i = 0; i < 3; i++) if (Math.abs(got[i] - want[i]) > 1e-9) vel[i] = 0; // stopped by the floor/an object
     pos = got;
-    state = still ? 'still' : drifting ? 'drift' : 'moving';
+    state = !moving ? 'still' : locked ? 'moving' : 'drift';
     out = /** @type {Vec3} */ (pos.map((p, i) => smooth[i].filter(p, t)));
   }
 
@@ -91,14 +87,9 @@ export function createVioFusion(cfg, opts = {}) {
       const dt = lastImuT === null ? 0 : Math.min(cfg.imu.maxDtS, Math.max(0, (s.t - lastImuT) / 1000));
       lastImuT = s.t;
       if (s.rate) for (let i = 0; i < 3; i++) turned[i] += s.rate[i] * dt;
-      const a = dead(s.acc, F.accelDeadZone);
-      if (a[0] || a[1] || a[2]) {
-        if (quietSince !== null || moveT === -Infinity) moveT = s.t; // starts moving
-        quietSince = null;
-      }
-      else if (quietSince === null) quietSince = s.t;
-      accWorld = cameraToWorld(a, s.yaw, s.pitch);
-      if (dt > 0) integrate(dt, s.t);
+      if (Math.hypot(s.acc[0], s.acc[1], s.acc[2]) > F.accelDeadZone) activeUntil = Math.max(activeUntil, s.t + F.holdMs);
+      accWorld = cameraToWorld(s.acc, s.yaw, s.pitch);
+      if (dt > 0) step(dt, s.t);
     },
     /**
      * One flow sample (between the previous and this camera frame).
@@ -118,22 +109,31 @@ export function createVioFusion(cfg, opts = {}) {
       const Z = cfg.sceneDepthM;
       // what turning alone does to the picture: turn left (+y) -> background slides right; tilt up (+x) -> down
       const rotPx = /** @type {[number, number]} */ ([f * rot[1], f * rot[0]]);
+      const turning = Math.hypot(rot[0], rot[1], rot[2]) / dt > F.turnGate; // any turn, roll included
       const ok = s.flow.ok && s.flow.confidence >= F.minConfidence;
+      const moving = s.t <= activeUntil;
       /** @type {Vec3} */ let vCam = [0, 0, 0];
+      let used = false;
       if (ok) {
         const tx = s.flow.tx - rotPx[0];
         const ty = s.flow.ty - rotPx[1];
-        const lat = Math.hypot(tx, ty) <= F.flowDeadZonePx ? 0 : 1;
+        const lat = turning || Math.hypot(tx, ty) <= F.flowDeadZonePx ? 0 : 1;
         const d = Math.abs(s.flow.d) <= F.divDeadZone ? 0 : s.flow.d;
         // camera right -> background left (u < 0); camera up -> background down (v > 0); closer -> it grows (d > 0)
         vCam = [(lat * -tx * Z) / f / dt, (lat * ty * Z) / f / dt, (-d * Z) / dt];
-        flowStill = !lat && !d;
-        lastLockT = s.t;
-        const vW = cameraToWorld(vCam, s.yaw, s.pitch);
-        const k = 1 - Math.exp(-F.visualGain * s.flow.confidence * dt);
-        for (let i = 0; i < 3; i++) vel[i] += (vW[i] - vel[i]) * k;
+        const sp = Math.hypot(vCam[0], vCam[1], vCam[2]);
+        if (sp > F.maxSpeed) vCam = /** @type {Vec3} */ (vCam.map((v) => (v * F.maxSpeed) / sp));
+        if (moving) {
+          used = true;
+          lastLockT = s.t;
+          // the camera sees the move go on: keep the gate open (a steady carry hardly accelerates). Never opens it.
+          if (sp > 0 && s.flow.confidence >= F.sustainConfidence) activeUntil = Math.max(activeUntil, s.t + F.holdMs);
+          const vW = cameraToWorld(vCam, s.yaw, s.pitch);
+          const k = 1 - Math.exp(-F.visualGain * s.flow.confidence * dt);
+          for (let i = 0; i < 3; i++) vel[i] += (vW[i] - vel[i]) * k;
+        }
       }
-      lastVisual = { t: s.t, vCam, confidence: s.flow.confidence, rotPx, ok };
+      lastVisual = { t: s.t, vCam, confidence: s.flow.confidence, rotPx, ok, used, turning };
     },
     /** Back home, everything forgotten (session start/reset, recenter). */
     reset() {
@@ -144,10 +144,8 @@ export function createVioFusion(cfg, opts = {}) {
       out = [0, 0, 0];
       lastImuT = null;
       lastFlowT = null;
-      quietSince = null;
-      flowStill = true;
+      activeUntil = -Infinity;
       lastLockT = -Infinity;
-      moveT = -Infinity;
       lastVisual = null;
       for (const s of smooth) s.reset();
       state = imuSeen ? 'still' : 'off';
