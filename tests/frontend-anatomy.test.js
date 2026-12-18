@@ -11,7 +11,7 @@ import { createVrScene, rayAnchorOf, LEVEL_DIST } from '../src/adapters/vr-scene
 import { createAnatomyStage, DRAG_DEADZONE, STAGE } from '../src/adapters/anatomy-stage.js';
 import { createAnatomyGame, GROUPS, MAX_TRIES, QUIZ_LEN, QUIZ_MIN_SIZE, MODEL_CREDIT } from '../src/ui/anatomy-game.js';
 import { createAnatomyLevel } from '../src/ui/anatomy-level.js';
-import { createVrController, PINCH_HOLD_MS } from '../src/ui/vr-controller.js';
+import { createVrController, POKE_MS } from '../src/ui/vr-controller.js';
 import { createGestureEngine, deriveConfig, DEFAULT_GESTURE_CONFIG } from '../src/core/gesture/index.js';
 import { makeFrame, makeHand, makeHandOutput } from './fixtures/synthetic-hand.js';
 
@@ -396,20 +396,31 @@ describe('level + controller', () => {
       },
       seed: 5,
     });
-    const c = createVrController({ scene: w.s, startOpen: true, onRecenter: () => {}, level, onCue: (x) => cues.push(x) });
+    let pointing = false;
+    // the hand is drawn open; for a click the test says it points (the scene's pointAt then = its hover)
+    const scene = { ...w.s, pointAt: (/** @type {'Left'|'Right'} */ slot) => (pointing ? w.s.hoverOf(slot) : null) };
+    const c = createVrController({ scene, startOpen: true, onRecenter: () => {}, level, onCue: (x) => cues.push(x) });
     let ts = 5000;
     const ev = (name, phase) => ({ name, phase, hand: 'Right', trackId: 1 });
     const step = (ms, events) => c.handle({ timestampMs: (ts += ms), left: { isObserved: true, trackId: 2 }, right: { isObserved: true, trackId: 1 } }, events);
     const fire = (...events) => step(33, events);
     const end = (/** @type {'Left'|'Right'} */ hand = 'Right') => fire({ name: 'pinch', phase: 'end', hand, trackId: hand === 'Left' ? 2 : 1 });
-    /** Close the fingers and open them at once. */
-    const tap = () => [...fire(ev('pinch', 'start')), ...end()];
-    /** Close the fingers and keep them closed until end(). */
-    const hold = (/** @type {'Left'|'Right'} */ hand = 'Right') => [...fire({ name: 'pinch', phase: 'start', hand, trackId: hand === 'Left' ? 2 : 1 }), ...step(PINCH_HOLD_MS, [])];
+    /** Point at what the hand is on and hold it there for POKE_MS: a click. */
+    const tap = () => {
+      pointing = false;
+      step(200, []); // away first, so the same thing can be clicked again
+      pointing = true;
+      step(33, []);
+      const got = step(POKE_MS, []);
+      pointing = false;
+      return got;
+    };
+    /** Close the fingers (grabs at once) and keep them closed until end(). */
+    const hold = (/** @type {'Left'|'Right'} */ hand = 'Right') => fire({ name: 'pinch', phase: 'start', hand, trackId: hand === 'Left' ? 2 : 1 });
     const menuAim = (id) => w.aim(/** @type {any} */ (w.s.getMenu().items.find((i) => i.id === id)).world);
     const enter = async () => {
       menuAim('anatomy');
-      fire(ev('pinch', 'start'));
+      tap();
       await new Promise((r) => setTimeout(r, 0));
     };
     return { ...w, level, c, cues, fire, ev, tap, hold, end, menuAim, enter, loads: () => loads };
@@ -419,7 +430,7 @@ describe('level + controller', () => {
     const t = await setup();
     expect(t.s.getMenu().items.map((i) => i.id)).toEqual(['recenter', 'relayout', 'sound', 'anatomy', 'close']);
     expect(t.menuAim('anatomy')).toEqual({ kind: 'menu', id: 'anatomy' });
-    t.fire(t.ev('pinch', 'start'));
+    t.tap();
     await Promise.resolve();
     await Promise.resolve();
     expect(t.level.isActive()).toBe(true);
@@ -537,7 +548,7 @@ describe('level + controller', () => {
     const [sx, sy, sz] = /** @type {number[]} */ (t.stage.boneWorld('frontal_bone'));
     const gap = [sx + 0.17, sy, sz]; // beside the head
     expect(t.aim(gap)).toEqual({ kind: 'model', id: 'model' });
-    expect(t.tap()).toMatchObject([{ kind: 'miss' }]);
+    expect(t.tap()).toEqual([]); // pointing at the gap clicks nothing
     t.aim(gap);
     expect(t.hold()).toMatchObject([{ kind: 'grab', text: expect.stringContaining('จับโมเดลแล้ว') }]);
     t.put({ x: t.at().x, y: t.at().y + 0.1 }, 'pinch');
@@ -547,24 +558,14 @@ describe('level + controller', () => {
     t.stage.resetModel();
     // the sides stay free for turning
     expect(t.aim([1, 1.2, -LEVEL_DIST])).toBe(null);
-    // closing the fingers pushed the ray off a thin bone into the gap: the bone still counts
-    t.aim(/** @type {any} */ (t.stage.boneWorld('femur_l')));
-    t.c.watchAim(50000);
-    t.aim(gap);
-    t.c.watchAim(50033);
-    const seen = { isObserved: true, trackId: 1 };
-    t.c.handle({ timestampMs: 50066, left: seen, right: seen }, [t.ev('pinch', 'start')]);
-    t.c.handle({ timestampMs: 50099, left: seen, right: seen }, [t.ev('pinch', 'end')]);
-    expect(t.level.getState().selected).toBe('femur_l');
   });
 
   it('split button: pulls bones apart, a pinch held on a bone takes that bone and shows its card, the other hand turns it; the button puts it back', async () => {
     const t = await setup();
     await t.enter();
     t.menuAim('anat_split');
-    expect(t.fire(t.ev('pinch', 'start'))[0].text).toContain('แยกส่วนแล้ว');
+    expect(t.tap()[0].text).toContain('แยกส่วนแล้ว');
     expect(t.s.getMenu().items.find((i) => i.id === 'anat_split')?.label).toBe('ประกอบกลับ');
-    t.fire(t.ev('pinch', 'end'));
     t.wait(STAGE.splitMs + 1);
     expect(t.aim(/** @type {any} */ (t.stage.boneWorld('femur_r')))).toEqual({ kind: 'bone', id: 'femur_r' });
     expect(t.hold()).toMatchObject([{ kind: 'grab', text: 'ดึงออกมา: Femur.r' }]);
@@ -580,13 +581,12 @@ describe('level + controller', () => {
     t.put(t.at(), 'open', null);
     expect(t.stage.getHandling()).toMatchObject({ pulled: ['femur_r'], holds: { Right: null } });
     t.menuAim('anat_split');
-    t.fire(t.ev('pinch', 'start'));
+    t.tap();
     t.wait(STAGE.splitMs + 1);
     expect(t.stage.getHandling()).toMatchObject({ split: false, pulled: [] });
     // leaving and coming back starts whole
-    t.fire(t.ev('pinch', 'end'));
     t.menuAim('anat_split');
-    t.fire(t.ev('pinch', 'start'));
+    t.tap();
     t.level.exit();
     await t.level.enter();
     expect(t.stage.getHandling()).toMatchObject({ split: false, pulled: [], position: [0, 0, 0], scale: 1 });
@@ -608,7 +608,7 @@ describe('level + controller', () => {
     const t = await setup();
     await t.enter();
     expect(t.menuAim('anat_quiz')).toEqual({ kind: 'menu', id: 'anat_quiz' });
-    t.fire(t.ev('pinch', 'start'));
+    t.tap();
     const asked = /** @type {string} */ (t.level.getState().quiz?.asked);
     expect(asked).toBeTruthy();
     expect(t.s.getMenu().items.find((i) => i.id === 'anat_quiz')?.label).toBe('เลิกเล่น หาให้เจอ');
@@ -634,7 +634,7 @@ describe('level + controller', () => {
     expect(t.stage.getPanelText()[0]).toBe(`หาให้เจอ  ข้อ 2/${QUIZ_LEN}   คะแนน 1`);
     // group button: shows one group, stops the round
     t.menuAim('anat_group');
-    t.fire(t.ev('pinch', 'start'));
+    t.tap();
     expect(t.level.getState()).toMatchObject({ group: 'skull', quiz: null });
     // reset angle
     t.stage.beginDrag('Right');
@@ -643,11 +643,11 @@ describe('level + controller', () => {
     t.stage.endDrag('Right');
     expect(t.stage.getYaw()).not.toBe(0);
     t.menuAim('anat_reset');
-    t.fire(t.ev('pinch', 'start'));
+    t.tap();
     expect(t.stage.getYaw()).toBe(0);
     // exit: boxes and the normal buttons are back
     t.menuAim('anat_exit');
-    t.fire(t.ev('pinch', 'start'));
+    t.tap();
     expect(t.level.isActive()).toBe(false);
     expect(t.s.getLevel()).toBe(null);
     expect(t.s.getMenu().items.map((i) => i.id)).toEqual(['recenter', 'relayout', 'sound', 'anatomy', 'close']);
@@ -658,10 +658,12 @@ describe('level + controller', () => {
     const cues = [];
     let n = 0;
     const level = createAnatomyLevel({ scene: s, load: () => (++n === 1 ? Promise.reject(new Error('net')) : Promise.resolve(/** @type {any} */ ({ bones: [], setShown() {}, setSelected() {}, setPanel() {}, resetModel() {}, setSplit() {}, root: new THREE.Group(), setPortrait() {}, pick: () => null, update() {}, tick: () => false }))) });
-    const c = createVrController({ scene: /** @type {any} */ ({ hoverOf: () => ({ kind: 'menu', id: 'anatomy' }), setMenu() {}, shoot: () => false, grab: () => false, release: () => false, relayout() {} }), startOpen: true, level, onCue: (x) => cues.push(x) });
+    const on = () => ({ kind: 'menu', id: 'anatomy' });
+    const c = createVrController({ scene: /** @type {any} */ ({ hoverOf: on, pointAt: on, setMenu() {}, shoot: () => false, grab: () => false, release: () => false, relayout() {} }), startOpen: true, level, onCue: (x) => cues.push(x) });
     const orig = console.error;
     console.error = () => {};
-    c.handle({ timestampMs: 1, left: {}, right: { isObserved: true } }, [{ name: 'pinch', phase: 'start', hand: 'Right', trackId: 1 }]);
+    c.handle({ timestampMs: 1, left: {}, right: { isObserved: true } }, []);
+    c.handle({ timestampMs: 1 + POKE_MS, left: {}, right: { isObserved: true } }, []);
     await new Promise((r) => setTimeout(r, 0));
     console.error = orig;
     expect(cues.at(-1)).toMatchObject({ kind: 'miss', text: 'โหลดด่านไม่สำเร็จ ลองใหม่อีกครั้ง' });

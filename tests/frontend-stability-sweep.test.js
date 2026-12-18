@@ -64,7 +64,7 @@ describe('a shaky camera hand', () => {
     expect(a.anatomyTwoHandFramesDropped).toBe(0);
   }, 60000);
 
-  it('quick pinches all shoot, and each visit of the finger to a button presses it once', async () => {
+  it('pointing and holding at a box always shoots it, and each visit of the finger to a button presses it once', async () => {
     expect((await sTap(1)).tapsLanded).toBe(10);
     expect((await sPoke(1)).pokePresses).toBe(5);
   });

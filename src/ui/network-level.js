@@ -277,7 +277,7 @@ export function createNetworkLevel({ scene, load, onCue = () => {}, onActive = (
       if (id === 'net_next') {
         mission = (mission + 1) % (MISSIONS.length + 1);
         openMission();
-        return { kind: 'menu_pick', text: mission ? `ภารกิจ ${mission}: ${m().title} · ${m().goal}` : 'ฝึกเสียบสาย: หยิกค้างไว้ สายจะลอยมาที่นิ้ว' };
+        return { kind: 'menu_pick', text: mission ? `ภารกิจ ${mission}: ${m().title} · ${m().goal}` : 'ฝึกเสียบสาย: หยิกไว้ สายจะลอยมาที่นิ้ว' };
       }
       if (run && id === 'net_reset') {
         openMission();
@@ -288,7 +288,7 @@ export function createNetworkLevel({ scene, load, onCue = () => {}, onActive = (
         lastTrace = t;
         stage.playPacket(t.hops, t.ok ? undefined : t.stop);
         if (t.ok) return { kind: 'shoot', text: 'แพ็กเก็ตถึงปลายทางแล้ว' };
-        return { kind: 'miss', text: `แพ็กเก็ตหยุดที่ ${t.stop.device} หยิกสั้นที่อุปกรณ์นั้นเพื่อดูข้างใน` };
+        return { kind: 'miss', text: `แพ็กเก็ตหยุดที่ ${t.stop.device} ชี้ค้างที่อุปกรณ์นั้นเพื่อดูข้างใน` };
       }
       if (run && id === 'net_hint') return { kind: 'menu_pick', text: `คำใบ้: ${run.useHint()}` };
       if (id === 'net_reset') {
@@ -296,7 +296,7 @@ export function createNetworkLevel({ scene, load, onCue = () => {}, onActive = (
         game.reset();
         stage.reset();
         refresh();
-        return { kind: 'menu_pick', text: 'เริ่มรอบใหม่: หยิกค้างไว้ สายจะลอยมาที่นิ้ว แล้วพาไปที่พอร์ตที่มีวงแหวน' };
+        return { kind: 'menu_pick', text: 'เริ่มรอบใหม่: หยิกไว้ สายจะลอยมาที่นิ้ว แล้วพาไปที่พอร์ตที่มีวงแหวน' };
       }
       if (id === 'net_exit') {
         exit();
@@ -321,15 +321,15 @@ export function createNetworkLevel({ scene, load, onCue = () => {}, onActive = (
         const [device, index] = h.id.split(':');
         return act({ type: 'flip_acl', device, index: Number(index) }).cue;
       }
-      if (run) return { kind: 'miss', text: 'กด ส่งแพ็กเก็ต ในเมนู ดูว่าหยุดที่ไหน แล้วหยิกสั้นที่อุปกรณ์นั้น' };
-      if (h?.kind === 'plug') return { kind: 'menu_pick', text: 'หยิกค้างไว้ครู่หนึ่งเพื่อหยิบสาย' };
+      if (run) return { kind: 'miss', text: 'กด ส่งแพ็กเก็ต ในเมนู ดูว่าหยุดที่ไหน แล้วชี้ค้างที่อุปกรณ์นั้น' };
+      if (h?.kind === 'plug') return { kind: 'menu_pick', text: 'หยิกเพื่อหยิบสาย' };
       if (h?.kind === 'port') {
         const port = Number(h.id.replace(/^p/, ''));
         const state = game.isConnected(port) ? 'เชื่อมแล้ว' : 'ว่าง';
         return { kind: 'menu_pick', text: `Port ${port} · ${vlanOfPort(port)} · ${state}` };
       }
       const cur = game.current();
-      return { kind: 'miss', text: cur ? `หยิกค้างไว้ครู่หนึ่ง (ตรงไหนก็ได้) สายจะลอยมาที่นิ้ว แล้วพาไปเสียบ Port ${cur.port}` : 'ครบทุกพอร์ตแล้ว กด เริ่มรอบใหม่ เพื่อเล่นอีกครั้ง' };
+      return { kind: 'miss', text: cur ? `หยิกไว้ (ตรงไหนก็ได้) สายจะลอยมาที่นิ้ว แล้วพาไปเสียบ Port ${cur.port}` : 'ครบทุกพอร์ตแล้ว กด เริ่มรอบใหม่ เพื่อเล่นอีกครั้ง' };
     },
     /** @param {Slot} slot @param {Hover} h @returns {LevelCue | null} */
     holdStart(slot, h) {
@@ -340,7 +340,7 @@ export function createNetworkLevel({ scene, load, onCue = () => {}, onActive = (
         if (run.getState().passed) return null;
         const first = items.keys().next().value;
         const id = h?.kind === 'pickable' && items.has(h.id) ? h.id : first;
-        if (!id) return { kind: 'miss', text: 'ภารกิจนี้ซ่อมด้วยการหยิกสั้น ไม่มีของให้หยิบ' };
+        if (!id) return { kind: 'miss', text: 'ภารกิจนี้ซ่อมด้วยการชี้ค้าง ไม่มีของให้หยิบ' };
         if (!stage.beginCarry(slot, id)) return null;
         holder = slot;
         return { kind: 'grab', text: `หยิบ ${/** @type {any} */ (items.get(id)).label} แล้ว พาไปวางที่เป้าหมาย` };

@@ -69,8 +69,9 @@ describe('pinch right on a thing', () => {
         const pinch = shape('pinch', { rollDeg: 60 });
         const to = w.over(pinch, box().world, 'pinchAt');
         times(4, () => w.put(open, to));
-        times(4, () => w.put(pinch, to));
         expect(w.cur()).toMatchObject({ hover: { kind: 'target', id }, direct: true });
+        times(4, () => w.put(pinch, to));
+        expect(w.c.getState().held.Right).toBe(id); // the pinch took the box under the fingers
         const { origin, direction } = w.cur().ray;
         const miss = new THREE.Ray(new THREE.Vector3(...origin), new THREE.Vector3(...direction)).distanceToPoint(new THREE.Vector3(...box().world));
         if (miss > 0.3) rayMissed += 1;
@@ -171,10 +172,10 @@ describe('index finger on a menu button', () => {
     expect(w.c.getStats()).toMatchObject({ menuPicks: 0, pokes: 0 });
   });
 
-  it('a finger that leaves and comes back presses again; closing it to a pinch right after is the same press', () => {
+  it('a finger that leaves and comes back presses again; a pinch on a button presses nothing', () => {
     const w = setup();
     const to = w.over(point, w.item('sound'), 'tipAt');
-    const rest = Math.ceil(POKE_MS / 33) + 4;
+    const rest = Math.ceil(POKE_MS / 33) + 10;
     times(rest, () => w.put(point, to));
     expect(w.isOn()).toBe(false);
     times(8, () => w.put(point, { x: to.x, y: to.y + 0.2 }));
@@ -182,24 +183,19 @@ describe('index finger on a menu button', () => {
     expect(w.isOn()).toBe(true);
     const pinch = shape('pinch_curled');
     const p = w.over(pinch, w.item('sound'), 'pinchAt');
-    times(6, () => w.put(pinch, p));
+    times(8, () => w.put(shape('open'), { x: 0.5, y: 0.98 }));
+    times(rest, () => w.put(pinch, p));
     expect(w.isOn()).toBe(true);
     expect(w.c.getStats().menuPicks).toBe(2);
-    // and a pinch on a button, opened to a pointing finger, does not press a second time
-    times(8, () => w.put(shape('open'), { x: 0.5, y: 0.98 }));
-    times(6, () => w.put(pinch, p));
-    expect(w.isOn()).toBe(false);
-    for (let k = 0; k <= 4; k++) w.put(blendHands(pinch, point, k / 4), { x: p.x + ((to.x - p.x) * k) / 4, y: p.y + ((to.y - p.y) * k) / 4 });
-    times(20, () => w.put(point, to));
-    expect(w.isOn()).toBe(false);
   });
 
   it('one frame in which the camera misses the hand does not start the press over', () => {
     const w = setup();
     const to = w.over(point, w.item('sound'), 'tipAt');
-    times(9, () => w.put(point, to));
+    const half = Math.ceil(POKE_MS / 33 / 2) + 3;
+    times(half, () => w.put(point, to));
     w.put(shape('open'), to); // one shaky frame
-    times(5, () => w.put(point, to));
+    times(half, () => w.put(point, to));
     expect(w.isOn()).toBe(false);
   });
 });

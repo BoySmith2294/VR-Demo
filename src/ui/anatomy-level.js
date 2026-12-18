@@ -94,11 +94,11 @@ export function createAnatomyLevel({ scene, load, onActive = () => {}, seed }) {
         { text: 'ด่านกายวิภาค: โครงกระดูก', size: 46, weight: 750, color: '#f8fafc' },
         { text: `แสดง: ${game.groupLabel()}`, size: 32, color: '#93c5fd' },
         ...[
-          split ? 'หยิกค้างที่กระดูก = ดึงออกมา   ที่แท่น = เลื่อน' : 'หยิกสั้น = รายละเอียด   หยิกค้างที่โครง = จับ',
+          split ? 'หยิกที่กระดูก = ดึงออกมา   ที่แท่น = เลื่อน' : 'ชี้ค้าง = รายละเอียด   หยิกที่โครง = จับ',
           'ปุ่ม + / − บนแถบ = เข้าใกล้ / ถอยออก',
           'จับแล้วลากลง = เข้าใกล้   ลากขึ้น = ออกห่าง',
-          'หยิกค้างที่ว่างแล้วลาก = หมุน',
-          'หยิกค้างสองมือแล้วแยกมือ = ขยาย',
+          'หยิกที่ว่างแล้วลาก = หมุน',
+          'หยิกสองมือแล้วแยกมือ = ขยาย',
         ].map((text) => ({ text, size: 36, color: '#cbd5e1' })),
       ];
     }
@@ -209,7 +209,7 @@ export function createAnatomyLevel({ scene, load, onActive = () => {}, seed }) {
         split = !split;
         st.setSplit(split);
         refreshPanel();
-        return { kind: 'menu_pick', text: split ? 'แยกส่วนแล้ว หยิกค้างที่กระดูกเพื่อดึงออกมาดู' : 'ประกอบกลับแล้ว' };
+        return { kind: 'menu_pick', text: split ? 'แยกส่วนแล้ว หยิกที่กระดูกเพื่อดึงออกมาดู' : 'ประกอบกลับแล้ว' };
       }
       if (id === 'anat_quiz') {
         const q = g.getQuiz();
@@ -234,7 +234,7 @@ export function createAnatomyLevel({ scene, load, onActive = () => {}, seed }) {
      * @param {Hover} h @returns {LevelCue}
      */
     tap(h) {
-      if (h?.kind === 'stand') return { kind: 'menu_pick', text: 'หยิกค้างที่แท่น = จับเลื่อนทั้งโครง' };
+      if (h?.kind === 'stand') return { kind: 'menu_pick', text: 'หยิกที่แท่น = จับเลื่อนทั้งโครง' };
       if (!stage || !game || h?.kind !== 'bone') return { kind: 'miss', text: 'หยิกตรงกระดูก หรือชี้แล้วหยิก' };
       const g = game;
       const st = stage;
