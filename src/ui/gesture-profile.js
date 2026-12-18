@@ -41,6 +41,15 @@ export const COMMAND_GESTURES = Object.freeze({
   pokeIndexMin: 0.9,
   pokeIndexKeep: 0.75,
   pokeOverMiddle: 0.35,
+  /** 2026-12-18, MediaPipe world landmarks (3D): the image shrinks the thumb-index gap of a hand tilted toward the
+   *  camera, so a relaxed hand read as a pinch. A pinch also needs the 3D gap under this (palm widths), held under keep. */
+  pinch3dMax: 0.5,
+  pinch3dKeep: 0.6,
+  /** ...and a finger pointing away from the camera is short on the image. In 3D: index straightness (tip-knuckle
+   *  distance / the finger's length) at least this (keep while pointing), middle, ring and pinky at most curledMax. */
+  point3dIndexMin: 0.9,
+  point3dIndexKeep: 0.8,
+  point3dCurledMax: 0.7,
   confirmFrames: 2,
   /** ขั้น 30: a gesture ends after 2 frames of another pose. With 1, one misread frame dropped a carried plug every time
    *  (docs/qa/evidence/m30-plug-stability: 45-60 false drops a minute with one flicker every 40 frames). */
@@ -80,11 +89,20 @@ function isFist(f) {
   return f.pinchRatio > C.fistThumbMin || coreSaysFist(THUMB_IN);
 }
 
-/** Index finger out, the other three curled, not pinching. @param {ReturnType<typeof commandFeatures>} f @param {boolean} was */
-function isPointing(f, was) {
+/** Index finger out, the other three curled, not pinching: on the image, or in 3D (world landmarks).
+ *  @param {ReturnType<typeof commandFeatures>} f @param {boolean} was @param {any[] | null | undefined} world */
+function isPointing(f, was, world) {
   const C = COMMAND_GESTURES;
+  if (world?.length === 21) {
+    const straight = (/** @type {number} */ m) => d3(world, m, m + 3) / (d3(world, m, m + 1) + d3(world, m + 1, m + 2) + d3(world, m + 2, m + 3));
+    if (straight(5) >= (was ? C.point3dIndexKeep : C.point3dIndexMin) && [9, 13, 17].every((m) => straight(m) <= C.point3dCurledMax) && pinch3d(world) > C.pinch3dKeep) return true;
+  }
   return !f.extended.slice(2).some(Boolean) && f.pinchRatio > C.pinchExit && f.indexCurl > (was ? C.pokeIndexKeep : C.pokeIndexMin) && f.indexCurl - f.middleCurl > C.pokeOverMiddle;
 }
+
+const d3 = (/** @type {any[]} */ w, /** @type {number} */ i, /** @type {number} */ j) => Math.hypot(w[i].x - w[j].x, w[i].y - w[j].y, w[i].z - w[j].z);
+/** Thumb-index tip gap in 3D, in palm widths (index-pinky knuckles), which do not shrink when the hand tilts. */
+const pinch3d = (/** @type {any[]} */ w) => d3(w, 4, 8) / Math.max(1e-6, d3(w, 5, 17));
 
 /** The same for a hand that is pinching now. @param {ReturnType<typeof commandFeatures>} f */
 function pinchBecameFist(f) {
@@ -134,7 +152,8 @@ export function createCommandGestures() {
     if (!Number.isFinite(f.pinchRatio)) return 'none';
     const straight = f.extended.slice(1).filter(Boolean).length;
     if (prev === 'fist' ? straight <= 1 && f.indexCurl < C.fistExitIndexMax : straight === 0 && (prev === 'pinch' && f.pinchRatio < pinch.exit ? pinchBecameFist(f) : isFist(f))) return 'fist';
-    if (f.pinchRatio < (prev === 'pinch' ? pinch.exit : pinch.enter)) return 'pinch';
+    const held = prev === 'pinch';
+    if (f.pinchRatio < (held ? pinch.exit : pinch.enter) && !(f.pinch3d > (held ? C.pinch3dKeep : C.pinch3dMax))) return 'pinch';
     return straight >= (prev === 'open_palm' ? 3 : 4) ? 'open_palm' : 'none';
   }
 
@@ -143,13 +162,16 @@ export function createCommandGestures() {
   const rawOf = new Map();
   /** The pretrained classifier's pose of the hands of this frame, by their filtered points. @type {Map<unknown, any>} */
   const modelOf = new Map();
+  /** MediaPipe's 3D world landmarks of the hands of this frame, by their filtered points. @type {Map<unknown, any>} */
+  const worldOf = new Map();
   /** The filter settles so slowly on the last bit of a closing pinch that a quick one (0.25 s at 15 fps) was over
    *  before it read as closed. So the pinch counts the smaller distance: closed as soon as the camera saw it,
    *  open only when both agree, so one shaky frame does not drop what a held pinch carries.
    *  ขั้น 31: when the tracker held a jump of the shape back (SHAPE_SPIKE), the camera's points are the pose: the
    *  gestures do not wait for that frame (releaseFrames already keeps one misread frame from ending a gesture). */
   function features(/** @type {any} */ landmarks, /** @type {any} */ opts) {
-    return { ...ruleFeatures(landmarks, opts), model: modelOf.get(landmarks) ?? null };
+    const world = worldOf.get(landmarks);
+    return { ...ruleFeatures(landmarks, opts), model: modelOf.get(landmarks) ?? null, pinch3d: world?.length === 21 ? pinch3d(world) : NaN };
   }
 
   function ruleFeatures(/** @type {any} */ landmarks, /** @type {any} */ opts) {
@@ -172,9 +194,11 @@ export function createCommandGestures() {
     update(frame) {
       rawOf.clear();
       modelOf.clear();
+      worldOf.clear();
       for (const h of [frame.left, frame.right]) {
         rawOf.set(h.landmarks, h.rawLandmarks);
         modelOf.set(h.landmarks, h.isObserved ? h.gesture : null);
+        worldOf.set(h.landmarks, h.isObserved ? h.worldLandmarks : null);
       }
       const was = pointing;
       pointing = { Left: false, Right: false };
@@ -182,7 +206,7 @@ export function createCommandGestures() {
       const events = engine.update(seen);
       const opts = { aspect: frame.frameWidth / frame.frameHeight };
       // a hand missed for a moment keeps pointing as it did (its last points are drawn meanwhile, see getSeenFrame)
-      const now = (/** @type {HandOutput} */ h, /** @type {boolean} */ w) => (h.isObserved ? h.landmarks?.length === 21 && isPointing(commandFeatures(h.landmarks, opts), w) : w);
+      const now = (/** @type {HandOutput} */ h, /** @type {boolean} */ w) => (h.isObserved ? h.landmarks?.length === 21 && isPointing(commandFeatures(h.landmarks, opts), w, h.worldLandmarks) : w);
       pointing = { Left: seen.left.isObserved && now(frame.left, was.Left), Right: seen.right.isObserved && now(frame.right, was.Right) };
       return events;
     },

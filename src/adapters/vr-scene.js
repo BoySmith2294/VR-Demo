@@ -1223,12 +1223,14 @@ export function createVrScene(opts = {}) {
         const [sx, sy] = toScreen(t, an.x, an.y);
         const palmPx = Math.hypot((lm[0].x - lm[9].x) * t.wPx, (lm[0].y - lm[9].y) * t.hPx);
         const k = Math.min(1, (MAX_HAND_VIEW * vh) / Math.max(1e-6, palmPx));
+        // depth of each point: MediaPipe's world landmarks (metres) when there are any. Its image z is weak, and a
+        // palm seen edge-on with no depth has no width: the model flipped as the hand turned (phone test 2026-12-18).
+        const wl = out.worldLandmarks?.length === 21 ? out.worldLandmarks : null;
         for (let i = 0; i < 21; i++) {
           let [px, py] = toScreen(t, lm[i].x, lm[i].y);
           px = sx + (px - sx) * k;
           py = sy + (py - sy) * k;
-          // MediaPipe z (relative to the wrist, x-units): drawing only, never a gesture input
-          const depth = h.dist + (lm[i].z - lm[0].z) * t.wPx * metresPerPx;
+          const depth = h.dist + (wl ? (wl[i].z - wl[0].z) * k : (lm[i].z - lm[0].z) * t.wPx * metresPerPx);
           screenToWorld(px, py, depth, h.pts[i]);
         }
         h.glow = pinchGlow(h.pts);
@@ -1294,6 +1296,8 @@ export function createVrScene(opts = {}) {
       h.ringMat.uniforms.uProgress.value = Math.min(1, v);
       requestRender();
     },
+    /** The 21 drawn points of that hand (world), for checks. @param {Slot} slot */
+    handPoints: (slot) => hands[slot].pts,
     /** What that hand points at with its index finger: the button under the fingertip, else what its ray hits.
      *  null when the hand does not point. @param {Slot} slot */
     pointAt(slot) {
