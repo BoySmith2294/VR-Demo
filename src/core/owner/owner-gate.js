@@ -22,22 +22,11 @@ export const OWNER_GATE = Object.freeze({
   highNeedsOwnerShare: 0.85, // ...unless it is at least this share of the user's size
   sameHandPalms: 2, // within this many palm lengths of a recent hand = the same hand
   keepMs: 400, // how long a let-through hand counts as "recent"
-  // MediaPipe (numHands 2) sometimes reports one hand twice, the copy labelled the other side: both slots then
-  // did what that one hand did (pinch right = pinch left). Mean distance of the 21 points below this share of the
-  // palm length = the same hand; two real hands never lie on top of each other that closely.
-  twinPalms: 0.35,
 });
 
 /** Palm length in frame heights. @param {{x: number, y: number}[]} lm @param {number} aspect width / height */
 export function palmSizeFh(lm, aspect) {
   return Math.hypot((lm[9].x - lm[0].x) * aspect, lm[9].y - lm[0].y);
-}
-
-/** Mean distance of the 21 points of two hands, in frame heights. */
-function meanDist(/** @type {{x: number, y: number}[]} */ a, /** @type {{x: number, y: number}[]} */ b, /** @type {number} */ aspect) {
-  let sum = 0;
-  for (let i = 0; i < a.length; i++) sum += Math.hypot((a[i].x - b[i].x) * aspect, a[i].y - b[i].y);
-  return sum / a.length;
 }
 
 /**
@@ -50,7 +39,7 @@ export function createOwnerGate(overrides = {}) {
   let lastSeenMs = -Infinity;
   /** @type {{x: number, y: number, size: number, ts: number}[]} wrists let through lately (x in fh) */
   let recent = [];
-  const stats = { passed: 0, droppedSmall: 0, droppedHigh: 0, droppedTwin: 0 };
+  const stats = { passed: 0, droppedSmall: 0, droppedHigh: 0 };
 
   /**
    * @template {Pick<Detection, 'landmarks'>} D
@@ -64,13 +53,7 @@ export function createOwnerGate(overrides = {}) {
     recent = recent.filter((r) => ts - r.ts <= cfg.keepMs);
     const kept = [];
     const now = [];
-    // the surer of two copies of one hand first, so it is the one that stays
-    const sorted = [...detections].sort((a, b) => (/** @type {any} */ (b).handednessScore ?? 0) - (/** @type {any} */ (a).handednessScore ?? 0));
-    for (const d of sorted) {
-      if (kept.some((k) => meanDist(k.landmarks, d.landmarks, aspect) < cfg.twinPalms * palmSizeFh(d.landmarks, aspect))) {
-        stats.droppedTwin += 1;
-        continue;
-      }
+    for (const d of detections) {
       const lm = d.landmarks;
       const size = palmSizeFh(lm, aspect);
       const x = lm[0].x * aspect;

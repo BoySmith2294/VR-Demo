@@ -26,7 +26,6 @@ import { createCalibrationFlow } from './ui/calibration-flow.js';
 import { createCalibrator } from './core/gesture/index.js';
 import { createCommandGestures, COMMAND_TRACKING } from './ui/gesture-profile.js';
 import { createVrScene, BASE_PITCH } from './adapters/vr-scene.js';
-import { loadHandModel } from './adapters/pose-hand.js';
 import { createLookControl, SNAP_TURN } from './ui/look-control.js';
 import { createVrController } from './ui/vr-controller.js';
 import { createAnatomyLevel } from './ui/anatomy-level.js';
@@ -92,10 +91,6 @@ const AUTO_USE_PC_CAMERA = !IS_PHONE;
 let autoRetried = false;
 // VR world (ขั้น 9): lives across stage rebuilds; each new stage draws it.
 const vrScene = createVrScene({ requestRender: () => stage?.requestRender() });
-// The Blender hand (tools/hand-model): until it is loaded, or if it fails, the outline hand is drawn.
-loadHandModel(`${import.meta.env.BASE_URL}models/hand.glb`)
-  .then((asset) => vrScene.setHandModel(asset))
-  .catch((e) => console.warn('[main] hand model not used, outline hand stays', e));
 /** Which virtual hands are drawn, on the stage element: lets a production check see them without __ht. */
 let vhandsShown = '';
 /** @type {ReturnType<typeof createStage>} */
@@ -132,7 +127,6 @@ if (DEBUG) void import('./ui/vio-debug.js').then((m) => m.createVioDebug(stageEl
 /** Face the front again, from where the user started. */
 function recenterAll() {
   look.recenter();
-  vrScene.setZoom(1); // two-hand zoom back to normal
   vio.reset();
 }
 for (const [id, fn] of /** @type {const} */ ([
@@ -183,8 +177,8 @@ const vr = createVrController({
   sound,
   onRecenter: recenterAll,
   levels: [
-    { id: 'anatomy', label: 'ด่านกายวิภาค', level: anatomy, loadingText: 'กำลังเปิดด่านกายวิภาค…', openText: 'ด่านกายวิภาค: ชี้ค้าง = ดูรายละเอียด หยิก = จับเลื่อน' },
-    { id: 'network', label: 'ด่านเครือข่าย: เสียบสาย LAN', level: network, loadingText: 'กำลังเปิดห้องเซิร์ฟเวอร์…', openText: 'ด่านเครือข่าย: หยิกไว้ สายจะลอยมาที่นิ้ว แล้วพาไปเสียบพอร์ตที่มีวงแหวน' },
+    { id: 'anatomy', label: 'ด่านกายวิภาค', level: anatomy, loadingText: 'กำลังเปิดด่านกายวิภาค…', openText: 'ด่านกายวิภาค: หยิกสั้น = ดูรายละเอียด หยิกค้าง = จับเลื่อน' },
+    { id: 'network', label: 'ด่านเครือข่าย: เสียบสาย LAN', level: network, loadingText: 'กำลังเปิดห้องเซิร์ฟเวอร์…', openText: 'ด่านเครือข่าย: หยิกค้างไว้ สายจะลอยมาที่นิ้ว แล้วพาไปเสียบพอร์ตที่มีวงแหวน' },
   ],
   startOpen: true, // the menu bar is there from the start and stays open
   onCue(c) {

@@ -10,7 +10,6 @@
 import * as THREE from 'three';
 import { computeTransform, toScreen, fromScreen } from './mapping.js';
 import { createVirtualHand } from './virtual-hand.js';
-import { createPoseHand, poseFor } from './pose-hand.js';
 
 /** @typedef {import('../core/contract/types.js').TrackingFrame} TrackingFrame */
 /** @typedef {'Left'|'Right'} Slot */
@@ -692,9 +691,7 @@ export function createVrScene(opts = {}) {
   let vh = 1;
   /** @type {ReturnType<typeof computeTransform> | null} */
   let transform = null;
-  /** Two-hand view zoom (vr-controller): a narrower eye, so hands are drawn at the same size on screen. */
-  let viewZoom = 1;
-  const fPx = () => (vh / 2 / halfTan) * viewZoom; // focal length of the virtual eye, in screen px
+  const fPx = () => vh / 2 / halfTan; // focal length of the virtual eye, in screen px
 
   // ── targets ──
   const boxGeo = new THREE.BoxGeometry(BOX, BOX, BOX);
@@ -744,7 +741,7 @@ export function createVrScene(opts = {}) {
     const p = tg.mesh.position;
     const h = Math.max(0, p.y);
     tg.shadow.position.set(p.x, 0.004, p.z);
-    tg.shadow.scale.setScalar(BOX * (1.5 + h * 0.35) * tg.mesh.scale.x);
+    tg.shadow.scale.setScalar(BOX * (1.5 + h * 0.35));
     tg.shadowMat.uniforms.uAlpha.value = 0.34 / (1 + h * 0.6);
   }
   /** @param {Target} tg @param {() => number} rand @param {Target[]} others */
@@ -791,7 +788,7 @@ export function createVrScene(opts = {}) {
   const beamGeo = new THREE.CylinderGeometry(0.0035, 0.0035, 1, 8, 1, true).translate(0, 0.5, 0);
   const glowGeo = new THREE.PlaneGeometry(1, 1);
   /**
-   * @typedef {{hand: ReturnType<typeof createVirtualHand> & {setGesture?: (name: string) => void}, pts: THREE.Vector3[], dist: number | null, lastTs: number,
+   * @typedef {{hand: ReturnType<typeof createVirtualHand>, pts: THREE.Vector3[], dist: number | null, lastTs: number,
    *   beam: THREE.Mesh, beamMat: THREE.ShaderMaterial, dot: THREE.Mesh, dotMat: THREE.ShaderMaterial,
    *   spark: THREE.Mesh, sparkMat: THREE.ShaderMaterial,
    *   ring: THREE.Mesh, ringMat: THREE.ShaderMaterial, direct: boolean, pointing: boolean, poke: string | null, tip: string | null,
@@ -1160,10 +1157,10 @@ export function createVrScene(opts = {}) {
         const b = new THREE.Box3().setFromObject(level.root);
         return b.isEmpty() ? [] : [{ kind: 'box', min: b.min.toArray(), max: b.max.toArray() }];
       }
+      const h = BOX * 0.75; // a turning box reaches past its half side
       return targets
         .filter((tg) => !tg.heldBy && tg.mesh.visible)
         .map((tg) => {
-          const h = BOX * 0.75 * tg.mesh.scale.x; // a turning box reaches past its half side
           const p = tg.mesh.position;
           return { kind: 'box', min: [p.x - h, p.y - h, p.z - h], max: [p.x + h, p.y + h, p.z + h] };
         });
@@ -1223,21 +1220,18 @@ export function createVrScene(opts = {}) {
         const [sx, sy] = toScreen(t, an.x, an.y);
         const palmPx = Math.hypot((lm[0].x - lm[9].x) * t.wPx, (lm[0].y - lm[9].y) * t.hPx);
         const k = Math.min(1, (MAX_HAND_VIEW * vh) / Math.max(1e-6, palmPx));
-        // depth of each point: MediaPipe's world landmarks (metres) when there are any. Its image z is weak, and a
-        // palm seen edge-on with no depth has no width: the model flipped as the hand turned (phone test 2026-12-18).
-        const wl = out.worldLandmarks?.length === 21 ? out.worldLandmarks : null;
         for (let i = 0; i < 21; i++) {
           let [px, py] = toScreen(t, lm[i].x, lm[i].y);
           px = sx + (px - sx) * k;
           py = sy + (py - sy) * k;
-          const depth = h.dist + (wl ? (wl[i].z - wl[0].z) * k : (lm[i].z - lm[0].z) * t.wPx * metresPerPx);
+          // MediaPipe z (relative to the wrist, x-units): drawing only, never a gesture input
+          const depth = h.dist + (lm[i].z - lm[0].z) * t.wPx * metresPerPx;
           screenToWorld(px, py, depth, h.pts[i]);
         }
         h.glow = pinchGlow(h.pts);
         const a = active[slot];
         h.color = CURSOR_COLORS[a ? (a.fistHold ? 'fist_hold' : a.name) : 'none'] ?? CURSOR_COLORS.none;
         h.hand.setPose(h.pts, h.glow, k);
-        h.hand.setGesture?.(poseFor(a, pointing[slot]));
         h.hand.setTint(a ? h.color : null);
         h.hand.setPresent(true);
         // ray: virtual shoulder -> anchor at the thumb web (RAY_ANCHOR)
@@ -1288,46 +1282,12 @@ export function createVrScene(opts = {}) {
     /** Ring at the fingertip, 0 = none, 1 = pressed. @param {Slot} slot @param {number} v */
     setPokeProgress(slot, v) {
       const h = hands[slot];
-      h.ring.visible = v > 0 && !!h.hitPoint;
+      h.ring.visible = v > 0 && !!h.poke && !!h.hitPoint;
       if (!h.ring.visible) return;
       h.ring.position.copy(/** @type {THREE.Vector3} */ (h.hitPoint));
       h.ring.quaternion.copy(camera.quaternion);
       h.ring.scale.setScalar(0.085 * h.ring.position.distanceTo(camera.position));
       h.ringMat.uniforms.uProgress.value = Math.min(1, v);
-      requestRender();
-    },
-    /** The 21 drawn points of that hand (world), for checks. @param {Slot} slot */
-    handPoints: (slot) => hands[slot].pts,
-    /** What that hand points at with its index finger: the button under the fingertip, else what its ray hits.
-     *  null when the hand does not point. @param {Slot} slot */
-    pointAt(slot) {
-      const h = hands[slot];
-      if (!h.observed || !h.pointing) return null;
-      return h.poke ? { kind: 'menu', id: h.poke } : h.hover;
-    },
-    /** Distance between the two hands on screen, in view heights (null unless both are seen). */
-    handsGap() {
-      const a = hands.Left.observed ? hands.Left.screen : null;
-      const b = hands.Right.observed ? hands.Right.screen : null;
-      return a && b ? Math.hypot(a[0] - b[0], a[1] - b[1]) / vh : null;
-    },
-    getZoom: () => viewZoom,
-    /** @param {number} z  1 = normal view */
-    setZoom(z) {
-      viewZoom = Math.max(1, z);
-      camera.zoom = viewZoom;
-      camera.updateProjectionMatrix();
-      if (lastHands) api.updateHands(lastHands.frame, lastHands.active, lastHands.pointing);
-      requestRender();
-    },
-    /** @param {string} id */
-    getTargetScale: (id) => targets.find((t) => t.id === id)?.mesh.scale.x ?? 1,
-    /** @param {string} id @param {number} k */
-    setTargetScale(id, k) {
-      const tg = targets.find((t) => t.id === id);
-      if (!tg) return;
-      tg.mesh.scale.setScalar(k);
-      syncShadow(tg);
       requestRender();
     },
     /** Where that hand's ray hits (world), or null. @param {Slot} slot */
@@ -1457,21 +1417,6 @@ export function createVrScene(opts = {}) {
       return true;
     },
     /** Camera stopped: hands and rays go away at once (targets stay). */
-    /**
-     * The Blender hand arrived (pose-hand.js): it replaces the outline hand, which shows until then.
-     * @param {Parameters<typeof createPoseHand>[0]} asset
-     */
-    setHandModel(asset) {
-      for (const s of SLOTS) {
-        const h = hands[s];
-        scene.remove(h.hand.group);
-        h.hand.dispose();
-        h.hand = /** @type {any} */ (createPoseHand(asset, s));
-        scene.add(h.hand.group);
-      }
-      if (lastHands) api.updateHands(lastHands.frame, lastHands.active, lastHands.pointing);
-      requestRender();
-    },
     clearHands() {
       lastHands = null;
       for (const s of SLOTS) {

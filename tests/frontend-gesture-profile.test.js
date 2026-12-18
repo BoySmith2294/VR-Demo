@@ -1,7 +1,7 @@
 // ขั้น 24: commands must trigger every time. Synthetic hands; the limits themselves come from real hands (README).
 import { describe, expect, it } from 'vitest';
 import { createCommandGestures, pinchLimits, COMMAND_GESTURES, COMMAND_TRACKING } from '../src/ui/gesture-profile.js';
-import { createVrController, AIM_MEMORY_MS } from '../src/ui/vr-controller.js';
+import { createVrController, AIM_MEMORY_MS, PINCH_HOLD_MS } from '../src/ui/vr-controller.js';
 import { createGestureEngine, DEFAULT_GESTURE_CONFIG } from '../src/core/gesture/index.js';
 import { resolveConfig } from '../src/core/contract/config.js';
 import { createHandTracker } from '../src/core/tracking/index.js';
@@ -154,33 +154,42 @@ describe('aim memory', () => {
   }
   const box = { kind: 'target', id: 't1' };
 
-  it('a pinch just after the ray slid off a box still grabs it; later it does not', () => {
-    const a = setup();
-    a.see(box, 1000);
-    a.see(null, 1033);
-    pinch(a.c, 1000 + AIM_MEMORY_MS);
-    expect(a.log).toEqual(['grab t1']);
-    const b = setup();
-    b.see(box, 1000);
-    b.see(null, 1033);
-    pinch(b.c, 1001 + AIM_MEMORY_MS);
-    expect(b.log).toEqual([]);
+  it('a pinch, short or held, just after the ray slid off a box still gets it; later it does not', () => {
+    for (const [ms, what] of [[100, 'shoot t1'], [PINCH_HOLD_MS, 'grab t1']]) {
+      const a = setup();
+      a.see(box, 1000);
+      a.see(null, 1033);
+      pinch(a.c, 1000 + AIM_MEMORY_MS, ms);
+      expect(a.log).toEqual([what]);
+      const b = setup();
+      b.see(box, 1000);
+      b.see(null, 1033);
+      pinch(b.c, 1001 + AIM_MEMORY_MS, ms);
+      expect(b.log).toEqual([]);
+    }
   });
 
-  it('what is under the ray now wins', () => {
+  it('what is under the ray now wins, and a shot box is not shot again after it moved', () => {
     const a = setup();
     a.see(box, 1000);
     a.set({ kind: 'target', id: 't2' });
     pinch(a.c, 1033);
-    expect(a.log).toEqual(['grab t2']);
+    expect(a.log).toEqual(['shoot t2']);
+    const b = setup();
+    b.see(box, 1000);
+    pinch(b.c, 1033);
+    b.see(box, 1300);
+    b.set(null);
+    pinch(b.c, 1400);
+    expect(b.log).toEqual(['shoot t1']);
   });
 
-  it('a pinch on a menu button or next to it presses nothing; a box behind the bar is left alone', () => {
+  it('sliding from a menu button into the gap next to it still presses it; a box behind the bar is left alone', () => {
     const a = setup({ startOpen: true });
     a.see({ kind: 'menu', id: 'relayout' }, 1000);
     a.set({ kind: 'menu', id: 'bar' });
     a.c.handle(frame(1100), start('pinch'));
-    expect(a.log).toEqual([]);
+    expect(a.log).toEqual(['relayout']);
     const b = setup({ startOpen: true });
     b.see(box, 1000);
     b.set({ kind: 'menu', id: 'bar' });

@@ -214,7 +214,7 @@ async function sCarry(seed, { gapEvery = 0, gapLen = 0 } = {}) {
   return { grabbed, dropsPerMin: perMin(drops, n), boxPx: spread(box) };
 }
 
-/** Ten clicks at boxes (ขั้น 33: point at one and hold 1.2 s): shots that land, and clicks that do nothing. */
+/** Ten quick pinches (0.2 s) at boxes: shots that land, and taps that do nothing. */
 async function sTap(seed) {
   const r = await rig({ seed });
   for (let i = 0; i < 10; i++) r.step('open', CENTER);
@@ -224,7 +224,7 @@ async function sTap(seed) {
     const at = r.scene.aimScreen(/** @type {any} */ (tg.world), 'Right');
     for (let i = 0; i < 15; i++) r.step('open', at);
     const c0 = r.cues.length;
-    for (let i = 0; i < 36; i++) r.step('point', at);
+    for (let i = 0; i < 6; i++) r.step('pinch', at);
     for (let i = 0; i < 10; i++) r.step('open', at);
     if (r.cues.slice(c0).includes('shoot')) shots += 1;
   }

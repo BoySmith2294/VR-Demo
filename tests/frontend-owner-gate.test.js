@@ -21,18 +21,6 @@ function det(wx, wy, size, hand = 'Right', pose = 'open') {
 const tick = (i) => makeTick(i, 1000 + i * 33, W, H);
 
 describe('owner gate: rules', () => {
-  it('one hand reported twice in a frame (same points, other side label) counts once: the surer one stays', () => {
-    const g = createOwnerGate();
-    const right = det(0.5, 0.8, 0.12, 'Right', 'pinch');
-    const ghost = { ...det(0.502, 0.801, 0.12, 'Right', 'pinch'), handedness: 'Left', handednessScore: 0.6 };
-    const kept = g.filter([ghost, right], tick(0));
-    expect(kept).toEqual([right]);
-    expect(g.getState().droppedTwin).toBe(1);
-    // two real hands side by side, even close together, both stay
-    expect(g.filter([det(0.42, 0.8, 0.12, 'Right'), det(0.58, 0.8, 0.12, 'Left')], tick(1))).toHaveLength(2);
-  });
-
-
   it('palm size is the same for open hand, fist and pinch', () => {
     for (const pose of ['open', 'fist', 'pinch']) expect(palmSizeFh(det(0.5, 0.8, 0.12, 'Right', pose).landmarks, ASPECT)).toBeCloseTo(0.12, 3);
   });

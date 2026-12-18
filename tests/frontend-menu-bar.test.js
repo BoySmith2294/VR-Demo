@@ -3,7 +3,7 @@
 import { describe, expect, it } from 'vitest';
 import * as THREE from 'three';
 import { createVrScene, layoutMenuBar, MENU_BAR, rayAnchorOf } from '../src/adapters/vr-scene.js';
-import { createVrController, POKE_MS } from '../src/ui/vr-controller.js';
+import { createVrController } from '../src/ui/vr-controller.js';
 import { createGestureEngine, deriveConfig, DEFAULT_GESTURE_CONFIG } from '../src/core/gesture/index.js';
 import { makeFrame, makeHand, makeHandOutput } from './fixtures/synthetic-hand.js';
 
@@ -147,7 +147,6 @@ function fakeScene() {
     log,
     hover,
     hoverOf: (s) => hover[s],
-    pointAt: (s) => hover[s], // the tests point with the same hand they aim with
     shoot: (id) => (log.push(['shoot', id]), true),
     grab: (id, s) => (log.push(['grab', id, s]), true),
     release: (id) => (log.push(['release', id]), true),
@@ -168,8 +167,7 @@ describe('menu bar: controller rules', () => {
     c.handle(frame(0), [ev('fist_hold', 'start')]);
     expect(sc.log.at(-1)).toEqual(['menu', true, ['recenter', 'relayout', 'sound', 'close']]);
     sc.hover.Right = { kind: 'menu', id: 'recenter' };
-    c.handle(frame(10), []);
-    c.handle(frame(10 + POKE_MS), []); // pointed at it for 0.8 s
+    c.handle(frame(10), [ev('pinch', 'start')]);
     expect(rec).toBe(1);
     expect(c.getState().menuOpen).toBe(true);
   });
@@ -184,8 +182,7 @@ describe('menu bar: controller rules', () => {
     expect(c.getState().menuOpen).toBe(false);
     c.handle(frame(10), [ev('fist_hold', 'start')]);
     sc.hover.Right = { kind: 'menu', id: 'close' };
-    c.handle(frame(20), []);
-    c.handle(frame(20 + POKE_MS), []);
+    c.handle(frame(20), [ev('pinch', 'start')]);
     expect(c.getState().menuOpen).toBe(false);
   });
 
@@ -206,14 +203,15 @@ describe('menu bar: controller rules', () => {
     expect(c.getStats()).toMatchObject({ menuMoves: 1, menuPicks: 0 });
   });
 
-  it('a pinch on the bar body carries the bar, it is never a pick; pointing at the bar picks nothing; a fist never carries', () => {
+  it('a short pinch on the bar body is not a pick; held, it carries the bar; a fist never does', () => {
     const sc = fakeScene();
     const c = createVrController({ scene: sc, startOpen: true });
     sc.hover.Right = { kind: 'menu', id: 'bar' };
-    c.handle(frame(5), []);
-    c.handle(frame(5 + POKE_MS + 50), []);
+    c.handle(frame(5), [ev('pinch', 'start')]);
+    expect(c.handle(frame(100), [ev('pinch', 'end')]).map((x) => x.kind)).toEqual(['miss']);
     expect(c.getStats()).toMatchObject({ menuPicks: 0, menuMoves: 0 });
-    c.handle(frame(200 + POKE_MS), [ev('pinch', 'start')]);
+    c.handle(frame(200), [ev('pinch', 'start')]);
+    c.handle(frame(600), []);
     expect(c.getState().menuMovedBy).toBe('Right');
     c.handle(frame(1000), [ev('pinch', 'end')]);
     expect(c.getState()).toEqual({ held: { Left: null, Right: null }, menuOpen: true });
